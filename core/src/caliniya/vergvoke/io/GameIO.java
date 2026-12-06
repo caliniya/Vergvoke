@@ -100,22 +100,22 @@ public class GameIO {
 	 * 指定文件路径
 	 */
 	public static void save(Fi file, Cons<byte[]> con) {
-		if (!DataIO.copyed) {
-			return; // 如果数据尚未复制完，那就不可以执行
+		if (!DataIO.copyed) return;
+		byte[] bytes = DataIO.data;
+		submitIo(() -> {
+			write(file, bytes);
+			if (con != null) Core.app.post(() -> con.get(bytes));
+		});
+	}
 
+	/** 在 IO 线程直接落盘，后续读档不会抢在写入前。 */
+	static void write(Fi file, byte[] bytes) {
+		try {
+			file.writeBytes(bytes);
+			Log.info("Save success - @", file.absolutePath());
+		} catch (Throwable e) {
+			Log.err("Save failed", e);
 		}
-		submitIo(
-				() -> {
-					try {
-						file.writeBytes(DataIO.data);
-						Log.info("Save success - @", file.absolutePath());
-					} catch (Throwable e) {
-						Log.err("Save field -", e);
-					}
-					if (con != null) {
-						Core.app.post(() -> con.get(DataIO.data));
-					}
-				});
 	}
 
 	public static void load(Fi file) {

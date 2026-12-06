@@ -24,12 +24,16 @@ public class CommandData {
 
 	/// 当前视图
 	public static ViewType viewType;
+
+	/// 当前展示的选择项
 	public static BuildingType buildBlock;
 
 	// 初始化，也包括重置数据
 	public static void init() {
 		checkedUnits.clear();
 		mode = Mode.Normal;
+		buildMode = BuildMode.Build;
+		buildBlock = null;
 		commandMode = CommandMode.Move;
 		viewType = ViewType.game;
 

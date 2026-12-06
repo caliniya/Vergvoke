@@ -5,6 +5,7 @@ import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.util.*;
 import caliniya.vergvoke.base.game.*;
+import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.core.meta.stat.*;
 import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.type.*;
@@ -114,6 +115,14 @@ public class EntityWindow extends Window {
 		}
 
 		enhancementCount = entity.enhancements.size;
+	}
+
+	@Override
+	public void low(Table t) {
+		t.add(new Button("详细信息", () -> {
+			if (entity != null && entity.type != null)
+				UI.openDataWindow(entity.type.stat);
+		})).size(128f, 36f).padBottom(6f);
 	}
 
 }

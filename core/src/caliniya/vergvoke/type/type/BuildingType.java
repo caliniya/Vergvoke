@@ -238,6 +238,13 @@ public class BuildingType extends ContentType
 		drawRegion(b, region, b.angle * 90f);
 	}
 
+	/** 绘制尚未施工的蓝图，沿用调用方的颜色和透明度。 */
+	public void drawPlan(float x, float y) {
+		if (region != null) {
+			Draw.rect(region, x, y);
+		}
+	}
+
 	/** 每个部件独立画显露效果，淡出结束后用普通绘制。 */
 	protected void drawRegion(Building b, TextureRegion region, float rotation) {
 		float lineAlpha = b.buildLineAlpha();

@@ -77,6 +77,9 @@ public class MobileInput extends Input {
 
 	@Override
 	public boolean tap(float x, float y, int count, KeyCode button) {
+		if (editBuildPlan(x, y, CommandData.buildMode == CommandData.BuildMode.Remove))
+			return true;
+
 		if (!canSelect())
 			return false;
 		tranPos(x, y);

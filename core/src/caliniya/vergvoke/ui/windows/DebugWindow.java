@@ -12,6 +12,7 @@ import caliniya.vergvoke.content.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
+import caliniya.vergvoke.io.*;
 import caliniya.vergvoke.system.render.*;
 import caliniya.vergvoke.ui.*;
 
@@ -121,6 +122,14 @@ public class DebugWindow extends Window {
 								layer.entrances.size);
 					}
 				});
+
+		register("保存当前地图(space.aevs)", () -> {
+			if (WorldData.world == null) {
+				Log.warn("No world to save");
+				return;
+			}
+			DataIO.setSave(Core.settings.getDataDirectory().child("map/space.aevs"), null);
+		});
 
 		register(
 				"重新载入存档(space.aevs)",

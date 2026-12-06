@@ -12,6 +12,7 @@ import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.type.*;
 import caliniya.vergvoke.world.*;
+import caliniya.vergvoke.world.building.*;
 
 import java.io.*;
 
@@ -19,6 +20,9 @@ import static caliniya.vergvoke.io.GameIO.*;
 
 // 负责和游戏数据交互
 public class DataIO {
+
+	private record SavedPlan(TeamType team, int x, int y, BuildingType type) {
+	}
 
 	/**
 	 * 单位/建筑结束标记：8 字节 0xAE，读取未知类型时跳过到此标记。
@@ -41,34 +45,39 @@ public class DataIO {
 	 */
 	public static volatile Fi saveTarget;
 
-	// 命令后台 io 线程开始写入存档数据
-	// 头部（MAGIC/版本/W/H/tags）在调用线程同步写，其余在 io 线程一次写完
+	/** 在调用线程快照建造计划，再交给 IO 线程写档。 */
 	public static void copy(@Nullable StringMap tags) {
-		// 重置累积缓冲：bos 是静态流，不清的话第二次存档会追加在上一份字节后面
+		World world = WorldData.world;
+		Fi file = saveTarget;
+		StringMap meta = tags == null ? new StringMap() : new StringMap(tags);
+		meta.put("space", String.valueOf(world.space));
+
+		Ar<SavedPlan> plans = new Ar<>();
+		for (TeamType team : TeamType.values()) {
+			TeamData td = team.data();
+			if (td == null) continue;
+			for (BuildPlan.Plan p : td.plan.plans) {
+				if (p.build && p.type != null) {
+					plans.add(new SavedPlan(team, p.x, p.y, p.type));
+				}
+			}
+		}
+		submitIo(() -> write(file, world, meta, plans));
+	}
+
+	/** 头部 → 调色板 → 瓦片 → 实体 → 建造计划。 */
+	private static void write(Fi file, World world, StringMap tags, Ar<SavedPlan> plans) {
 		bos.reset();
 		w.b(GameIO.MAGIC.getBytes());
 		w.i(GameIO.SAVE_VERSION);
-		w.i(WorldData.world.W);
-		w.i(WorldData.world.H);
-
-		// --- Tags ---
-		if (tags == null) {
-			tags = new StringMap();
-		}
-		tags.put("space", String.valueOf(WorldData.world.space));
+		w.i(world.W);
+		w.i(world.H);
 		w.s(tags.size);
 		for (var entry : tags) {
 			w.str(entry.key);
 			w.str(entry.value);
 		}
-		submitIo(DataIO::write);
-	}
 
-	/**
-	 * 存档写入状态机（io 线程执行，由 {@link #copy} 提交）：
-	 * 调色板 → 地图瓦片 → 单位 → 建筑 → 落盘。写入顺序必须与 {@link #read} 的读取顺序严格一致。
-	 */
-	private static void write() {
 		// --- 调色板（必须在瓦片数据之前）：扫描 + 写入，index 0 为 null ---
 		Ar<Floor> floorPalette = new Ar<>();
 		ObjectIntMap<Floor> floorMap = new ObjectIntMap<>();
@@ -78,13 +87,13 @@ public class DataIO {
 		floorPalette.add((Floor) null);
 		blockPalette.add((ENVBlock) null);
 
-		int width = WorldData.world.W;
-		int height = WorldData.world.H;
+		int width = world.W;
+		int height = world.H;
 
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
-				Floor floor = WorldData.world.getFloor(x, y);
-				ENVBlock block = WorldData.world.getENVBlock(x, y);
+				Floor floor = world.getFloor(x, y);
+				ENVBlock block = world.getENVBlock(x, y);
 
 				if (floor != null && !floorMap.containsKey(floor)) {
 					floorMap.put(floor, floorPalette.size);
@@ -111,8 +120,8 @@ public class DataIO {
 		// --- 地图瓦片 (W×H × 2 short) ---
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
-				Floor floor = WorldData.world.getFloor(x, y);
-				ENVBlock block = WorldData.world.getENVBlock(x, y);
+				Floor floor = world.getFloor(x, y);
+				ENVBlock block = world.getENVBlock(x, y);
 				w.s(floor == null ? 0 : floorMap.get(floor, 0));
 				w.s(block == null ? 0 : blockMap.get(block, 0));
 			}
@@ -150,28 +159,19 @@ public class DataIO {
 			w.b(END_MARKER);
 		}
 
-/*
-		Ar<BuildPlan.Plan> outPlans = new Ar<>();
-		synchronized (BuildPlan.lock) {
-			for (BuildPlan.Plan p : BuildPlan.plans) {
-				if (p.kind == 0 && p.block != null && !p.done) {
-					outPlans.add(p);
-				}
-			}
+		// --- 待建造项 ---
+		w.i(plans.size);
+		for (SavedPlan p : plans) {
+			w.b(p.team.ordinal());
+			w.i(p.x);
+			w.i(p.y);
+			w.str(p.type.internalName);
 		}
-		w.i(outPlans.size);
-		for (int i = 0; i < outPlans.size; i++) {
-			BuildPlan.Plan p = outPlans.get(i);
-			w.str(p.block.internalName);
-			w.i(p.tx);
-			w.i(p.ty);
-			w.b((byte) p.angle);
-		}*/
 
-		// 至此内存中的存档数据写入完成 → 落盘
-		data = bos.toByteArray();
+		byte[] bytes = bos.toByteArray();
+		data = bytes;
 		copyed = true;
-		GameIO.save(saveTarget);
+		if (file != null) GameIO.write(file, bytes);
 	}
 
 	// 调用此方法来实现保存
@@ -222,8 +222,13 @@ public class DataIO {
 			submitIo(
 					() -> {
 						read(r, width, height);
+						Ar<SavedPlan> plans = readPlans(r);
 						Core.app.post(
 								() -> {
+									// 恢复原队列，不按当前占地重新下单。
+									for (SavedPlan p : plans) {
+										p.team.data().plan.plans.add(new BuildPlan.Plan(p.x, p.y, p.type));
+									}
 									Data.loadSystems();
 									Data.enter();
 									// 相机对准第一个恢复的单位，否则用户面对空地图找不到部队
@@ -314,6 +319,26 @@ public class DataIO {
 			}
 		}
 
+	}
+
+	/** 读取待建造计划。 */
+	private static Ar<SavedPlan> readPlans(Reads r) {
+		int n = r.i();
+		if (n < 0) throw new ArcRuntimeException("Invalid build plan count: " + n);
+		Ar<SavedPlan> plans = new Ar<>();
+		TeamType[] teams = TeamType.values();
+		for (int i = 0; i < n; i++) {
+			int team = r.ub();
+			int x = r.i(), y = r.i();
+			String name = r.str();
+			BuildingType type = Contents.get(name, BuildingType.class);
+			if (type == null) {
+				Log.warn("Unknown build plan type in save: @, skipping...", name);
+			} else if (team < teams.length && WorldData.world.isValidCoord(x, y)) {
+				plans.add(new SavedPlan(teams[team], x, y, type));
+			}
+		}
+		return plans;
 	}
 
 	/**

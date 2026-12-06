@@ -58,6 +58,35 @@ public abstract class Input implements InputProcessor, GestureListener {
 		}
 	}
 
+	/** 添加或取消当前阵营的待建造项，不操作已放置的建筑。 */
+	protected boolean editBuildPlan(float x, float y, boolean cancel) {
+		if (blocked() || !Game.inGame || WorldData.world == null || CommandData.viewType != CommandData.ViewType.game
+				|| CommandData.mode == CommandData.Mode.Command)
+			return false;
+		if (!cancel && (CommandData.mode != CommandData.Mode.Build || CommandData.buildMode != CommandData.BuildMode.Build
+				|| CommandData.buildBlock == null))
+			return false;
+
+		TeamData team = Teams.get(Game.team);
+		if (team == null)
+			return false;
+		tranPos(x, y);
+		int tx = (int) Math.floor(worldX / WorldData.TILE_SIZE);
+		int ty = (int) Math.floor(worldY / WorldData.TILE_SIZE);
+		if (!WorldData.world.isValidCoord(tx, ty))
+			return false;
+
+		if (cancel) {
+			var plan = team.plan.planAt(tx, ty);
+			if (plan == null)
+				return false;
+			team.plan.remove(plan);
+		} else {
+			team.plan.add(tx, ty, CommandData.buildBlock);
+		}
+		return true;
+	}
+
 	/** 按当前视图平移对应相机。 */
 	public void moveCamera(float x, float y) {
 		if (CommandData.viewType == CommandData.ViewType.game) {

@@ -96,6 +96,10 @@ public class DesktopInput extends Input {
 
 	@Override
 	public boolean tap(float x, float y, int count, KeyCode button) {
+		if ((button == KeyCode.mouseLeft && editBuildPlan(x, y, false))
+				|| (button == KeyCode.mouseRight && editBuildPlan(x, y, true)))
+			return true;
+
 		if (!canSelect())
 			return false;
 		tranPos(x, y);

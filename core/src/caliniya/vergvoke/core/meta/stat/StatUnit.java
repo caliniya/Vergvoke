@@ -2,6 +2,7 @@ package caliniya.vergvoke.core.meta.stat;
 
 import arc.*;
 import arc.util.*;
+import caliniya.vergvoke.game.data.*;
 
 /** 数值单位定义。控制统计信息中数字的显示格式。 */
 public enum StatUnit {
@@ -13,7 +14,7 @@ public enum StatUnit {
 	perShot("perShot", false),
 	timesSpeed("timesSpeed", false),
 	bool("boolean", false),
-	blocks("blocks"),
+	blocks("blocks", false),
 	blocksSquared("blocksSquared"),
 	tilesSecond("tilesSecond"),
 	degrees("degrees"),
@@ -21,6 +22,7 @@ public enum StatUnit {
 	seconds("seconds"),
 	minutes("minutes"),
 	shots("shots"),
+	shotsSecond("shotsSecond"),
 	items("items"),
 	itemsSecond("itemsSecond");
 
@@ -44,7 +46,7 @@ public enum StatUnit {
 		return this;
 	}
 
-	/** 格式化数值（四舍五入到整数） */
+	/** 格式化统计数值 */
 	public String format(float value) {
 		if (this == none)
 			return String.valueOf(Math.round(value));
@@ -53,9 +55,14 @@ public enum StatUnit {
 		if (this == multiplier)
 			return "×" + Math.round(value) + localizedName;
 		if (this == blocks)
-			return Math.round(value / 32) + localizedName;
+			value /= WorldData.TILE_SIZE;
 		if (this == bool)
 			return value == 1f ? Core.bundle.get("statUnit.true") : Core.bundle.get("statUnit.false");
-		return Math.round(value) + (space ? " " : "") + localizedName;
+		String num = switch (this) {
+			case blocks, tilesSecond, seconds, shotsSecond, perShot ->
+					Strings.autoFixed(Math.round(value * 100f) / 100f, 2);
+			default -> String.valueOf(Math.round(value));
+		};
+		return num + (space ? " " : "") + localizedName;
 	}
 }

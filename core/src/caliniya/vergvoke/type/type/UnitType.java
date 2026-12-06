@@ -22,17 +22,22 @@ import caliniya.vergvoke.type.ai.*;
 import caliniya.vergvoke.type.module.*;
 import caliniya.vergvoke.ui.*;
 
+@SuppressWarnings({"unused"})
 public class UnitType extends ContentType implements EntityType, DrawType<Unit>, TechNodeContent {
 
 	public float speedt = 60f, // 格每秒
 			health = 100f,
 			speed, // 像素每帧（load() 里由 speedt 换算出来）
-			rotationSpeend = 1f // 旋转速度(单位帧每度)
+			rotationSpeed = 1f // 旋转速度(单位帧每度);
 					;
 
 	// 物理数据，若碰撞盒为空 则使用size进行填充
 	public float[] hitbox = null;
 	public float size = 100f;
+
+	//单位的感知范围,这用于战争迷雾和ai的一些判定
+	public float perception = 200f;
+	public float perceptiont;
 
 	/** 导航占用（格，保留小数）：hitbox（无则 size）的最大边 ÷ TILE_SIZE，load() 里算。导航时向上取整。 */
 	public float sizet = 2f;
@@ -42,7 +47,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 	public float liquidCap;
 	public float powerCap;
 
-	/// AI 原型（null = 无 AI）：create 时 copy 成实例，挂到生成实体的 AIComp.ai 字段
+	/// AI （null = 无 AI）：create 时 copy 成实例，挂到生成实体的 AIComp.ai 字段
 	public AI ai;
 
 	// 防护（类型默认，实例可覆盖）
@@ -56,9 +61,9 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 	public float energyRegen;
 	public float energyMax;
 
-	public Ar<Ability> abilities = new Ar<Ability>();
+	public Ar<Ability> abilities = new Ar<>();
 
-	public Ar<WeaponType> weapons = new Ar<WeaponType>();
+	public Ar<WeaponType> weapons = new Ar<>();
 
 	// 渲染资源
 	public TextureRegion region, cell;
@@ -84,6 +89,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 			}
 		}
 		this.sizet = Math.max(1f, extent / WorldData.TILE_SIZE);
+		this.perceptiont = Math.max(0f, perception / WorldData.TILE_SIZE);
 		region = Core.atlas.find(name, "white");
 		cell = Core.atlas.find(name + "-cell", "air");
 		for (WeaponType weapon : weapons) {
@@ -92,9 +98,10 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		// 基础
 		stat.add(Stat.healthMax, health);
 		stat.add(Stat.speed, speedt);
-		stat.add(Stat.rotateSpeed, rotationSpeend);
+		stat.add(Stat.rotateSpeed, rotationSpeed);
 		stat.add(Stat.energyMax, energyMax);
 		stat.add(Stat.energyRegen, energyRegen);
+		stat.add(Stat.perception, Math.max(0f, perception));
 		// 防护
 		stat.add(Stat.armorMax, armorMax);
 		stat.add(Stat.armorValue, armorValue);
@@ -109,17 +116,25 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 			}
 		}
 		abilities.each(e -> e.stats(stat));
+
+		// 镜像副本与原武器合并展示。
+		for (int i = 0; i < weapons.size; i++) {
+			WeaponType w = weapons.get(i);
+			int other = w.otherSide;
+			WeaponType side = other >= 0 && other < weapons.size ? weapons.get(other) : null;
+			boolean paired = side != null && side.otherSide == i && side.isMirror != w.isMirror;
+			if (!paired || !w.isMirror) w.stats(stat, name, paired);
+		}
 	}
 
 	/** {@link EntityType}：用本类型配置填充实体（生成工厂 create(type) 会调用）。 */
 	@Override
-	@SuppressWarnings({"unchecked"})
 	public Unit create(TeamType team, float x, float y) {
 
 		Unit u = Pools.obtain(Unit.class, Unit::new);
 
 		// Entity<?> 的 type 是捕获类型，这里经 raw 写入本类型
-		((Entity) u).type = this;
+		u.type = this;
 		u.maxHealth = health;
 		u.health = health;
 		u.armorMax = armorMax;

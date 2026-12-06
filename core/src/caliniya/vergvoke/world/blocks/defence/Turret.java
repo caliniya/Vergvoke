@@ -60,6 +60,16 @@ public class Turret extends BuildingType {
 	}
 
 	@Override
+	public void drawPlan(float x, float y) {
+		if (baseRegion != null) {
+			Draw.rect(baseRegion, x, y);
+		}
+		if (region != null) {
+			Draw.rect(region, x, y, -90f);
+		}
+	}
+
+	@Override
 	public void drawDebug(Building b) {
 		super.drawDebug(b);
 		Draw.color(Pal.light);

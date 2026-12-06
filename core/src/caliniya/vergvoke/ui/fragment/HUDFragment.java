@@ -36,8 +36,8 @@ public class HUDFragment {
 
 	private Button moveBtn, stopBtn;
 
-	/// 移动端拆除模式按钮（模式按钮列第一个；进入/退出 toggle，按下高亮）
-	private Button demoBtn;
+	/// 移动端取消计划按钮（按下后点地图上的蓝图即可撤销）。
+	private Button cancelPlanBtn;
 
 	// ===== 建筑面板状态 =====
 
@@ -90,6 +90,7 @@ public class HUDFragment {
 		Button commandBtn = new Button(
 				() -> {
 					CommandData.mode = CommandData.mode == CommandData.Mode.Command ? CommandData.Mode.Normal : CommandData.Mode.Command;
+					CommandData.buildMode = CommandData.BuildMode.Build;
 					refreshModeButtons();
 					updateRightPanel();
 				},
@@ -97,18 +98,18 @@ public class HUDFragment {
 
 		b.add(commandBtn).size(120f, 50f).margin(10f);
 
-		// 移动端模式按钮列：拆除模式（进入/退出 toggle）。桌面端拆除走普通模式右键，不占按钮
+		// 移动端切换取消模式；桌面端直接右键点蓝图。
 		if (Core.app.isMobile()) {
-			demoBtn = new Button(
-					"拆除",
+			cancelPlanBtn = new Button(
+					"取消计划",
 					() -> {
-						CommandData.buildMode = CommandData.buildMode == CommandData.BuildMode.Remove
-								? CommandData.BuildMode.Build
-								: CommandData.BuildMode.Remove;
+						boolean cancel = CommandData.buildMode != CommandData.BuildMode.Remove;
+						CommandData.buildMode = cancel ? CommandData.BuildMode.Remove : CommandData.BuildMode.Build;
+						CommandData.mode = cancel || CommandData.buildBlock != null ? CommandData.Mode.Build : CommandData.Mode.Normal;
 						refreshModeButtons();
 						updateRightPanel();
 					});
-			b.add(demoBtn).size(120f, 50f).margin(10f);
+			b.add(cancelPlanBtn).size(120f, 50f).margin(10f);
 		}
 
 		// === 右下角：动态面板容器 ===""
@@ -262,9 +263,12 @@ public class HUDFragment {
 
 	/** 点击图标切换选中（移动端无悬停，直接点击即选中）；选中即进入建造模式。 */
 	private void selectBlock(BuildingType b) {
-		CommandData.buildBlock = (CommandData.buildBlock == b) ? null : b;
+		boolean deselect = CommandData.mode == CommandData.Mode.Build
+				&& CommandData.buildMode == CommandData.BuildMode.Build && CommandData.buildBlock == b;
+		CommandData.buildBlock = deselect ? null : b;
 		CommandData.mode = CommandData.buildBlock != null ? CommandData.Mode.Build : CommandData.Mode.Normal;
-		refreshModeButtons(); // 离开拆除模式时清按钮高亮
+		CommandData.buildMode = CommandData.BuildMode.Build;
+		refreshModeButtons();
 		refreshBlockInfo();
 	}
 
@@ -418,10 +422,10 @@ public class HUDFragment {
 		currentPanel.addAction(Actions.translateBy(0, height, 0.3f, Interp.fade));
 	}
 
-	/// 刷新模式按钮高亮（目前只有拆除按钮；模式按钮列扩充后统一在这里刷）
+	/// 刷新模式按钮高亮。
 	private void refreshModeButtons() {
-		if (demoBtn != null) {
-			demoBtn.setChecked(CommandData.buildMode == CommandData.BuildMode.Remove);
+		if (cancelPlanBtn != null) {
+			cancelPlanBtn.setChecked(CommandData.buildMode == CommandData.BuildMode.Remove);
 		}
 	}
 }

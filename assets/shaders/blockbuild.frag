@@ -26,11 +26,39 @@ vec4 sampleRegion(vec2 uv){
     #endif
 }
 
+vec4 fetchTexel(highp ivec2 pos){
+    #ifdef BLOCKBUILD_TEXTURE_ARRAY
+    return texelFetch(u_texture, ivec3(pos, int(v_texCoords.z + 0.5)), 0);
+    #else
+    return texelFetch(u_texture, pos, 0);
+    #endif
+}
+
+bool differentColor(vec3 rgb, highp ivec2 pos){
+    vec4 neighbor = fetchTexel(pos);
+    return neighbor.a > 0.1 && any(notEqual(rgb, neighbor.rgb));
+}
+
+bool colorBoundary(vec2 uv){
+    highp ivec2 first = ivec2(round(u_uv * u_texsize));
+    highp ivec2 end = ivec2(round(u_uv2 * u_texsize));
+    highp ivec2 pos = ivec2(floor(uv * u_texsize));
+    if (any(lessThan(pos, first)) || any(greaterThanEqual(pos, end))) return false;
+
+    vec4 base = fetchTexel(pos);
+    if (base.a <= 0.1) return false;
+
+    // 只在色块交界的一侧落线，避免两边各画一遍；不跨出当前贴图。
+    return (pos.x + 1 < end.x && differentColor(base.rgb, pos + ivec2(1, 0))) ||
+    (pos.y + 1 < end.y && differentColor(base.rgb, pos + ivec2(0, 1)));
+}
+
 bool outside(vec2 uv){
     return any(lessThan(uv, u_uv)) || any(greaterThan(uv, u_uv2)) || sampleRegion(uv).a < 0.1;
 }
 
 const float outlineWidth = 3.5;
+const float detailLineStrength = 0.35;
 
 bool contour(vec2 uv, vec2 texel){
     vec2 step = outlineWidth * texel;
@@ -77,15 +105,18 @@ void main(){
     vec4 result = vec4(color.rgb, revealed ? color.a : 0.0);
 
     if (color.a > 0.1 && u_lineAlpha > 0.0){
-        float scan = scanLine(diagonal, extent);
+        float coverage = scanLine(diagonal, extent);
         bool progressEdge = revealed && behind <= outlineWidth;
         if (progressEdge || contour(uv, 1.0 / u_texsize)){
             // 沿前沿滚动亮纹，暗段也保留底色，让外轮廓始终连续。
             float stripePos = dot(coords, vec2(u_buildDir.y, -u_buildDir.x));
             bool stripe = mod(u_time / 1.5 + stripePos, 20.0) < 15.0;
-            scan = max(scan, stripe ? 1.0 : 0.4);
+            coverage = max(coverage, stripe ? 1.0 : 0.4);
         }
-        float line = scan * v_color.a * u_lineAlpha;
+        if (coverage < detailLineStrength && colorBoundary(uv)){
+            coverage = detailLineStrength;
+        }
+        float line = coverage * v_color.a * u_lineAlpha;
         result = revealed ? vec4(mix(color.rgb, v_color.rgb, line), color.a)
         : vec4(v_color.rgb, color.a * line);
     }

@@ -22,10 +22,11 @@ import java.util.*;
  * 游戏实体基类。实现了 {@link QuadTreeObject}，以便放入 EntityGroup 的四叉树空间索引。
  *
  * <p>
- * {@code T} = 该实体的类型目标（{@link EntityType} 实现类，由 {@code @Entity(type=...)} 声明）；
- * {@code E} = 实体自身类型（生成实体传入自身，例如 {@code Unit<UnitType, Unit>}），便于链式调用返回
- * {@code E}。
+ * {@link  T} = 该实体的类型目标（{@link EntityType} 实现类，由 {@code @Entity(type=...)} 声明）；
+ * {@link  E} = 实体自身类型（生成实体传入自身，例如 {@code Unit<UnitType, Unit>}），便于链式调用返回
+ * {@link  E}。
  */
+@SuppressWarnings("unused")
 public abstract class Entity<T extends ContentType & EntityType, E extends Entity<?, ?>> implements Poolable, QuadTreeObject {
 
 	public T type;
