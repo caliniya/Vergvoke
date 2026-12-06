@@ -10,4 +10,4 @@ The Java language support from Red Hat does not correctly recognize the project 
 
 The Java Platform extension for Visual Studio Code seems to work better, but please use version <= 26. Newer versions require JDK 21 or later, while this project currently uses JDK 17.
 
-> Note: If the project modules are not recognized correctly in VS Code, try using the Java Platform extension with a compatible version.
+> Note: oracle.oracle-java and 26.0.2

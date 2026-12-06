@@ -55,8 +55,8 @@ public class Turret extends BuildingType {
 	/** 底座按放置角绘制，炮管部分按实时 rotation。 */
 	@Override
 	public void draw(Building b) {
-		Draw.rect(baseRegion, b.x, b.y, b.angle * 90f);
-		Draw.rect(region, b.x, b.y, b.rotation - 90f);
+		drawRegion(b, baseRegion, b.angle * 90f);
+		drawRegion(b, region, b.rotation - 90f);
 	}
 
 	@Override

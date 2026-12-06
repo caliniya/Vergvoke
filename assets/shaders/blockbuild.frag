@@ -1,6 +1,10 @@
 #define HIGHP
 
-uniform sampler2D u_texture;
+#ifdef BLOCKBUILD_TEXTURE_ARRAY
+uniform highp sampler2DArray u_texture;
+#else
+uniform highp sampler2D u_texture;
+#endif
 
 uniform vec2 u_texsize;
 uniform vec2 u_uv;
@@ -8,50 +12,104 @@ uniform vec2 u_uv2;
 uniform float u_progress;
 uniform float u_time;
 uniform float u_alpha;
+uniform float u_lineAlpha;
+uniform vec2 u_buildDir;
 
 varying vec4 v_color;
-varying vec2 v_texCoords;
+varying vec3 v_texCoords;
 
-
-bool id(vec2 coords, vec4 base){
-    vec4 target = texture2D(u_texture, coords);
-    return  target.a < 0.1 || (coords.x < u_uv.x || coords.y < u_uv.y || coords.x > u_uv2.x || coords.y > u_uv2.y);
+vec4 sampleRegion(vec2 uv){
+    #ifdef BLOCKBUILD_TEXTURE_ARRAY
+    return texture(u_texture, vec3(uv, v_texCoords.z));
+    #else
+    return texture(u_texture, uv);
+    #endif
 }
 
-bool cont(vec2 T, vec2 v){
-    const float step = 3.5;
-    vec4 base = texture2D(u_texture, T);
-    return base.a > 0.1 &&
-           		(id(T + vec2(0, step) * v, base) || id(T + vec2(0, -step) * v, base) ||
-           		id(T + vec2(step, 0) * v, base) || id(T + vec2(-step, 0) * v, base) ||
-                id(T + vec2(step, step) * v, base) || id(T + vec2(step, -step) * v, base) ||
-                id(T + vec2(-step, -step) * v, base) || id(T + vec2(-step, step) * v, base));
+bool outside(vec2 uv){
+    return any(lessThan(uv, u_uv)) || any(greaterThan(uv, u_uv2)) || sampleRegion(uv).a < 0.1;
 }
 
-vec4 blend(vec4 dst, vec4 src){
-    return src * src.a + dst * (1.0 - src.a);
+const float outlineWidth = 3.5;
+
+bool contour(vec2 uv, vec2 texel){
+    vec2 step = outlineWidth * texel;
+    return outside(uv + vec2(0.0, step.y)) || outside(uv - vec2(0.0, step.y)) ||
+    outside(uv + vec2(step.x, 0.0)) || outside(uv - vec2(step.x, 0.0)) ||
+    outside(uv + step) || outside(uv - step) ||
+    outside(uv + vec2(step.x, -step.y)) || outside(uv + vec2(-step.x, step.y));
+}
+
+float easeScan(float phase){
+    // Android Material FastOutSlowIn: cubic-bezier(0.4, 0.0, 0.2, 1.0).
+    // Solve x(t) = phase, then sample y(t). Blend with linear for a gentle speed change.
+    float t = phase;
+    for (int i = 0; i < 4; i++){
+        float x = t * (1.2 + t * (-1.8 + 1.6 * t));
+        float dx = 1.2 + t * (-3.6 + 4.8 * t);
+        t = clamp(t - (x - phase) / dx, 0.0, 1.0);
+    }
+    return mix(phase, smoothstep(0.0, 1.0, t), 0.25);
+}
+
+float scanLine(float diagonal, float extent){
+    // u_time is in ticks (60 per second). Alternate one fast pass and one slow pass.
+    const float fastTicks = 36.0;
+    const float slowTicks = 72.0;
+    float t = mod(u_time, fastTicks + slowTicks);
+    float phase = t < fastTicks ? t / fastTicks : (t - fastTicks) / slowTicks;
+
+    const float halfWidth = 3.0;
+    float front = mix(-halfWidth, extent + halfWidth, easeScan(phase));
+    return 1.0 - smoothstep(2.0, halfWidth, abs(diagonal - front));
 }
 
 void main(){
+    vec2 uv = v_texCoords.xy;
+    vec4 color = sampleRegion(uv);
+    vec2 coords = (uv - u_uv) * u_texsize;
+    vec2 size = (u_uv2 - u_uv) * u_texsize;
+    // 每张贴图独立投影到左上 → 右下的轴上。
+    float diagonal = dot(coords, u_buildDir) - dot(size, min(u_buildDir, vec2(0.0)));
+    float extent = dot(size, abs(u_buildDir));
+    float behind = extent * u_progress - diagonal;
+    bool revealed = u_progress >= 1.0 || (u_progress > 0.0 && behind >= 0.0);
+    vec4 result = vec4(color.rgb, revealed ? color.a : 0.0);
 
-	vec2 t = v_texCoords.xy;
-
-	vec2 v = vec2(1.0/u_texsize.x, 1.0/u_texsize.y);
-	vec2 coords = (v_texCoords-u_uv) / v;
-	float value = coords.x + coords.y;
-
-	vec4 color = texture2D(u_texture, t);
-
-	vec2 center = ((u_uv + u_uv2)/2.0 - u_uv) /v;
-	float dst = (abs(center.x - coords.x) + abs(center.y - coords.y))/2.0;
-
-	if((mod(u_time / 1.5 + value, 20.0) < 15.0 && cont(t, v))){
-        gl_FragColor = blend(color, v_color) * vec4(vec3(1.0), u_alpha);
-    }else if(dst > (1.0-u_progress) * (center.x)){
-        gl_FragColor = color * vec4(vec3(1.0), u_alpha);
-    }else if((dst + 2.0 > (1.0-u_progress) * (center.x)) && color.a > 0.1){
-        gl_FragColor = blend(color, v_color) * vec4(vec3(1.0), u_alpha);
-    }else{
-        gl_FragColor = vec4(0.0);
+    if (color.a > 0.1 && u_lineAlpha > 0.0){
+        float scan = scanLine(diagonal, extent);
+        bool progressEdge = revealed && behind <= outlineWidth;
+        if (progressEdge || contour(uv, 1.0 / u_texsize)){
+            // 沿前沿滚动亮纹，暗段也保留底色，让外轮廓始终连续。
+            float stripePos = dot(coords, vec2(u_buildDir.y, -u_buildDir.x));
+            bool stripe = mod(u_time / 1.5 + stripePos, 20.0) < 15.0;
+            scan = max(scan, stripe ? 1.0 : 0.4);
+        }
+        float line = scan * v_color.a * u_lineAlpha;
+        result = revealed ? vec4(mix(color.rgb, v_color.rgb, line), color.a)
+        : vec4(v_color.rgb, color.a * line);
     }
+    gl_FragColor = result * vec4(1.0, 1.0, 1.0, u_alpha);
 }
+
+/* Original effect: outside-in reveal with a bright front and scrolling outline.
+   To restore it, comment out the active main() above and uncomment this one.
+
+void main(){
+    vec2 uv = v_texCoords.xy;
+    vec4 color = sampleRegion(uv);
+    vec2 texel = 1.0 / u_texsize;
+    vec2 coords = (uv - u_uv) * u_texsize;
+    vec2 center = (u_uv2 - u_uv) * u_texsize * 0.5;
+    float dst = (abs(center.x - coords.x) + abs(center.y - coords.y)) * 0.5;
+    float front = (1.0 - u_progress) * center.x;
+
+    bool stripe = mod(u_time / 1.5 + coords.x + coords.y, 20.0) < 15.0;
+    if(color.a > 0.1 && ((stripe && contour(uv, texel)) || (dst <= front && dst + 2.0 > front))){
+        color = mix(color, v_color, v_color.a);
+    }else if(dst <= front){
+        color = vec4(0.0);
+    }
+    gl_FragColor = color * vec4(1.0, 1.0, 1.0, u_alpha);
+}
+*/

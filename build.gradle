@@ -1,10 +1,8 @@
-import java.text.SimpleDateFormat
-
 buildscript {
     ext {
         arcVersion = 'v1' // 自己维护的 Arc fork (github.com/caliniya/Arc)
     }
-    
+
     repositories {
         mavenLocal()
         mavenCentral()
@@ -28,14 +26,14 @@ allprojects {
     }
 
     repositories {
-        mavenLocal()      
+        mavenLocal()
         maven { url "https://jitpack.io" }
         mavenCentral()
         google()
         maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
         maven { url "https://oss.sonatype.org/content/repositories/releases/" }
     }
-    tasks.withType(JavaCompile){
+    tasks.withType(JavaCompile) {
         targetCompatibility = JavaVersion.VERSION_17
         sourceCompatibility = JavaVersion.VERSION_17
         options.encoding = "UTF-8"
@@ -53,8 +51,8 @@ configure(subprojects) {
         options.fork = true
     }
 
-    tasks.withType(Javadoc){
-        options{
+    tasks.withType(Javadoc) {
+        options {
             addStringOption('Xdoclint:none', '-quiet')
             addStringOption('-release', '17')
             encoding('UTF-8')
@@ -81,7 +79,6 @@ project(":annotation") {
     sourceSets.main.java.srcDir "$buildDir/generated/sources/annotationProcessor/java/main"
     dependencies {
         //compileOnly gradleApi()
-        // AutoProcessor 已并入 arc-core:经下面这行激活,@AnnoProc 标记的处理器自动生成 SPI
         annotationProcessor "com.github.caliniya.Arc:arc-core:$arcVersion"
         implementation 'com.squareup:javapoet:1.12.1'
         implementation "com.github.caliniya.Arc:arc-core:$arcVersion"
@@ -98,7 +95,7 @@ project(":core") {
 
         // 这是啥来着
         api "org.lz4:lz4-java:1.8.0"
-        
+
         // Arc（经 settings.gradle 的 includeBuild 替换为本地 arc/ 源码）
         api "com.github.caliniya.Arc:arc-core:$arcVersion"
     }

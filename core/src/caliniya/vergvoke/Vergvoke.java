@@ -119,6 +119,7 @@ public class Vergvoke extends ApplicationCore {
 	@Override
 	public void dispose() {
 		super.dispose();
+		Shaders.dispose();
 		assets.dispose();
 	}
 

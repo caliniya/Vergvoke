@@ -8,7 +8,9 @@ import arc.util.pooling.*;
 import caliniya.vergvoke.base.api.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.*;
+import caliniya.vergvoke.base.shaders.*;
 import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.module.*;
@@ -143,6 +145,7 @@ public class BuildingType extends ContentType
 				: null;
 		// 默认成品；工地（spawnSite）会显式置 false
 		b.finished = true;
+		b.buildFinishedAt = Float.NEGATIVE_INFINITY;
 
 		// 派生坐标 / 战斗基础
 		b.x = tx * WorldData.TILE_SIZE + psize / 2f;
@@ -232,8 +235,18 @@ public class BuildingType extends ContentType
 
 	@Override
 	public void draw(Building b) {
+		drawRegion(b, region, b.angle * 90f);
+	}
 
-		Draw.rect(region, b.x, b.y, b.angle * 90f);
+	/** 每个部件独立画显露效果，淡出结束后用普通绘制。 */
+	protected void drawRegion(Building b, TextureRegion region, float rotation) {
+		float lineAlpha = b.buildLineAlpha();
+		if (lineAlpha <= 0f) {
+			Draw.rect(region, b.x, b.y, rotation);
+		} else {
+			float progress = b.finished || b.buildTime <= 0f ? 1f : b.progress / b.buildTime;
+			Shaders.drawBlockBuild(region, b.x, b.y, rotation, progress, lineAlpha, Pal.light);
+		}
 	}
 
 	/// EntityType 分发入口：判型后转 {@link #draw(Building)}。

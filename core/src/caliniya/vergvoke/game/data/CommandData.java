@@ -33,7 +33,6 @@ public class CommandData {
 		commandMode = CommandMode.Move;
 		viewType = ViewType.game;
 
-		// 视图切换统一在这里维护：所有切视图入口都走 EnterUV/ExitUV 事件
 		Events.run(EventType.events.EnterUV, () -> viewType = ViewType.uni);
 		Events.run(EventType.events.ExitUV, () -> viewType = ViewType.game);
 	}

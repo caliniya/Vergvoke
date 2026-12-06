@@ -1,6 +1,9 @@
 package caliniya.vergvoke.ui.windows;
 
 import arc.*;
+import arc.graphics.*;
+import arc.graphics.g2d.*;
+import arc.scene.*;
 import arc.scene.ui.layout.*;
 import arc.util.*;
 import caliniya.vergvoke.base.ecs.*;
@@ -61,6 +64,8 @@ public class DebugWindow extends Window {
 
 	static {
 		// ===== 种子测试项（示例，随用随改随删）=====
+
+		register("预览建造特效", DebugWindow::previewBuildEffect);
 
 		register(
 				"生成敌方炮塔(地图中心)",
@@ -201,6 +206,45 @@ public class DebugWindow extends Window {
 					}
 					DebugRender.it.drawUI = !DebugRender.it.drawUI;
 				});
+	}
+
+	/** 复用真实建筑绘制，不放置实体，也不修改建造计划。 */
+	private static void previewBuildEffect() {
+		new Window("建造特效预览") {
+			@Override
+			public void main(Table t) {
+				Building sample = new Building();
+				sample.type = Blocks.TestBlock;
+				Building turret = new Building();
+				turret.type = Blocks.testTurret;
+				turret.rotation = 45f;
+				t.add(new Element() {
+					private float elapsed;
+
+					@Override
+					public void act(float delta) {
+						super.act(delta);
+						elapsed = (elapsed + delta * 60f) % (sample.buildTime + 60f);
+						sample.progress = Math.min(elapsed, sample.buildTime);
+						sample.finished = elapsed >= sample.buildTime;
+						turret.progress = sample.progress;
+						turret.finished = sample.finished;
+					}
+
+					@Override
+					public void draw() {
+						sample.x = x + width * 0.25f;
+						turret.x = x + width * 0.75f;
+						turret.y = sample.y = y + height * 0.5f;
+						float color = Draw.getColorPacked();
+						Draw.color(Color.white, parentAlpha);
+						sample.draw();
+						turret.draw();
+						Draw.color(color);
+					}
+				}).size(260f, 160f);
+			}
+		}.build();
 	}
 
 	public DebugWindow() {
