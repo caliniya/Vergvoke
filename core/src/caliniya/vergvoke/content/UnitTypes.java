@@ -41,6 +41,22 @@ public class UnitTypes {
 										rotate = true;
 										this.reload = 10f;
 									}
+								},
+								new WeaponType("aa") {
+									{
+										mirror = true;
+										x = 50;
+										bullet =
+												new BulletType() {
+													{
+														this.damage = 1f;
+														this.knock = 1f;
+														this.speed = 1f;
+													}
+												};
+										rotate = true;
+										this.reload = 10f;
+									}
 								});
 
 						this.abilities.add(

@@ -1,6 +1,7 @@
 package caliniya.vergvoke.core.meta.stat;
 
 import arc.func.*;
+import arc.graphics.g2d.*;
 import arc.struct.*;
 import arc.util.*;
 
@@ -40,6 +41,11 @@ public class StatData {
 	// 分组的另一种解决方法
 	// 自身作为分组标题，该分组所属的内容 直接加入到自身
 	public Ar<StatData> datas = new Ar<>();
+
+	//自己的子内容是否要渲染为一个组
+	public boolean group;
+	//如果这个贴图不是null的话那么就画这个贴图并且忽略掉自身的1其他内容
+	public TextureRegion image;
 
 	/**
 	 * 数值条目：默认单位、层级 1、无最大值。
