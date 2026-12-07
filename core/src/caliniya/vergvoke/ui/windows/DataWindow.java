@@ -1,7 +1,7 @@
 package caliniya.vergvoke.ui.windows;
 
+import arc.*;
 import arc.scene.ui.layout.*;
-import arc.util.*;
 import caliniya.vergvoke.core.meta.stat.*;
 
 /**
@@ -11,6 +11,8 @@ import caliniya.vergvoke.core.meta.stat.*;
  * 先这样了
  */
 public class DataWindow extends Window {
+
+	private static final float indentStep = 8 * 4f;
 
 	private final StatStack stack;
 
@@ -23,17 +25,21 @@ public class DataWindow extends Window {
 	public void main(Table t) {
 		t.clear();
 		t.left();
-		if (stack == null)
-			return;
+		if (stack != null) stack.eachRoot(d -> add(t, d, 0));
+	}
 
-		stack.each(
-				d -> {
-					if (!d.data.isEmpty()) {
-						t.add(d.data).left().padBottom(2).align(Align.left);
-					}
-					if (d.shouldRow) {
-						t.row();
-					}
-				});
+	private void add(Table t, StatData d, int baseLevel) {
+		float indent = Math.max(0, d.level - baseLevel) * indentStep;
+		if (d.raw != null && !d.raw.isEmpty()) t.add(d.raw).left().padLeft(indent).padBottom(2f);
+		if (d.shouldRow) t.row();
+
+		Table sub = t;
+		if (d.group && d.datas.any()) {
+			sub = new Table(Core.atlas.drawable("Window-2")).left().margin(4f, indentStep, 4f, 8f);
+			t.add(sub).left().padLeft(indent).padBottom(4f).row();
+			// 框的左内边距已经算了一层缩进。
+			baseLevel = d.level + 1;
+		}
+		for (StatData child : d.datas) add(sub, child, baseLevel);
 	}
 }

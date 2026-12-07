@@ -384,13 +384,15 @@ public class StatStack {
 	 * 递归交付全部 StatData（含分组标题条目）。data 已含缩进，渲染端直接显示。
 	 */
 	public void each(Cons<StatData> cons) {
-		types.each(
-				(K, V) -> {
-					if (!V.any()) {
-						return;
-					}
-					cons.get(cache.get(K));
-					V.each(d -> d.each(a -> cons.get(a)));
-				});
+		eachRoot(d -> d.each(cons));
+	}
+
+	/** 交付分类标题及顶层条目，不展开子条目。 */
+	public void eachRoot(Cons<StatData> cons) {
+		types.each((type, rows) -> {
+			if (!rows.any()) return;
+			cons.get(cache.get(type));
+			rows.each(cons);
+		});
 	}
 }
