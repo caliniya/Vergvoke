@@ -5,6 +5,7 @@ import arc.math.*;
 import arc.scene.ui.*;
 import arc.scene.ui.Label.*;
 import arc.scene.ui.layout.*;
+import arc.util.*;
 import caliniya.vergvoke.*;
 import caliniya.vergvoke.core.meta.stat.*;
 import caliniya.vergvoke.ui.*;
@@ -51,7 +52,11 @@ public class DataWindow extends Window {
 
 	private void add(Table t, StatData d, int baseLevel, float indentStep) {
 		float indent = Math.max(0, d.level - baseLevel) * indentStep;
-		if (d.raw != null && !d.raw.isEmpty()) {
+		if (d.icon != null) {
+			float size = d.parent == null ? Variable.mainIconLarge
+					: d.parent.parent == null ? Variable.iconLarge : Variable.iconMed;
+			t.image(d.icon).scaling(Scaling.fit).size(size).left().padLeft(indent).padBottom(2f);
+		} else if (d.raw != null && !d.raw.isEmpty()) {
 			Label label = new Label(d.raw) {
 				private final float pref = Math.min(Scl.scl(maxLineWidth), Mathf.ceil(super.getPrefWidth()));
 
@@ -63,18 +68,7 @@ public class DataWindow extends Window {
 			};
 			label.setWrap(true);
 			label.setWidth(label.getPrefWidth());
-			if (d.icon != null) {
-				Cell<?> temp = t.image(d.icon).left().padLeft(indent).padBottom(2f);
-				if (d.parent == null) {
-					temp.size(Variable.mainIconLarge);
-				} else if (d.parent.parent == null) {
-					temp.size(Variable.iconLarge);
-				} else {
-					temp.size(Variable.iconMed);
-				}
-			} else {
-				t.add(label).left().padLeft(indent).padBottom(2f);
-			}
+			t.add(label).left().padLeft(indent).padBottom(2f);
 		}
 		if (d.shouldRow) t.row();
 

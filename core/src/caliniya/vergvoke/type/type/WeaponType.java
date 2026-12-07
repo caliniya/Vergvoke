@@ -56,6 +56,7 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
 
 		StatData group = StatData.with("", StatType.fight);
 		group.group = true;
+		if (region != null && region != Core.atlas.find("air")) group.icon = region;
 		group.add(StatData.with(Core.bundle.get("stat.fireRate") + ": " + (paired ? "2 x " : "") + (60f / reload) + Core.bundle.get("statUnit.shotsSecond")));
 
 		group.add(StatData.with(Stat.damage, bullet.damage))
