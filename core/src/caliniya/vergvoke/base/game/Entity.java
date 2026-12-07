@@ -53,6 +53,10 @@ public abstract class Entity<T extends ContentType & EntityType, E extends Entit
 
 	public volatile TeamType team;
 
+	//实体对于战争迷雾的探测范围
+	public float perception = 200f;
+	public float perceptiont;
+
 	public volatile TeamData teamData;
 
 	public ItemModule item;

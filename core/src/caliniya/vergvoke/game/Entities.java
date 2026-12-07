@@ -147,7 +147,7 @@ public class Entities {
 	}
 
 	/** 查找最近的敌人实体 */
-	public static Entity closestEnemy(TeamType sourceTeam, float x, float y, float radius) {
+	public static Entity<?, ?> closestEnemy(TeamType sourceTeam, float x, float y, float radius) {
 		return closestEnemy(sourceTeam, x, y, radius, false);
 	}
 

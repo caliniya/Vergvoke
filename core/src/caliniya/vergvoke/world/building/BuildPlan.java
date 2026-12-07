@@ -56,6 +56,14 @@ public class BuildPlan {
 		return null;
 	}
 
+//	/// 从一个实体查找最近的计划?
+//	/// 或许我们应该从前往后判断
+//	public void find(Cons<Entity<?, ?>> get) {
+//		for (Plan plan : plans) {
+//
+//		}
+//	}
+
 	public boolean overlapsPlan(int x, int y, BuildingType type) {
 		int[] offsets = type.shapeOffsets;
 		if (offsets != null) {
