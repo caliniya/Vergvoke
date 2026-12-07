@@ -54,11 +54,12 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
 	public void stats(StatStack stat, String unitName, boolean paired) {
 		if (bullet == null) return;
 
-		String label = Core.bundle.get("weapon." + unitName + "." + name + ".name", name);
-		StatData group = StatData.with(Core.bundle.format("stat.weapon", label) + (paired ? " ×2" : ""), StatType.fight);
+		StatData group = StatData.with("", StatType.fight);
+		group.group = true;
+		group.add(StatData.with(Core.bundle.get("stat.fireRate") + ": " + (paired ? "2 x " : "") + (60f / reload) + Core.bundle.get("statUnit.shotsSecond")));
+
 		group.add(StatData.with(Stat.damage, bullet.damage))
 				.add(StatData.with(Stat.damageType.localizedName + ": " + bullet.damageType.localizedName));
-		if (reload > 0f) group.add(StatData.with(Stat.fireRate, 60f / reload));
 		group.add(StatData.with(Stat.reload, Math.max(0f, reload) / 60f))
 				.add(StatData.with(Stat.range, range))
 				.add(StatData.with(Stat.bulletSpeed, bullet.speed * 60f / WorldData.TILE_SIZE))

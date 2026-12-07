@@ -11,26 +11,26 @@ import arc.util.*;
 public class StatData {
 
 	// 自身的信息类型
-	public Stat stat;
+	public Stat stat = Stat.health;
 	// 所属统计组，默认情况下 我们用通用
 	public StatType type = StatType.general;
 	// 对于布尔类型 除了"1"以外的值都视为否
-	public float value;
+	public float value = 1;
 	// 可选的最大值，默认情况下为-1
 	public float valueMax = -1f;
 	// 用于指定的缩进指数
 	public int level = 1;
 	// 是否显式设置过 level（add 时不再自动覆盖）
-	public boolean levelSet;
+	public boolean levelSet = false;
 	// 单位
-	public StatUnit unit;
+	public StatUnit unit = StatUnit.bool;
 	// 处理完毕后的值，应该是包含缩进的
 	public String data;
 	// 原始文本（不含缩进），add 重新生成缩进时使用
 	public String raw = "";
 
 	/** 可选身份标签：区分内容相同（如同名能力）的条目；null 表示不参与匹配。 */
-	public Object tag;
+	public Object tag = null;
 
 	/** 动态数值源：非 null 时渲染端每帧经 {@link #getData()} 取最新值（静态条目保持 null）。 */
 	public @Nullable Floatp live;
@@ -43,9 +43,13 @@ public class StatData {
 	public Ar<StatData> datas = new Ar<>();
 
 	//自己的子内容是否要渲染为一个组
-	public boolean group;
-	//如果这个贴图不是null的话那么就画这个贴图并且忽略掉自身的1其他内容
-	public TextureRegion image;
+	public boolean group = false;
+
+	/// 如果不是null,那么就画这个贴图并忽略
+	public TextureRegion icon = null;
+
+	/// 要不要换行,用于实现图标嵌入
+	public boolean shouldRow = true;
 
 	/**
 	 * 数值条目：默认单位、层级 1、无最大值。
@@ -366,4 +370,10 @@ public class StatData {
 	public StatData get(String raw, StatType type) {
 		return get(raw, 1, type);
 	}
+
+	public static String icon(TextureRegion image) {
+		//image.
+		return "";
+	}
+
 }

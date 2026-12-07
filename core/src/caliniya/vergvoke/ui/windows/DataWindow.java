@@ -28,8 +28,12 @@ public class DataWindow extends Window {
 
 		stack.each(
 				d -> {
-					t.add(d.data).left().padBottom(2).align(Align.left);
-					t.row();
+					if (!d.data.isEmpty()) {
+						t.add(d.data).left().padBottom(2).align(Align.left);
+					}
+					if (d.shouldRow) {
+						t.row();
+					}
 				});
 	}
 }
