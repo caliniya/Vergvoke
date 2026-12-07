@@ -5,6 +5,7 @@ import arc.math.*;
 import arc.scene.ui.*;
 import arc.scene.ui.Label.*;
 import arc.scene.ui.layout.*;
+import caliniya.vergvoke.*;
 import caliniya.vergvoke.core.meta.stat.*;
 import caliniya.vergvoke.ui.*;
 
@@ -63,7 +64,14 @@ public class DataWindow extends Window {
 			label.setWrap(true);
 			label.setWidth(label.getPrefWidth());
 			if (d.icon != null) {
-				t.image(d.icon).left().padLeft(indent).padBottom(2f);
+				Cell<?> temp = t.image(d.icon).left().padLeft(indent).padBottom(2f);
+				if (d.parent == null) {
+					temp.size(Variable.mainIconLarge);
+				} else if (d.parent.parent == null) {
+					temp.size(Variable.iconLarge);
+				} else {
+					temp.size(Variable.iconMed);
+				}
 			} else {
 				t.add(label).left().padLeft(indent).padBottom(2f);
 			}

@@ -51,6 +51,8 @@ public class StatData {
 	/// 要不要换行,用于实现图标嵌入
 	public boolean shouldRow = true;
 
+	public StatData parent = null;
+
 	/**
 	 * 数值条目：默认单位、层级 1、无最大值。
 	 */
@@ -233,6 +235,7 @@ public class StatData {
 		}
 		child.data = child.indent() + child.raw;
 		datas.add(child);
+		child.parent = this;
 		return this;
 	}
 
