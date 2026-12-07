@@ -2,6 +2,7 @@ package caliniya.vergvoke.ui;
 
 import arc.*;
 import arc.graphics.*;
+import arc.graphics.g2d.*;
 import arc.scene.style.*;
 import arc.scene.ui.Button;
 import arc.scene.ui.Dialog.*;
@@ -10,6 +11,8 @@ import arc.scene.ui.Label.*;
 import arc.scene.ui.ScrollPane.*;
 import arc.scene.ui.TextButton.*;
 import arc.scene.ui.TextField.*;
+import arc.scene.ui.layout.*;
+import caliniya.vergvoke.core.meta.ui.*;
 
 public class Styles {
 
@@ -17,7 +20,7 @@ public class Styles {
 	public static final TextureRegionDrawable sel = new TextureRegionDrawable(Core.atlas.find("select"));
 	public static ImageButtonStyle buttondef, buttonc;
 	public static LabelStyle label;
-	public static ScrollPaneStyle scrollPane;
+	public static ScrollPaneStyle scrollPane, dataScroll;
 	public static TextFieldStyle textField;
 	public static TextButtonStyle textButton;
 	public static DialogStyle window;
@@ -69,7 +72,16 @@ public class Styles {
 
 		background = (NinePatchDrawable) Core.atlas.drawable("Window-2");
 
-		divider = new TextureRegionDrawable(Core.atlas.find("white"));
+		var white = Core.atlas.find("white");
+		divider = new TextureRegionDrawable(white);
+
+		dataScroll = new ScrollPaneStyle();
+		dataScroll.vScroll = new NinePatchDrawable(new NinePatch(white, Color.valueOf("2D4549")));
+		dataScroll.vScrollKnob = new NinePatchDrawable(new NinePatch(white, Pal.light));
+		float barW = Scl.scl(8f);
+		dataScroll.vScroll.setMinWidth(barW);
+		dataScroll.vScrollKnob.setMinWidth(barW);
+		dataScroll.vScrollKnob.setMinHeight(Scl.scl(24f));
 
 		buttonStyle = new Button.ButtonStyle();
 		Core.scene.addStyle(Button.ButtonStyle.class, buttonStyle);

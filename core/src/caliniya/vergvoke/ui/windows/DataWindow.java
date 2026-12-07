@@ -1,8 +1,12 @@
 package caliniya.vergvoke.ui.windows;
 
 import arc.*;
+import arc.math.*;
+import arc.scene.ui.*;
+import arc.scene.ui.Label.*;
 import arc.scene.ui.layout.*;
 import caliniya.vergvoke.core.meta.stat.*;
+import caliniya.vergvoke.ui.*;
 
 /**
  * 统计信息展示窗口。按 {@link StatType} 分组显示。
@@ -12,7 +16,7 @@ import caliniya.vergvoke.core.meta.stat.*;
  */
 public class DataWindow extends Window {
 
-	private static final float indentStep = 8 * 4f;
+	private static final float maxLineWidth = 640f;
 
 	private final StatStack stack;
 
@@ -22,24 +26,57 @@ public class DataWindow extends Window {
 	}
 
 	@Override
-	public void main(Table t) {
-		t.clear();
-		t.left();
-		if (stack != null) stack.eachRoot(d -> add(t, d, 0));
+	protected ScrollPane createScrollPane() {
+		ScrollPane pane = new ScrollPane(main, Styles.dataScroll);
+		pane.setScrollingDisabled(true, false);
+		pane.setFadeScrollBars(false);
+		return pane;
 	}
 
-	private void add(Table t, StatData d, int baseLevel) {
+	@Override
+	public void main(Table t) {
+		t.clear();
+		t.center();
+		if (stack == null) return;
+
+		var font = Core.scene.getStyle(LabelStyle.class).font.getData();
+		var space = font.getGlyph('\u3000');
+		// 字形宽度已缩放，传给布局前先换算回 UI 单位。
+		float indentStep = space != null && space != font.missingGlyph && space.xadvance > 0
+				? 2f * space.xadvance * font.scaleX / Scl.scl()
+				: 48f;
+		stack.eachRoot(d -> add(t, d, 0, indentStep));
+	}
+
+	private void add(Table t, StatData d, int baseLevel, float indentStep) {
 		float indent = Math.max(0, d.level - baseLevel) * indentStep;
-		if (d.raw != null && !d.raw.isEmpty()) t.add(d.raw).left().padLeft(indent).padBottom(2f);
+		if (d.raw != null && !d.raw.isEmpty()) {
+			Label label = new Label(d.raw) {
+				private final float pref = Math.min(Scl.scl(maxLineWidth), Mathf.ceil(super.getPrefWidth()));
+
+				@Override
+				public float getPrefWidth() {
+					// 换行只随实际宽度变，首选宽度不随布局结果变动。
+					return wrap ? pref : super.getPrefWidth();
+				}
+			};
+			label.setWrap(true);
+			label.setWidth(label.getPrefWidth());
+			if (d.icon != null) {
+				t.image(d.icon).left().padLeft(indent).padBottom(2f);
+			} else {
+				t.add(label).left().padLeft(indent).padBottom(2f);
+			}
+		}
 		if (d.shouldRow) t.row();
 
 		Table sub = t;
 		if (d.group && d.datas.any()) {
-			sub = new Table(Core.atlas.drawable("Window-2")).left().margin(4f, indentStep, 4f, 8f);
-			t.add(sub).left().padLeft(indent).padBottom(4f).row();
-			// 框的左内边距已经算了一层缩进。
+			sub = new Table(Core.atlas.drawable("Window-2")).left().margin(4f, 6f, 4f, 8f);
+			t.add(sub).fillX().padLeft(indent).padBottom(4f).row();
+			// 组内从子项的层级开始算，只缩进更深的条目。
 			baseLevel = d.level + 1;
 		}
-		for (StatData child : d.datas) add(sub, child, baseLevel);
+		for (StatData child : d.datas) add(sub, child, baseLevel, indentStep);
 	}
 }

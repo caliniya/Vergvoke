@@ -119,9 +119,7 @@ public class Window {
 		top(top);
 		main(main);
 		low(low);
-		ScrollPane scrollPane = new ScrollPane(main);
-		scrollPane.setFadeScrollBars(true);
-		scrollPane.setScrollingDisabled(false, false); // 纵向 + 横向滚动（内容过宽时可横滚）
+		ScrollPane scrollPane = createScrollPane();
 
 		Table titleTable = new Table();
 		Label titleLabel = new Label(title);
@@ -226,6 +224,12 @@ public class Window {
 		top.remove();
 		main.remove();
 		low.remove();
+	}
+
+	protected ScrollPane createScrollPane() {
+		ScrollPane pane = new ScrollPane(main);
+		pane.setFadeScrollBars(true);
+		return pane;
 	}
 
 	// 应该通过覆写这三个方法来实现内容
