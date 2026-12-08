@@ -1,18 +1,15 @@
 package caliniya.vergvoke.type.ability;
 
-import arc.Core;
-import arc.graphics.g2d.Draw;
-import arc.graphics.g2d.Lines;
-import arc.math.Mathf;
-import arc.math.geom.Intersector;
-import arc.math.geom.Rect;
-import caliniya.vergvoke.base.game.Entity;
-import caliniya.vergvoke.base.type.DamageType;
+import arc.*;
+import arc.graphics.g2d.*;
+import arc.math.*;
+import arc.math.geom.*;
+import arc.util.io.*;
+import caliniya.vergvoke.base.game.*;
+import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.core.meta.stat.*;
-import arc.util.io.Reads;
-import arc.util.io.Writes;
-import caliniya.vergvoke.core.meta.ui.Pal;
-import caliniya.vergvoke.type.Bullet;
+import caliniya.vergvoke.core.meta.ui.*;
+import caliniya.vergvoke.type.*;
 import caliniya.vergvoke.type.ability.api.*;
 
 /**
@@ -23,25 +20,39 @@ import caliniya.vergvoke.type.ability.api.*;
  */
 public class ShieldFieldAbility extends Ability implements Shield, ForceField {
 
-    /** 最大力场容量。 */
+    /**
+     * 最大力场容量。
+     */
     public float max;
 
-    /** 当前力场容量。 */
+    /**
+     * 当前力场容量。
+     */
     public float current;
 
-    /** 回充速率（以秒为单位设计）。 */
+    /**
+     * 回充速率（以秒为单位设计）。
+     */
     public float regen;
 
-    /** 回充速率（每帧 = regen / 60）。 */
+    /**
+     * 回充速率（每帧 = regen / 60）。
+     */
     public float regenFrame;
 
-    /** 开启时每秒消耗的能量（以秒为单位设计）。 */
+    /**
+     * 开启时每秒消耗的能量（以秒为单位设计）。
+     */
     public float energyCost;
 
-    /** 开启时每帧消耗的能量（= cost / 60）。 */
+    /**
+     * 开启时每帧消耗的能量（= cost / 60）。
+     */
     public float costFrame;
 
-    /** 最大护盾强度（满盾时的强度，默认 2）。 */
+    /**
+     * 最大护盾强度（满盾时的强度，默认 2）。
+     */
     public float maxStrength = 2f;
 
     // 半径旋转边数(边数为零就是圆形)
@@ -51,20 +62,28 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
 
     public Entity e;
 
-    /** 护盾对各类伤害的百分比抗性（0~1），与单体护盾一致。 */
+    /**
+     * 护盾对各类伤害的百分比抗性（0~1），与单体护盾一致。
+     */
     public float[] resist = new float[DamageType.values().length];
 
     public float resist(DamageType type) {
         return resist[type.ordinal()];
     }
 
-    /** 开关。 */
+    /**
+     * 开关。
+     */
     public boolean active = true;
 
-    /** 破盾冷却总时长（秒）；破盾（容量归零）后需等待此时间才能重新回充。 */
+    /**
+     * 破盾冷却总时长（秒）；破盾（容量归零）后需等待此时间才能重新回充。
+     */
     public float cooldownMax;
 
-    /** 当前破盾冷却剩余时间（秒）；0 = 不在冷却。 */
+    /**
+     * 当前破盾冷却剩余时间（秒）；0 = 不在冷却。
+     */
     public float cooldown;
 
     @Override
@@ -94,7 +113,9 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
         syncFrames();
     }
 
-    /** 把"每秒"数值同步到"每帧"（update 时再同步一次以支持外部改字段）。 */
+    /**
+     * 把"每秒"数值同步到"每帧"（update 时再同步一次以支持外部改字段）。
+     */
     private void syncFrames() {
         regenFrame = regen / 60f;
         costFrame = energyCost / 60f;
@@ -112,8 +133,9 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
 
     @Override
     public void update(Entity e, float dt) {
-        if (!active)
+        if (!active) {
             return;
+        }
         syncFrames();
         if (costFrame > 0 && e.energy <= 0) {
             active = false; // 能量耗尽自动关闭
@@ -127,15 +149,19 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
         }
     }
 
-    /** 减伤机制（与单体护盾一致）：按护盾强度百分比减伤， 支持破盾（无视强度减伤）与穿盾（直接穿过）。 */
+    /**
+     * 减伤机制（与单体护盾一致）：按护盾强度百分比减伤， 支持破盾（无视强度减伤）与穿盾（直接穿过）。
+     */
     @Override
     public float applyDamage(
             Entity e, float damage, DamageType type, boolean breakShield, boolean bypassShield) {
         // 穿盾：护盾完全不拦截，伤害直接穿过
-        if (bypassShield)
+        if (bypassShield) {
             return damage;
-        if (!active || current <= 0)
+        }
+        if (!active || current <= 0) {
             return damage;
+        }
 
         float p = current / max;
         float strength = p * maxStrength;
@@ -163,6 +189,7 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
         return remaining <= 0f;
     }
 
+    @Override
     public float capacity() {
         return active ? current : 0f;
     }
@@ -172,53 +199,70 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
         out.set(e.x - radius, e.y - radius, radius * 2f, radius * 2f);
     }
 
+    @Override
     public float capacityMax() {
         return max;
     }
 
-    /** 当前护盾强度（= 当前比例 × 最大强度）。 */
+    /**
+     * 当前护盾强度（= 当前比例 × 最大强度）。
+     */
     @Override
     public float strength() {
         return max <= 0f ? 0f : (current / max) * maxStrength;
     }
 
-    /** 最大护盾强度（满盾时的强度）。 */
+    /**
+     * 最大护盾强度（满盾时的强度）。
+     */
     @Override
     public float maxStrength() {
         return maxStrength;
     }
 
-    /** 护盾对各类伤害的百分比抗性数组（0~1），索引 = DamageType.ordinal()。 */
+    /**
+     * 护盾对各类伤害的百分比抗性数组（0~1），索引 = DamageType.ordinal()。
+     */
     @Override
     public float[] resist() {
         return resist;
     }
 
-    /** 护盾回充速率（每秒设计值）。 */
+    /**
+     * 护盾回充速率（每秒设计值）。
+     */
     @Override
     public float regen() {
         return regen;
     }
 
-    /** 护盾耗能速率（每秒设计值）。 */
+    /**
+     * 护盾耗能速率（每秒设计值）。
+     */
     @Override
     public float energyCost() {
         return energyCost;
     }
 
-    /** 当前护盾比例（0 ~ 1）。 */
+    /**
+     * 当前护盾比例（0 ~ 1）。
+     */
     @Override
     public float percent() {
         return max <= 0f ? 0f : current / max;
     }
 
-    /** 当前破盾冷却剩余时间（秒）。 */
+    /**
+     * 当前破盾冷却剩余时间（秒）。
+     */
     @Override
     public float cooldown() {
         return cooldown;
     }
 
-    /** 破盾冷却总时长（秒）。 */
+    /**
+     * 破盾冷却总时长（秒）。
+     */
     @Override
     public float cooldownMax() {
         return cooldownMax;
@@ -258,8 +302,9 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
 
     @Override
     public void draw(Entity e) {
-        if (!active || current <= 0f)
+        if (!active || current <= 0f) {
             return;
+        }
         Draw.color(Pal.light, 0.6f);
         if (sides <= 0) {
             Lines.circle(e.x, e.y, radius);
@@ -269,7 +314,9 @@ public class ShieldFieldAbility extends Ability implements Shield, ForceField {
         Draw.color();
     }
 
-    /** 点是否在力场内（正多边形或圆形）。 */
+    /**
+     * 点是否在力场内（正多边形或圆形）。
+     */
     @Override
     public boolean contains(float x, float y) {
         if (sides <= 0) {
