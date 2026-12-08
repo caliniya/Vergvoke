@@ -9,13 +9,15 @@ public class Annotations {
 
     /**
      * 声明组件（纯数据类）。非 static、非 {@link Import} 的字段会注入到引用它的实体生成类里。
-     * 
+     *
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.TYPE })
+    @Target({ElementType.TYPE})
     public @interface Component {
 
-        /** 组件名，用于日志与错误信息。 */
+        /**
+         * 组件名，用于日志与错误信息。
+         */
         String name();
 
         /**
@@ -38,7 +40,7 @@ public class Annotations {
      * 注意：不能与 @Save 同字段（@Save 只认组件自己的字段）。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.FIELD })
+    @Target({ElementType.FIELD})
     public @interface Import {
     }
 
@@ -47,24 +49,31 @@ public class Annotations {
      * （名字就是 {@link #name()}，不加后缀），把各组件字段拍平进去。
      * 字段名、组件均不允许重复。
      *
-     * <p>生成类继承 {@code Entity<type(), 生成类自身>}（例如 {@code Unit extends Entity<UnitType, Unit>}），
+     * <p>
+     * 生成类继承 {@code Entity<type(), 生成类自身>}（例如
+     * {@code Unit extends Entity<UnitType, Unit>}），
      * 链式 API（{@code addEnhancement} 等）返回自身类型；并持有基类 {@code type} 字段。
      * {@code create(type)} / {@code create(team, type, x, y)} 工厂，委托该类型填充配置。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.TYPE })
+    @Target({ElementType.TYPE})
     public @interface Entity {
 
-        /** 包含的组件（{@code .class} 列表，每个必须是 {@link Component}）。 */
+        /**
+         * 包含的组件（{@code .class} 列表，每个必须是 {@link Component}）。
+         */
         Class<?>[] comps();
 
-        /** 实体名：生成的类名就是它本身（不加后缀），放在 {@code caliniya.vergvoke.base.ecs} 包。 */
+        /**
+         * 实体名：生成的类名就是它本身（不加后缀），放在 {@code caliniya.vergvoke.base.ecs} 包。
+         */
         String name();
 
         /**
          * 该实体对应的类型目标类（必须实现 {@code caliniya.vergvoke.base.api.EntityType}）。
          *
-         * <p>例：{@code @Entity(comps = ..., name = "Unit", type = UnitType.class)}
+         * <p>
+         * 例：{@code @Entity(comps = ..., name = "Unit", type = UnitType.class)}
          */
         Class<?> type();
     }
@@ -73,10 +82,12 @@ public class Annotations {
      * 声明系统。组件的 {@link Component#proc()} 用这里的 {@link #name()} 关联。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.TYPE })
+    @Target({ElementType.TYPE})
     public @interface SystemDef {
 
-        /** 系统名，须与 {@link Component#proc()} 对应。 */
+        /**
+         * 系统名，须与 {@link Component#proc()} 对应。
+         */
         String name();
 
         /**
@@ -85,16 +96,22 @@ public class Annotations {
          */
         String thread();
 
-        /** 同线程内执行顺序，小的先跑。 */
+        /**
+         * 同线程内执行顺序，小的先跑。
+         */
         int index();
     }
 
-    /** 声明线程，供 {@link SystemDef#thread()} 引用。 */
+    /**
+     * 声明线程，供 {@link SystemDef#thread()} 引用。
+     */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.TYPE })
+    @Target({ElementType.TYPE})
     public @interface ThreadDef {
 
-        /** 线程名。 */
+        /**
+         * 线程名。
+         */
         String name();
     }
 
@@ -103,7 +120,7 @@ public class Annotations {
      * 方法体按 {@link Component#proc()} 决定铺进实体 {@code update()} 还是生成独立方法。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.METHOD })
+    @Target({ElementType.METHOD})
     public @interface Updata {
     }
 
@@ -112,21 +129,24 @@ public class Annotations {
      * 不能是 static，不能与 {@link Import} 或 {@link Write}/{@link Read} 混用。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.FIELD })
+    @Target({ElementType.FIELD})
     public @interface Save {
 
-        /** 组件内部字段顺序，小的先写读；同组件内不可重复。 */
+        /**
+         * 组件内部字段顺序，小的先写读；同组件内不可重复。
+         */
         int index();
     }
 
     /**
      * 组件方法覆写实体基类的同名同参方法。
      *
-     * <p>生成实体时该方法体铺进实体类，并打上 {@code @Override}，替代基类默认实现。
+     * <p>
+     * 生成实体时该方法体铺进实体类，并打上 {@code @Override}，替代基类默认实现。
      * 签名必须与 {@code Entity} 上已有方法一致；同一实体内同签名只能有一个组件覆写。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.METHOD })
+    @Target({ElementType.METHOD})
     public @interface OverrideEntity {
     }
 
@@ -135,7 +155,7 @@ public class Annotations {
      * 签名：非 static、void、单参数 {@code Writes}；须与 {@link Read} 成对。
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.METHOD })
+    @Target({ElementType.METHOD})
     public @interface Write {
     }
 
@@ -145,7 +165,17 @@ public class Annotations {
      * @see Write
      */
     @Retention(RetentionPolicy.SOURCE)
-    @Target({ ElementType.METHOD })
+    @Target({ElementType.METHOD})
     public @interface Read {
+    }
+
+    /**
+     * 标记颜色常量类：处理器扫描其所有 static {@code arc.graphics.Color} 字段，
+     * 在 {@code caliniya.vergvoke.base.auto} 包生成注册类，把字段按名字注册进
+     * {@code arc.graphics.Colors}。
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @Target({ElementType.TYPE})
+    public @interface Colors {
     }
 }

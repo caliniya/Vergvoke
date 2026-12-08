@@ -399,10 +399,4 @@ public class StatData {
     public StatData get(String raw, StatType type) {
         return get(raw, 1, type);
     }
-
-    public static String icon(TextureRegion image) {
-        //image.
-        return "";
-    }
-
 }
