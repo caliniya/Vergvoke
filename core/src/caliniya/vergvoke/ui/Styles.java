@@ -16,8 +16,7 @@ import caliniya.vergvoke.core.meta.ui.*;
 
 public class Styles {
 
-    /// 选中框（空心矩形九宫格）
-	public static final TextureRegionDrawable sel = new TextureRegionDrawable(Core.atlas.find("select"));
+    public static final TextureRegionDrawable sel = new TextureRegionDrawable(Core.atlas.find("select"));
     public static ImageButtonStyle buttondef, buttonc;
     public static LabelStyle label;
     public static ScrollPaneStyle scrollPane, dataScroll;
