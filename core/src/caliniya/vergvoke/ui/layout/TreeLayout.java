@@ -9,7 +9,7 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 
 /**
- * A left-to-right tree with one row per leaf.
+ * A left-to-right forest whose branches grow downward.
  */
 public class TreeLayout extends Table {
 
@@ -20,7 +20,7 @@ public class TreeLayout extends Table {
     private float prefW;
     private int leafRows;
 
-    public <T> TreeLayout(T root, Func<T, Ar<T>> children, Func<T, Element> view,
+    public <T> TreeLayout(Ar<T> roots, Func<T, Ar<T>> children, Func<T, Element> view,
                           float nodeWidth, float nodeHeight, Color linkColor) {
         nodeW = Scl.scl(nodeWidth);
         nodeH = Scl.scl(nodeHeight);
@@ -34,15 +34,15 @@ public class TreeLayout extends Table {
                     Slot slot = slots.get(idx);
                     float left = x + slot.left;
                     float center = y + getHeight() - slot.top - nodeH / 2f;
-                    if (idx > 0) {
+                    if (slot.hasParent) {
                         Fill.rect(left - arm / 2f, center, arm, stroke);
                     }
-                    if (slot.first != null) {
+                    if (slot.last != null) {
                         float right = left + nodeW;
                         Fill.rect(right + arm / 2f, center, arm, stroke);
-                        float span = slot.last.top - slot.first.top;
+                        float span = slot.last.top - slot.top;
                         if (span > 0f) {
-                            Fill.rect(right + arm, center, stroke, span + stroke);
+                            Fill.rect(right + arm, center - span / 2f, stroke, span + stroke);
                         }
                     }
                 }
@@ -52,24 +52,24 @@ public class TreeLayout extends Table {
         links.touchable = Touchable.disabled;
         links.setColor(linkColor);
         addChild(links);
-        place(root, children, view, 0);
+        for (int index = 0; index < roots.size; index++) {
+            place(roots.get(index), children, view, 0);
+        }
     }
 
     private <T> Slot place(T node, Func<T, Ar<T>> children, Func<T, Element> view, int depth) {
-        Slot slot = new Slot(view.get(node), inset + depth * (nodeW + gapX));
+        Slot slot = new Slot(view.get(node), inset + depth * (nodeW + gapX),
+                             inset + leafRows * (nodeH + gapY), depth > 0);
         slots.add(slot);
         addChild(slot.view);
         prefW = Math.max(prefW, slot.left + nodeW + inset);
-        for (T child : children.get(node)) {
-            Slot placed = place(child, children, view, depth + 1);
-            if (slot.first == null) {
-                slot.first = placed;
-            }
-            slot.last = placed;
+        Ar<T> branches = children.get(node);
+        for (int index = 0; index < branches.size; index++) {
+            slot.last = place(branches.get(index), children, view, depth + 1);
         }
-        slot.top = slot.first == null
-                   ? inset + leafRows++ * (nodeH + gapY)
-                   : (slot.first.top + slot.last.top) / 2f;
+        if (slot.last == null) {
+            leafRows++;
+        }
         return slot;
     }
 
@@ -80,7 +80,7 @@ public class TreeLayout extends Table {
 
     @Override
     public float getPrefHeight() {
-        return 2f * inset + leafRows * nodeH + (leafRows - 1) * gapY;
+        return 2f * inset + leafRows * nodeH + Math.max(0, leafRows - 1) * gapY;
     }
 
     @Override
@@ -94,13 +94,15 @@ public class TreeLayout extends Table {
     private static class Slot {
 
         final Element view;
-        final float left;
-        float top;
-        Slot first, last;
+        final float left, top;
+        final boolean hasParent;
+        Slot last;
 
-        Slot(Element view, float left) {
+        Slot(Element view, float left, float top, boolean hasParent) {
             this.view = view;
             this.left = left;
+            this.top = top;
+            this.hasParent = hasParent;
         }
     }
 }

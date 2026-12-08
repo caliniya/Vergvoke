@@ -5,73 +5,44 @@ import arc.util.io.*;
 import caliniya.vergvoke.base.api.*;
 
 /**
- * 科技树。
- *
- * <p>
- * 采用手动构建：科技树只有一个根节点（{@link #root(String)} / {@link #root(TechNodeContent)}，重复调用会抛异常），
- * 之后只能通过
- * {@link #addChild(TechNode, String)}（策略节点）或 {@link #addChild(TechNode,
- * TechNodeContent)}（关联内容的节点）往下挂子节点。
- *
- * <p>
- * 解锁规则见 {@link TechNode#available()}：父节点已研究 + 自身前置满足。
- * 进度（unlocked/researched）是运行时状态，通过
- * write/read 序列化。
+ * 按科技分类组织根节点，解锁规则见 {@link TechNode#available()}。
  */
 public class TechTree {
 
     public final Ar<TechNode> nodes = new Ar<>();
 
     /**
-     * 唯一根节点（null = 尚未设置）。
+     * 科技分类数组，顺序即界面标签顺序。
      */
-    public TechNode root;
+    public final Ar<Type> roots = new Ar<>();
 
-    public TechTree() {
+    public Type type(String name) {
+        Type type = new Type(name);
+        roots.add(type);
+        return type;
     }
 
-    /**
-     * 设置唯一根节点（纯策略节点）。重复调用会抛出异常。
-     */
-    public TechNode root(String name) {
-        if (root != null) {
-            throw new IllegalStateException("TechTree already has a root: " + root.name);
-        }
-        root = new TechNode(name);
-        nodes.add(root);
-        return root;
+    public TechNode root(Type type, String name) {
+        return add(type, null, name, null);
     }
 
-    /**
-     * 设置唯一根节点（关联内容）。重复调用会抛出异常。
-     */
-    public TechNode root(TechNodeContent content) {
-        if (root != null) {
-            throw new IllegalStateException("TechTree already has a root: " + root.name);
-        }
-        root = new TechNode(content);
-        nodes.add(root);
-        return root;
+    public TechNode root(Type type, TechNodeContent content) {
+        return add(type, null, content.techName(), content);
     }
 
-    /**
-     * 向指定节点添加一个策略子节点（只指定名字）。
-     */
     public TechNode addChild(TechNode parent, String name) {
-        TechNode n = parent.child(name);
-        nodes.add(n);
-        return n;
+        return add(parent.type, parent, name, null);
     }
 
-    /**
-     * 向指定节点添加一个关联内容的子节点。
-     */
     public TechNode addChild(TechNode parent, TechNodeContent content) {
-        TechNode n = new TechNode(content);
-        n.parent = parent;
-        parent.children.add(n);
-        nodes.add(n);
-        return n;
+        return add(parent.type, parent, content.techName(), content);
+    }
+
+    private TechNode add(Type type, TechNode parent, String name, TechNodeContent content) {
+        TechNode node = new TechNode(type, parent, name, content);
+        (parent == null ? type.roots : parent.children).add(node);
+        nodes.add(node);
+        return node;
     }
 
     /**
@@ -87,22 +58,11 @@ public class TechTree {
     }
 
     /**
-     * 刷新解锁状态：从唯一根节点开始沿树向下计算。
+     * 刷新所有分类下的节点，额外前置可以跨分类。
      */
     public void updateUnlocks() {
-        if (root != null) {
-            refresh(root);
-        }
-        // 兜底：未挂到树上的孤立节点
         for (TechNode n : nodes) {
             n.unlocked = n.available();
-        }
-    }
-
-    private void refresh(TechNode n) {
-        n.unlocked = n.available();
-        for (TechNode c : n.children) {
-            refresh(c);
         }
     }
 
@@ -144,5 +104,15 @@ public class TechTree {
             }
         }
         updateUnlocks();
+    }
+
+    public static final class Type {
+
+        public final String name;
+        public final Ar<TechNode> roots = new Ar<>();
+
+        private Type(String name) {
+            this.name = name;
+        }
     }
 }

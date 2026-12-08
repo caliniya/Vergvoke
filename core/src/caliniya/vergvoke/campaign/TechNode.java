@@ -23,9 +23,14 @@ public class TechNode {
     public final TechNodeContent content;
 
     /**
+     * 由所在科技树定义的分类，与内容类型无关。
+     */
+    public final TechTree.Type type;
+
+    /**
      * 树结构：父节点（null = 根节点）。
      */
-    public TechNode parent;
+    public final TechNode parent;
 
     /**
      * 树结构：子节点。
@@ -52,21 +57,9 @@ public class TechNode {
      */
     public boolean researched;
 
-    /**
-     * 纯策略节点（无关联内容）。
-     */
-    public TechNode(String name) {
-        this(name, null);
-    }
-
-    /**
-     * 由内容创建节点，名称取 content.techName()。
-     */
-    public TechNode(TechNodeContent content) {
-        this(content.techName(), content);
-    }
-
-    public TechNode(String name, TechNodeContent content) {
+    TechNode(TechTree.Type type, TechNode parent, String name, TechNodeContent content) {
+        this.type = type;
+        this.parent = parent;
         this.name = name;
         this.content = content;
     }
@@ -80,16 +73,6 @@ public class TechNode {
             n.dependents.add(this);
         }
         return this;
-    }
-
-    /**
-     * 在自身下插入子节点并返回，子节点父指针自动设置。
-     */
-    public TechNode child(String name) {
-        TechNode n = new TechNode(name);
-        n.parent = this;
-        children.add(n);
-        return n;
     }
 
     /**
