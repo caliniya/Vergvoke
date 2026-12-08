@@ -24,6 +24,12 @@
         },
         "jdk.notebook.projects.mapping": {
             "d:\\project\\Vergvoke\\test.ijnb": "D:/project/Vergvoke/arc/arc-core"
+        },
+        "chat.tools.terminal.autoApprove": {
+            "/^\\.\\\\gradlew\\.bat :core:compileJava --console=plain$/": {
+                "approve": true,
+                "matchCommandLine": true
+            }
         }
     }
 }

@@ -1,12 +1,12 @@
 package caliniya.vergvoke.content;
 
-import caliniya.vergvoke.campaign.TechNode;
-import caliniya.vergvoke.campaign.TechTree;
+import caliniya.vergvoke.campaign.*;
 
 /**
  * 科技树定义（当前为测试用，使用现有内容）。
  *
- * <p>结构：
+ * <p>
+ * 结构：
  *
  * <pre>
  * base（唯一根）
@@ -17,17 +17,17 @@ import caliniya.vergvoke.campaign.TechTree;
  */
 public class Techs {
 
-  public static TechTree tree;
+    public static TechTree tree;
 
-  public static void load() {
-    tree = new TechTree();
+    public static void load() {
+        tree = new TechTree();
 
-    TechNode base = tree.root("base");
+        TechNode base = tree.root("base");
 
-    TechNode turret = tree.addChild(base, Blocks.testTurret);
-    TechNode building = tree.addChild(turret, Blocks.TestBlock);
-    TechNode unit = tree.addChild(turret, UnitTypes.test);
+        TechNode turret = tree.addChild(base, Blocks.testTurret);
+        TechNode building = tree.addChild(turret, Blocks.TestBlock);
+        TechNode unit = tree.addChild(turret, UnitTypes.test);
 
-    tree.updateUnlocks();
-  }
+        tree.updateUnlocks();
+    }
 }
