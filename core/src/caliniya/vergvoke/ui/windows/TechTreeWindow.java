@@ -22,22 +22,31 @@ import caliniya.vergvoke.ui.*;
 import caliniya.vergvoke.ui.layout.*;
 
 /**
- * 从左到右展开科技节点，可点击已解锁的节点进行研究。
+ * 从左到右展开科技节点，右侧常驻详情面板（图标/名称/研究条件/研究按钮）。
  */
 public class TechTreeWindow extends Window {
 
     private final Canvas canvas = new Canvas();
+    private final Table info = new Table(Styles.background);
     private TechTree.Type selected;
+    private TechNode pick;
 
     public TechTreeWindow() {
-        super("科技树");
-        main = canvas;
-        maxExpand = 0.85f;
+        super(Core.bundle.get("techTree.title"));
+        // 科技树强制全屏，隐藏全屏按钮并锁定位置
+        fullscreen = true;
+        showFullButton = false;
+        maxOut = 0f;
     }
 
     @Override
     protected Element createContent() {
-        return canvas;
+        info.margin(Scl.scl(10f)).top().left();
+        Table content = new Table();
+        content.add(canvas).grow();
+        content.add(info).width(Scl.scl(350f)).growY().padLeft(Scl.scl(8f));
+        panel();
+        return content;
     }
 
     @Override
@@ -60,6 +69,7 @@ public class TechTreeWindow extends Window {
             tab.clicked(() -> {
                 if (type != selected) {
                     selected = type;
+                    pick = null;
                     main(main);
                 }
             });
@@ -76,21 +86,103 @@ public class TechTreeWindow extends Window {
         TechTree tree = Techs.tree;
         if (tree == null || selected == null || selected.roots.size == 0) {
             canvas.show(null);
+        } else {
+            canvas.show(new TreeLayout(selected.roots, node -> node.children, node -> nodeView(tree, node),
+                                       node -> node.researched, 196f, 68f, Pal.lightDark, Pal.light));
+        }
+        panel();
+    }
+
+    /**
+     * 重建右侧面板：未选中显示占位，选中后显示图标/名称/条件/研究按钮。
+     */
+    private void panel() {
+        info.clearChildren();
+        if (pick == null) {
+            info.add(Core.bundle.get("techTree.select")).color(Color.lightGray).wrap().growX().top();
             return;
         }
 
-        canvas.show(new TreeLayout(selected.roots, node -> node.children, node -> nodeView(tree, node),
-                                   node -> node.researched, 196f, 68f, Pal.lightDark, Pal.light));
+        TechNode node = pick;
+        Table head = new Table().left().top();
+        head.image(icon(node)).size(Variable.iconLarge).padRight(Scl.scl(10f)).top();
+        Table names = new Table().left().top();
+        names.add(name(node)).wrap().growX().left().row();
+        names.add(Core.bundle.get(stateKey(node)))
+                .color(node.researched ? Pal.light : node.unlocked ? Color.white : Color.lightGray)
+                .left().padTop(Scl.scl(4f));
+        head.add(names).growX().top();
+        info.add(head).growX().row();
+
+        info.image(Styles.divider).color(Pal.lightDeepDark).growX().height(1f)
+                .padTop(Scl.scl(8f)).padBottom(Scl.scl(8f)).row();
+        info.add(Core.bundle.get("techTree.conditions")).color(Pal.light).left().padBottom(Scl.scl(4f)).row();
+
+        Table conds = new Table().left();
+        boolean any = false;
+        if (node.parent != null) {
+            cond(conds, "techTree.parent", node.parent);
+            any = true;
+        }
+        for (TechNode req : node.requirements) {
+            cond(conds, "techTree.require", req);
+            any = true;
+        }
+        if (!any) {
+            conds.add(Core.bundle.get("techTree.none")).color(Color.lightGray).left();
+        }
+        info.add(conds).growX().left().row();
+
+        info.add().growY().row();
+
+        caliniya.vergvoke.ui.Button research
+                = new caliniya.vergvoke.ui.Button(Core.bundle.get(researchKey(node)), () -> {
+                    if (Techs.tree != null && Techs.tree.research(node.name)) {
+                        panel();
+                    }
+                });
+        research.setDisabled(node.researched || !node.unlocked);
+        info.add(research).growX().height(Scl.scl(34f)).bottom();
     }
 
-    private Button nodeView(TechTree tree, TechNode node) {
+    /** 节点状态对应的本地化键。 */
+    private String stateKey(TechNode node) {
+        return node.researched ? "techTree.researched" : node.unlocked ? "techTree.available" : "techTree.locked";
+    }
+
+    /** 研究按钮文案对应的本地化键。 */
+    private String researchKey(TechNode node) {
+        return node.researched ? "techTree.researched" : node.unlocked ? "techTree.research" : "techTree.locked";
+    }
+
+    /**
+     * 一条条件：色点 + 说明，已研究为高亮色。
+     */
+    private void cond(Table t, String key, TechNode n) {
+        Color color = n.researched ? Pal.light : Color.lightGray;
+        t.image(Styles.divider).size(Scl.scl(6f)).color(color).padRight(Scl.scl(6f));
+        t.add(Core.bundle.format(n.researched ? "techTree.condResearched" : "techTree.condUnresearched",
+                                 Core.bundle.format(key, name(n))))
+                .color(color).left().row();
+    }
+
+    private String name(TechNode node) {
+        return node.content instanceof ContentType type ? type.localizedName : node.name;
+    }
+
+    private TextureRegion icon(TechNode node) {
         ContentType content = node.content instanceof ContentType type ? type : null;
-        String name = content == null ? node.name : content.localizedName;
         TextureRegion region = node.content instanceof UnitType unit ? unit.region
                                : node.content instanceof BuildingType block ? block.region : null;
         if (region == null) {
             region = content == null ? Core.atlas.find("select") : Core.atlas.find(content.name, "select");
         }
+        return region;
+    }
+
+    private Button nodeView(TechTree tree, TechNode node) {
+        String name = name(node);
+        TextureRegion region = icon(node);
 
         Image icon = new Image(region);
         icon.setScaling(Scaling.fit);
@@ -103,16 +195,15 @@ public class TechTreeWindow extends Window {
         button.add(icon).size(Variable.iconMed).padRight(8f);
         button.add(nodeTitle).minWidth(0f).growX().left().row();
         button.add(progress).colspan(2).growX().height(6f).padTop(6f);
-        button.setDisabled(!node.unlocked || node.researched);
-        button.setDisabled(() -> !node.unlocked || node.researched);
         button.update(() -> {
+            // 选中态用整体染色表示，未解锁压暗
+            button.setColor(node == pick ? Pal.light : Color.white);
             icon.setColor(node.unlocked ? Color.white : Color.lightGray);
             nodeTitle.setColor(node.researched ? Color.white : node.unlocked ? Pal.light : Color.lightGray);
         });
         button.clicked(() -> {
-            if (node.unlocked && !node.researched) {
-                tree.research(node.name);
-            }
+            pick = node;
+            panel();
         });
         return button;
     }
@@ -242,7 +333,7 @@ public class TechTreeWindow extends Window {
             zoom = 1f;
             offsetX = offsetY = 0f;
             if (graph == null) {
-                add("暂无科技").pad(12f);
+                add(Core.bundle.get("techTree.empty")).pad(12f);
             } else {
                 graph.pack();
                 graph.setTransform(true);
