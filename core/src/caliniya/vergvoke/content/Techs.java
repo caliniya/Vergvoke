@@ -11,6 +11,8 @@ public class Techs {
 
     public static void load() {
 
+        tree = new TechTree();
+
         TechTree.Type production = tree.type("生产科技");
         TechTree.Type combat = tree.type("战斗科技");
 

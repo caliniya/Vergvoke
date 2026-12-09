@@ -67,7 +67,8 @@ public class TechTreeWindow extends Window {
         }
         ScrollPane header = new ScrollPane(tabs, Styles.dataScroll);
         header.setScrollingDisabled(false, true);
-        table.add(header).growX().pad(4f, 10f, 0f, 10f);
+        table.add(header).growX().pad(4f, 10f, 0f, 10f).row();
+        table.image().color(Pal.lightDark).fillX().height(1f).pad(4f, 10f, 0f, 10f);
     }
 
     @Override
@@ -79,7 +80,7 @@ public class TechTreeWindow extends Window {
         }
 
         canvas.show(new TreeLayout(selected.roots, node -> node.children, node -> nodeView(tree, node),
-                                   196f, 68f, Pal.lightDark));
+                                   node -> node.researched, 196f, 68f, Pal.lightDark, Pal.light));
     }
 
     private Button nodeView(TechTree tree, TechNode node) {
