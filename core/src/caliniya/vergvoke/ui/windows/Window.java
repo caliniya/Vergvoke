@@ -8,17 +8,18 @@ import arc.math.*;
 import arc.math.geom.*;
 import arc.scene.*;
 import arc.scene.event.*;
-import arc.scene.style.*;
 import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
-import caliniya.vergvoke.core.meta.ui.Pal;
+import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.ui.Button;
 
 public class Window {
 
     public Table window;
+    // 右下角缩放手柄
+    private Element grip;
 
     // 当前打开的窗口：绘制时按 scene 顺序判断谁盖住谁
     private static final Ar<Window> open = new Ar<>();
@@ -126,6 +127,14 @@ public class Window {
 
         window = new Table() {
             @Override
+            public void layout() {
+                super.layout();
+                if (grip != null) {
+                    grip.setPosition(getWidth() - grip.getWidth(), 0f);
+                }
+            }
+
+            @Override
             public void draw() {
                 // 无遮挡走正常路径；有遮挡则只画未被上层窗口覆盖的块
                 int count = cut(this);
@@ -144,6 +153,9 @@ public class Window {
                 }
             }
         };
+        grip = grip();
+        window.addChild(grip);
+
         // 点击窗口任意位置即置顶（拖动标题栏之外的交互也能拿焦点）
         window.addCaptureListener(new InputListener() {
             @Override
@@ -157,8 +169,7 @@ public class Window {
         }
 
         // 观感测试：所有窗口统一使用 Window-2 贴图
-        window.setBackground(
-                new NinePatchDrawable((NinePatchDrawable) Core.atlas.getDrawable("Window-2")));
+        window.setBackground(Core.atlas.drawable("Window-2"));
 
         window.touchable = Touchable.enabled;
         window.cullable = true;
@@ -298,7 +309,61 @@ public class Window {
                 (Core.scene.getHeight() - window.getHeight()) / 2);
     }
 
-    /** 遮罩紧贴窗口下方；不用 update 自同步——不可见元素不会被 act()，会把自己永久关掉。 */
+    /**
+     * 右下角缩放手柄：拖拽改窗口尺寸，全屏时隐藏。
+     */
+    private Element grip() {
+        Table handle = new Table() {
+            @Override
+            public void draw() {
+                float size = getWidth(), x = this.x + size, y = this.y;
+                Draw.color(Pal.lightDark);
+                Lines.stroke(Scl.scl(2f));
+                for (int i = 1; i <= 3; i++) {
+                    float k = size * i / 4f;
+                    Lines.line(x - k, y + Scl.scl(2f), x - Scl.scl(2f), y + k);
+                }
+                Draw.color();
+            }
+        };
+        handle.setSize(Scl.scl(18f));
+        handle.touchable = Touchable.enabled;
+        handle.visible = !fullscreen;
+        handle.addListener(new InputListener() {
+            float startX, startY, startW, startH, top;
+
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, KeyCode button) {
+                if (fullscreen) {
+                    return false;
+                }
+                focus();
+                startX = event.stageX;
+                startY = event.stageY;
+                startW = window.getWidth();
+                startH = window.getHeight();
+                top = window.y + startH; // 标题栏那条边固定不动
+                return true;
+            }
+
+            @Override
+            public void touchDragged(InputEvent event, float x, float y, int pointer) {
+                float minW = Scl.scl(220f), minH = Scl.scl(140f);
+                float width = Mathf.clamp(startW + event.stageX - startX, minW, Core.scene.getWidth());
+                float height = Mathf.clamp(startH - (event.stageY - startY), minH, Core.scene.getHeight());
+                window.setSize(width, height);
+                // 尺寸以左下角为锚点，改完要把顶边拉回原位，等于让右下角跟着鼠标走
+                window.setPosition(window.x, top - height);
+                w = width;
+                h = height;
+            }
+        });
+        return handle;
+    }
+
+    /**
+     * 遮罩紧贴窗口下方；不用 update 自同步——不可见元素不会被 act()，会把自己永久关掉。
+     */
     private void placeOverlay() {
         if (modalOverlay == null || window == null || window.parent == null) {
             return;
@@ -311,7 +376,9 @@ public class Window {
         modalOverlay.visible = window.visible;
     }
 
-    /** 隐藏窗口与遮罩。 */
+    /**
+     * 隐藏窗口与遮罩。
+     */
     public void hide() {
         if (window != null) {
             window.visible = false;
@@ -321,7 +388,9 @@ public class Window {
         }
     }
 
-    /** 显示窗口与遮罩。 */
+    /**
+     * 显示窗口与遮罩。
+     */
     public void show() {
         if (window != null) {
             window.visible = true;
@@ -333,7 +402,9 @@ public class Window {
         placeOverlay();
     }
 
-    /** 把窗口移到最上层（不改内容，只改 scene 子节点顺序）。 */
+    /**
+     * 把窗口移到最上层（不改内容，只改 scene 子节点顺序）。
+     */
     public void focus() {
         if (window != null && window.parent != null) {
             window.toFront();
@@ -399,10 +470,18 @@ public class Window {
                 }
                 hit = true;
                 // 交集之外最多剩 4 条：下、上、左、右
-                if (y1 > r.y) put(partsNext, next++, r.x, r.y, r.width, y1 - r.y);
-                if (y2 < top) put(partsNext, next++, r.x, y2, r.width, top - y2);
-                if (x1 > r.x) put(partsNext, next++, r.x, y1, x1 - r.x, y2 - y1);
-                if (x2 < right) put(partsNext, next++, x2, y1, right - x2, y2 - y1);
+                if (y1 > r.y) {
+                    put(partsNext, next++, r.x, r.y, r.width, y1 - r.y);
+                }
+                if (y2 < top) {
+                    put(partsNext, next++, r.x, y2, r.width, top - y2);
+                }
+                if (x1 > r.x) {
+                    put(partsNext, next++, r.x, y1, x1 - r.x, y2 - y1);
+                }
+                if (x2 < right) {
+                    put(partsNext, next++, x2, y1, right - x2, y2 - y1);
+                }
                 if (next >= maxParts) {
                     break;
                 }
@@ -415,7 +494,9 @@ public class Window {
         return hit ? partCount : -1;
     }
 
-    /** 是否没有任何可见窗口在本窗之上。 */
+    /**
+     * 是否没有任何可见窗口在本窗之上。
+     */
     private boolean topmost(Table self) {
         Ar<Element> kids = Core.scene.root.getChildren();
         int mine = kids.indexOf(self);
@@ -435,12 +516,13 @@ public class Window {
         return true;
     }
 
-    /** 窗口描边：最上层用亮色，其余用暗色。 */
+    /**
+     * 窗口描边：最上层用亮色，其余用暗色；内缩到贴图内侧，不压住九宫格边缘。
+     */
     private void border(Table self, boolean focused) {
-        float inset = Scl.scl(2f);
         Draw.color(focused ? Pal.light : Pal.lightDeepDark);
         Lines.stroke(Scl.scl(2f));
-        Lines.rect(self.x + inset, self.y + inset, self.getWidth() - inset * 2, self.getHeight() - inset * 2);
+        Lines.rect(self.x, self.y, self.getWidth(), self.getHeight());
         Draw.color();
     }
 
