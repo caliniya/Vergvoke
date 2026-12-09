@@ -64,7 +64,10 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
         group.group = true;
         StatData t = StatData.with("");
         t.icon = region;
+        t.shouldRow = false;
         group.add(t);
+
+        group.add(StatData.with(paired ? "x 2" : "").setLevel(1));
 
         group.add(StatData.with(Core.bundle.get("stat.fireRate") + ": " + (paired ? "2 x " : "") + (60f / reload) + Core.bundle.get("statUnit.shotsSecond")));
 

@@ -11,6 +11,7 @@ import arc.scene.event.*;
 import arc.scene.ui.Button;
 import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
+import arc.struct.*;
 import arc.util.*;
 import caliniya.vergvoke.*;
 import caliniya.vergvoke.base.game.*;
@@ -84,13 +85,25 @@ public class TechTreeWindow extends Window {
     @Override
     public void main(Table table) {
         TechTree tree = Techs.tree;
-        if (tree == null || selected == null || selected.roots.size == 0) {
+        Ar<TechNode> roots = tree == null || selected == null ? null : shown(selected.roots);
+        if (roots == null || roots.size == 0) {
             canvas.show(null);
         } else {
-            canvas.show(new TreeLayout(selected.roots, node -> node.children, node -> nodeView(tree, node),
+            canvas.show(new TreeLayout(roots, node -> shown(node.children), node -> nodeView(tree, node),
                                        node -> node.researched, 200f, 72f, Pal.lightDark, Pal.light));
         }
         panel();
+    }
+
+    /** 纯逻辑节点不进图：它只出现在别的节点的前置列表里。 */
+    private Ar<TechNode> shown(Ar<TechNode> src) {
+        Ar<TechNode> out = new Ar<>();
+        for (int i = 0; i < src.size; i++) {
+            if (!src.get(i).logic) {
+                out.add(src.get(i));
+            }
+        }
+        return out;
     }
 
     /**
@@ -133,6 +146,18 @@ public class TechTreeWindow extends Window {
         }
         info.add(conds).growX().left().row();
 
+        if (node.dependents.size > 0) {
+            info.image(Styles.divider).color(Pal.lightDeepDark).growX().height(1f)
+                    .padTop(Scl.scl(8f)).padBottom(Scl.scl(8f)).row();
+            info.add("@techTree.unlocks").color(Pal.light).left().padBottom(Scl.scl(4f)).row();
+            Table deps = new Table().left();
+            for (TechNode dep : node.dependents) {
+                deps.image(Styles.divider).size(Scl.scl(6f)).color(Pal.lightDark).padRight(Scl.scl(6f));
+                deps.add(dep.name).color(Color.white).left().wrap(true).growX().row();
+            }
+            info.add(deps).growX().left().row();
+        }
+
         info.add().growY().row();
 
         caliniya.vergvoke.ui.Button research = new caliniya.vergvoke.ui.Button("@" + researchKey(node), () -> {
@@ -164,8 +189,11 @@ public class TechTreeWindow extends Window {
     private void cond(Table t, String key, TechNode n) {
         Color color = n.researched ? Pal.light : Color.lightGray;
         t.image(Styles.divider).size(Scl.scl(6f)).color(color).padRight(Scl.scl(6f));
-        t.add(Core.bundle.format(n.researched ? "techTree.condResearched" : "techTree.condUnresearched",
-                                 Core.bundle.format(key, name(n))))
+        // 纯逻辑节点描述的是条件，用“达成”而不是“研究”
+        String state = n.logic
+                       ? (n.researched ? "techTree.condMet" : "techTree.condUnmet")
+                       : (n.researched ? "techTree.condResearched" : "techTree.condUnresearched");
+        t.add(Core.bundle.format(state, Core.bundle.format(key, n.requirementText())))
                 .color(color).left().wrap(true).growX().row();
     }
 

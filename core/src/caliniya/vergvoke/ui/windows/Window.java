@@ -129,18 +129,16 @@ public class Window {
             public void draw() {
                 // 无遮挡走正常路径；有遮挡则只画未被上层窗口覆盖的块
                 int count = cut(this);
+                boolean focused = topmost(this);
                 if (count < 0) {
-                    shadow(this);
                     super.draw();
-                    if (topmost(this)) {
-                        border(this);
-                    }
+                    border(this, focused);
                     return;
                 }
                 for (int i = 0; i < count; i++) {
                     if (pushClip(parts[i])) {
-                        shadow(this);
                         super.draw();
+                        border(this, focused); // 与内容同裁剪，切口处自然断开
                         popClip();
                     }
                 }
@@ -417,20 +415,6 @@ public class Window {
         return hit ? partCount : -1;
     }
 
-    /** 窗口投影：沿四边向外叠三层 2 像素暗带，越外越淡，整体略微下沉。 */
-    private void shadow(Table self) {
-        float x = self.x, y = self.y, w = self.getWidth(), h = self.getHeight();
-        for (int i = 1; i <= 3; i++) {
-            float e = Scl.scl(i * 2f), down = Scl.scl(i * 1.5f);
-            Draw.color(0f, 0f, 0f, 0.11f / i);
-            Fill.crect(x - e, y - e - down, w + e * 2, e);       // 下
-            Fill.crect(x - e, y + h - down, w + e * 2, e);       // 上
-            Fill.crect(x - e, y - e - down, e, h + e * 2);       // 左
-            Fill.crect(x + w, y - e - down, e, h + e * 2);       // 右
-        }
-        Draw.color();
-    }
-
     /** 是否没有任何可见窗口在本窗之上。 */
     private boolean topmost(Table self) {
         Ar<Element> kids = Core.scene.root.getChildren();
@@ -451,10 +435,10 @@ public class Window {
         return true;
     }
 
-    /** 最上层窗口的焦点描边。 */
-    private void border(Table self) {
+    /** 窗口描边：最上层用亮色，其余用暗色。 */
+    private void border(Table self, boolean focused) {
         float inset = Scl.scl(2f);
-        Draw.color(Pal.light);
+        Draw.color(focused ? Pal.light : Pal.lightDark);
         Lines.stroke(Scl.scl(2f));
         Lines.rect(self.x + inset, self.y + inset, self.getWidth() - inset * 2, self.getHeight() - inset * 2);
         Draw.color();

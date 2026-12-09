@@ -1,5 +1,6 @@
 package caliniya.vergvoke.campaign;
 
+import arc.func.*;
 import arc.struct.*;
 import caliniya.vergvoke.base.api.*;
 
@@ -48,6 +49,16 @@ public class TechNode {
     public final Ar<TechNode> dependents = new Ar<>();
 
     /**
+     * 纯逻辑节点：不出现在科技树图上，只作为别人研究条件里的一条（例如“达到某条件”）。
+     */
+    public boolean logic;
+
+    /**
+     * 作为其他节点的前置时显示的文本；null = 用名称。纯逻辑节点（无 content）可用它给出可读条件。
+     */
+    public Prov<String> reqText;
+
+    /**
      * 是否已解锁。
      */
     public boolean unlocked;
@@ -62,6 +73,34 @@ public class TechNode {
         this.parent = parent;
         this.name = name;
         this.content = content;
+    }
+
+    /**
+     * 作为前置节点被别的节点引用时，详情面板里显示的内容。默认是节点名，纯逻辑节点可以覆盖成条件描述。
+     */
+    public TechNode logic() {
+        logic = true;
+        return this;
+    }
+
+    public String requirementText() {
+        return reqText == null ? name : reqText.get();
+    }
+
+    /**
+     * 设置前置展示文本（一次性字符串）。
+     */
+    public TechNode requirementText(String text) {
+        reqText = () -> text;
+        return this;
+    }
+
+    /**
+     * 设置前置展示文本（动态，例如“当前 3/10”）。
+     */
+    public TechNode requirementText(Prov<String> text) {
+        reqText = text;
+        return this;
     }
 
     /**

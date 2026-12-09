@@ -60,6 +60,15 @@ public class Techs {
         tree.addChild(n27, "测试节点32");
         tree.addChild(n27, "测试节点33");
 
+        // --- 多前置 / 复合引用 ---
+        // 41 同时需要两个分支的节点（跨分支复合引用），n3 因此被多处引用
+        tree.addChild(n3, "测试节点40").requires(n7);
+        tree.addChild(n3, "测试节点41").requires(n2, n11);
+        // 纯逻辑节点：没有内容，条件全靠 requirementText，只作为别人前置列表里的一条
+        TechNode logic = tree.root(production, "产能达标").requirementText("产能达到 100").logic();
+        tree.addChild(n23, "测试节点42").requires(logic);
+        tree.addChild(n23, "测试节点43").requires(logic, n3);
+
         // --- 辅助：跨分类前置 ---
         TechNode n34 = tree.root(support, "测试节点34").requires(n3);
         tree.addChild(n34, "测试节点35");
