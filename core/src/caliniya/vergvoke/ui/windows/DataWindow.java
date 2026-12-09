@@ -52,6 +52,27 @@ public class DataWindow extends Window {
         stack.eachRoot(d -> add(t, d, 0, indentStep));
     }
 
+    /** 行内片段：图标 + （非空）文本，同一行共用列宽。 */
+    private void entry(Table line, StatData d, float indent) {
+        if (d.icon != null) {
+            iconCell(line, d, indent);
+        }
+        if (d.raw != null && !d.raw.isEmpty()) {
+            line.add(new Label(d.raw)).left().padBottom(2f);
+        }
+    }
+
+    private void iconCell(Table t, StatData d, float indent) {
+        Cell<?> cell = t.image(d.icon).left().padLeft(indent).padRight(4f).padBottom(2f);
+        if (d.parent == null) {
+            cell.size(Variable.mainIconLarge);
+        } else if (d.parent.parent == null) {
+            cell.size(Variable.iconLarge);
+        } else {
+            cell.size(Variable.iconMed);
+        }
+    }
+
     private void add(Table t, StatData d, int baseLevel, float indentStep) {
         float indent = Math.max(0, d.level - baseLevel) * indentStep;
         // 自身无内容的空条目直接跳过；分组 (group) 即使自身为空也要继续渲染子节点
@@ -61,31 +82,29 @@ public class DataWindow extends Window {
         }
 
         if (!selfEmpty) {
-            Label label = new Label(d.raw) {
-                private final float pref = Math.min(Scl.scl(maxLineWidth), Mathf.ceil(super.getPrefWidth()));
-
-                @Override
-                public float getPrefWidth() {
-                    // 换行只随实际宽度变，首选宽度不随布局结果变动。
-                    return wrap ? pref : super.getPrefWidth();
-                }
-            };
-            label.setWrap(true);
-            label.setWidth(label.getPrefWidth());
-            if (d.icon != null) {
-                Cell<?> temp = t.image(d.icon).left().padLeft(indent).padBottom(2f);
-                if (d.parent == null) {
-                    temp.size(Variable.mainIconLarge);
-                } else if (d.parent.parent == null) {
-                    temp.size(Variable.iconLarge);
-                } else {
-                    temp.size(Variable.iconMed);
-                }
-            } else {
-                t.add(label).left().padLeft(indent).padBottom(2f);
-            }
             if (d.shouldRow) {
+                if (d.icon != null) {
+                    iconCell(t, d, indent);
+                } else {
+                    Label label = new Label(d.raw) {
+                        private final float pref = Math.min(Scl.scl(maxLineWidth), Mathf.ceil(super.getPrefWidth()));
+
+                        @Override
+                        public float getPrefWidth() {
+                            // 换行只随实际宽度变，首选宽度不随布局结果变动。
+                            return wrap ? pref : super.getPrefWidth();
+                        }
+                    };
+                    label.setWrap(true);
+                    label.setWidth(label.getPrefWidth());
+                    t.add(label).left().padLeft(indent).padBottom(2f);
+                }
                 t.row();
+            } else {
+                // 自身不换行：先起一行，后面的兄弟会拼进来
+                Table line = new Table().left();
+                entry(line, d, indent);
+                t.add(line).left().padBottom(2f).row();
             }
         }
 
@@ -96,8 +115,28 @@ public class DataWindow extends Window {
             // 组内从子项的层级开始算，只缩进更深的条目。
             baseLevel = d.level + 1;
         }
-        for (StatData child : d.datas) {
-            add(sub, child, baseLevel, indentStep);
+        for (int i = 0; i < d.datas.size; i++) {
+            StatData child = d.datas.get(i);
+            if (child.group
+                    || child.shouldRow) { // 整行条目交给递归；带 shouldRow 的兄弟自己收尾
+                add(sub, child, baseLevel, indentStep);
+                continue;
+            }
+            // shouldRow=false 起始的片段：把后续兄弟并进同一个行 Table，列宽只按本行内容算
+            Table line = new Table().left();
+            entry(line, child, Math.max(0, child.level - baseLevel) * indentStep);
+            while (i + 1 < d.datas.size) {
+                StatData next = d.datas.get(i + 1);
+                if (next.group) {
+                    break;
+                }
+                i++;
+                entry(line, next, Math.max(0, next.level - baseLevel) * indentStep);
+                if (next.shouldRow) {
+                    break;
+                }
+            }
+            sub.add(line).left().padBottom(2f).row();
         }
     }
 }
