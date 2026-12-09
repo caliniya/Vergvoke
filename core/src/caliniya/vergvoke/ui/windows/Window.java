@@ -253,14 +253,8 @@ public class Window {
         window.add(low).growX().bottom();
 
         Core.scene.add(window);
-        if (modal && modalOverlay != null && window.parent != null) {
-            // 遮罩紧贴窗口下方，且可见性跟随窗口，避免外部漏改 visible 留下暗层
-            Group parent = window.parent;
-            if (modalOverlay.parent == parent) {
-                parent.removeChild(modalOverlay, false);
-            }
-            parent.addChildBefore(window, modalOverlay);
-            modalOverlay.update(() -> modalOverlay.visible = window.visible);
+        if (modal) {
+            placeOverlay();
         }
         if (!open.contains(this)) {
             open.add(this);
@@ -291,19 +285,39 @@ public class Window {
                 (Core.scene.getHeight() - window.getHeight()) / 2);
     }
 
-    /** 隐藏窗口（遮罩自动跟随）。 */
+    /** 遮罩紧贴窗口下方；不用 update 自同步——不可见元素不会被 act()，会把自己永久关掉。 */
+    private void placeOverlay() {
+        if (modalOverlay == null || window == null || window.parent == null) {
+            return;
+        }
+        Group parent = window.parent;
+        if (modalOverlay.parent == parent) {
+            parent.removeChild(modalOverlay, false);
+        }
+        parent.addChildBefore(window, modalOverlay);
+        modalOverlay.visible = window.visible;
+    }
+
+    /** 隐藏窗口与遮罩。 */
     public void hide() {
         if (window != null) {
             window.visible = false;
         }
+        if (modalOverlay != null) {
+            modalOverlay.visible = false;
+        }
     }
 
-    /** 显示窗口（遮罩自动跟随）。 */
+    /** 显示窗口与遮罩。 */
     public void show() {
         if (window != null) {
             window.visible = true;
             window.toFront();
         }
+        if (modalOverlay != null) {
+            modalOverlay.visible = true;
+        }
+        placeOverlay();
     }
 
     public void remove() {

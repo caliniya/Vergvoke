@@ -116,7 +116,7 @@ public class TechTreeWindow extends Window {
 
         info.image(Styles.divider).color(Pal.lightDeepDark).growX().height(1f)
                 .padTop(Scl.scl(8f)).padBottom(Scl.scl(8f)).row();
-        info.add("@techTree.conditions").color(Pal.light).left().padBottom(Scl.scl(4f)).row();
+        info.add("@techTree.conditions").color(Pal.light).left().wrap(true).growX().padBottom(Scl.scl(4f)).row();
 
         Table conds = new Table().left();
         boolean any = false;
@@ -129,7 +129,7 @@ public class TechTreeWindow extends Window {
             any = true;
         }
         if (!any) {
-            conds.add("@techTree.none").color(Color.lightGray).left();
+            conds.add("@techTree.none").color(Color.lightGray).left().wrap(true).growX();
         }
         info.add(conds).growX().left().row();
 
@@ -209,6 +209,16 @@ public class TechTreeWindow extends Window {
             panel();
         });
         return button;
+    }
+
+    /** 横向夹取：视图中心必须压在图上，图与窗口重叠不少于较小者的一半。 */
+    static float clampPanX(float offset, float size, float view) {
+        return Mathf.clamp(offset, view * 0.5f - size, view * 0.5f);
+    }
+
+    /** 纵向夹取：y 轴翻转，图的上边贴着 offset，范围与 {@link #clampPanX(float, float, float)} 对称。 */
+    static float clampPanY(float offset, float size, float view) {
+        return Mathf.clamp(offset, -view * 0.5f, size - view * 0.5f);
     }
 
     private static class Canvas extends Table {
@@ -376,10 +386,8 @@ public class TechTreeWindow extends Window {
                 return;
             }
             float scaledWidth = graph.getWidth() * zoom, scaledHeight = graph.getHeight() * zoom;
-            float keepX = Math.min(Scl.scl(48f), Math.min(getWidth(), scaledWidth) * 0.5f);
-            float keepY = Math.min(Scl.scl(48f), Math.min(getHeight(), scaledHeight) * 0.5f);
-            offsetX = Mathf.clamp(offsetX, keepX - scaledWidth, getWidth() - keepX);
-            offsetY = Mathf.clamp(offsetY, keepY - getHeight(), scaledHeight - keepY);
+            offsetX = clampPanX(offsetX, scaledWidth, getWidth());
+            offsetY = clampPanY(offsetY, scaledHeight, getHeight());
             graph.setScale(zoom);
             graph.setPosition(offsetX, getHeight() + offsetY - graph.getHeight());
         }
