@@ -36,8 +36,7 @@ public class PauseWindow extends Window {
 									Render.uniCamera.height = Core.camera.height;
 									UI.universe.build();
 									UI.hud.hideHUD();
-									this.window.visible = false;
-									this.modalOverlay.visible = false;
+									hide();
 								}))
 				.size(120f, 50f)
 				.left()

@@ -91,7 +91,7 @@ public class DataWindow extends Window {
 
         Table sub = t;
         if (d.group && d.datas.any()) {
-            sub = new Table(Core.atlas.drawable("Window-2")).left().margin(4f, 6f, 4f, 8f);
+            sub = new Table(Styles.background).left().margin(4f, 6f, 4f, 8f);
             t.add(sub).fillX().padLeft(indent).padBottom(4f).row();
             // 组内从子项的层级开始算，只缩进更深的条目。
             baseLevel = d.level + 1;

@@ -52,8 +52,7 @@ public class UniverseFragment {
   private void close() {
     root.remove();
     UI.hud.showHUD();
-    UI.pauseWindow.window.visible = true;
-    UI.pauseWindow.modalOverlay.visible = true;
+    UI.pauseWindow.show();
     Events.fire(EventType.events.ExitUV);
   }
 

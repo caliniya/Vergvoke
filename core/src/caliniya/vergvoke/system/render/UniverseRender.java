@@ -34,8 +34,11 @@ public class UniverseRender extends System<UniverseRender> {
 		cam.update();
 		background.render();
 		Draw.proj(cam);
+		// 世界层颜色自己复位：UI（尤其模态遮罩）留在 batch 上的黑/半透明不能带到星图上
+		Draw.reset();
 		Game.starMap.draw(cam);
 		// Game.starMap.roadSet.each(r -> r.draw());
+		Draw.reset();
 		Draw.proj(Core.camera);
 	}
 

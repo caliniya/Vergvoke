@@ -2,7 +2,9 @@ package caliniya.vergvoke.ui.windows;
 
 import arc.*;
 import arc.graphics.*;
+import arc.graphics.g2d.*;
 import arc.math.*;
+import arc.math.geom.*;
 import arc.scene.*;
 import arc.scene.event.*;
 import arc.scene.style.*;
@@ -15,6 +17,14 @@ import caliniya.vergvoke.ui.Button;
 public class Window {
 
     public Table window;
+
+    // 当前打开的窗口：绘制时按 scene 顺序判断谁盖住谁
+    private static final Ar<Window> open = new Ar<>();
+    private static final int maxParts = 64;
+    // 遮挡裁剪：窗口矩形减去上层窗口后剩下的块，每块各自用 scissor 绘制
+    private Rect[] parts = new Rect[maxParts], partsNext = new Rect[maxParts];
+    private final Rect occ = new Rect(), scissor = new Rect();
+    private int partCount;
     public Table main, top, low;
     // 最小尺寸：pack 自适应后的下限，内容少时不会缩得更小。
     // 全局兜底下限是屏幕宽/高的 3/7（见 build()），这里设置的更大值会覆盖默认下限。
@@ -62,6 +72,10 @@ public class Window {
         main = new Table();
         top = new Table();
         low = new Table();
+        for (int i = 0; i < maxParts; i++) {
+            parts[i] = new Rect();
+            partsNext[i] = new Rect();
+        }
     }
 
     /// 当前存在的模态窗口（build 时登记，remove 时移除）
@@ -108,20 +122,44 @@ public class Window {
         top.clearChildren();
         low.clearChildren();
 
-        window = new Table();
+        window = new Table() {
+            @Override
+            public void draw() {
+                // 无遮挡走正常路径；有遮挡则只画未被上层窗口覆盖的块
+                int count = cut(this);
+                if (count < 0) {
+                    super.draw();
+                    return;
+                }
+                for (int i = 0; i < count; i++) {
+                    if (pushClip(parts[i])) {
+                        super.draw();
+                        popClip();
+                    }
+                }
+            }
+        };
         if (!fullscreen) {
             window.setSize(w, h);
         }
 
+        // 观感测试：所有窗口统一使用 Window-2 贴图
         window.setBackground(
-                new NinePatchDrawable((NinePatchDrawable) Core.atlas.getDrawable("Window")));
+                new NinePatchDrawable((NinePatchDrawable) Core.atlas.getDrawable("Window-2")));
 
         window.touchable = Touchable.enabled;
         window.cullable = true;
 
         // --- 模态遮罩 ---
         if (modal) {
-            modalOverlay = new Table();
+            // 画完把颜色复位：否则黑色会残留到下一帧的世界渲染里（星图会被整体压暗）
+            modalOverlay = new Table() {
+                @Override
+                public void draw() {
+                    super.draw();
+                    Draw.color();
+                }
+            };
             modalOverlay.setFillParent(true);
             modalOverlay.touchable = Touchable.enabled;
 
@@ -215,6 +253,18 @@ public class Window {
         window.add(low).growX().bottom();
 
         Core.scene.add(window);
+        if (modal && modalOverlay != null && window.parent != null) {
+            // 遮罩紧贴窗口下方，且可见性跟随窗口，避免外部漏改 visible 留下暗层
+            Group parent = window.parent;
+            if (modalOverlay.parent == parent) {
+                parent.removeChild(modalOverlay, false);
+            }
+            parent.addChildBefore(window, modalOverlay);
+            modalOverlay.update(() -> modalOverlay.visible = window.visible);
+        }
+        if (!open.contains(this)) {
+            open.add(this);
+        }
 
         // 模态登记：供输入层 hasModal() 查询（visible 标记由各处自行控制）
         if (modal && !modals.contains(this)) {
@@ -241,8 +291,24 @@ public class Window {
                 (Core.scene.getHeight() - window.getHeight()) / 2);
     }
 
+    /** 隐藏窗口（遮罩自动跟随）。 */
+    public void hide() {
+        if (window != null) {
+            window.visible = false;
+        }
+    }
+
+    /** 显示窗口（遮罩自动跟随）。 */
+    public void show() {
+        if (window != null) {
+            window.visible = true;
+            window.toFront();
+        }
+    }
+
     public void remove() {
         modals.remove(this);
+        open.remove(this);
         if (window != null) {
             window.remove();
         }
@@ -253,6 +319,79 @@ public class Window {
         top.remove();
         main.remove();
         low.remove();
+    }
+
+    /**
+     * 用上层窗口的矩形切割本窗口矩形，结果写入 {@link #parts}。无实际重叠返回 -1。
+     */
+    private int cut(Table self) {
+        Scene scene = Core.scene;
+        if (scene == null || self.parent == null) {
+            return -1;
+        }
+        Ar<Element> kids = scene.root.getChildren();
+        int mine = kids.indexOf(self);
+        if (mine < 0) {
+            return -1;
+        }
+
+        partCount = 1;
+        parts[0].set(self.x, self.y, self.getWidth(), self.getHeight());
+        boolean hit = false;
+
+        for (int w = 0; w < open.size; w++) {
+            Window other = open.get(w);
+            Table above = other.window;
+            if (other == this || above == null || !above.visible || above.parent == null) {
+                continue;
+            }
+            int idx = kids.indexOf(above);
+            if (idx < mine) {
+                continue; // 在下层，不遮挡
+            }
+            occ.set(above.x, above.y, above.getWidth(), above.getHeight());
+            int next = 0;
+            for (int i = 0; i < partCount; i++) {
+                if (next + 5 > maxParts) { // 块表将溢出，丢掉剩余块（极端多层叠）
+                    break;
+                }
+                Rect r = parts[i];
+                float right = r.x + r.width, top = r.y + r.height;
+                float x1 = Math.max(r.x, occ.x), y1 = Math.max(r.y, occ.y);
+                float x2 = Math.min(right, occ.x + occ.width), y2 = Math.min(top, occ.y + occ.height);
+                if (x2 <= x1 || y2 <= y1) { // 无交集，整块保留
+                    put(partsNext, next++, r.x, r.y, r.width, r.height);
+                    continue;
+                }
+                hit = true;
+                // 交集之外最多剩 4 条：下、上、左、右
+                if (y1 > r.y) put(partsNext, next++, r.x, r.y, r.width, y1 - r.y);
+                if (y2 < top) put(partsNext, next++, r.x, y2, r.width, top - y2);
+                if (x1 > r.x) put(partsNext, next++, r.x, y1, x1 - r.x, y2 - y1);
+                if (x2 < right) put(partsNext, next++, x2, y1, right - x2, y2 - y1);
+                if (next >= maxParts) {
+                    break;
+                }
+            }
+            partCount = next;
+            Rect[] swap = parts;
+            parts = partsNext;
+            partsNext = swap;
+        }
+        return hit ? partCount : -1;
+    }
+
+    private static void put(Rect[] into, int index, float x, float y, float width, float height) {
+        into[index].set(x, y, width, height);
+    }
+
+    private boolean pushClip(Rect area) {
+        Core.scene.calculateScissors(area, scissor);
+        return ScissorStack.push(scissor);
+    }
+
+    private void popClip() {
+        ScissorStack.pop();
     }
 
     protected Element createContent() {
