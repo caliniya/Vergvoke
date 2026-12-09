@@ -32,7 +32,7 @@ public class TechTreeWindow extends Window {
     private TechNode pick;
 
     public TechTreeWindow() {
-        super(Core.bundle.get("techTree.title"));
+        super("@techTree.title");
         // 科技树强制全屏，隐藏全屏按钮并锁定位置
         fullscreen = true;
         showFullButton = false;
@@ -44,7 +44,7 @@ public class TechTreeWindow extends Window {
         info.margin(Scl.scl(10f)).top().left();
         Table content = new Table();
         content.add(canvas).grow();
-        content.add(info).width(Scl.scl(350f)).growY().padLeft(Scl.scl(8f));
+        content.add(info).width(Scl.scl(340f)).growY().padLeft(Scl.scl(8f));
         panel();
         return content;
     }
@@ -99,7 +99,7 @@ public class TechTreeWindow extends Window {
     private void panel() {
         info.clearChildren();
         if (pick == null) {
-            info.add(Core.bundle.get("techTree.select")).color(Color.lightGray).wrap().growX().top();
+            info.add("@techTree.select").color(Color.lightGray).wrap(true).growX().top();
             return;
         }
 
@@ -107,16 +107,16 @@ public class TechTreeWindow extends Window {
         Table head = new Table().left().top();
         head.image(icon(node)).size(Variable.iconLarge).padRight(Scl.scl(10f)).top();
         Table names = new Table().left().top();
-        names.add(name(node)).wrap().growX().left().row();
-        names.add(Core.bundle.get(stateKey(node)))
+        names.add(name(node)).wrap(true).growX().left().row();
+        names.add("@" + stateKey(node))
                 .color(node.researched ? Pal.light : node.unlocked ? Color.white : Color.lightGray)
-                .left().padTop(Scl.scl(4f));
+                .left().wrap(true).growX().padTop(Scl.scl(4f));
         head.add(names).growX().top();
         info.add(head).growX().row();
 
         info.image(Styles.divider).color(Pal.lightDeepDark).growX().height(1f)
                 .padTop(Scl.scl(8f)).padBottom(Scl.scl(8f)).row();
-        info.add(Core.bundle.get("techTree.conditions")).color(Pal.light).left().padBottom(Scl.scl(4f)).row();
+        info.add("@techTree.conditions").color(Pal.light).left().padBottom(Scl.scl(4f)).row();
 
         Table conds = new Table().left();
         boolean any = false;
@@ -129,28 +129,31 @@ public class TechTreeWindow extends Window {
             any = true;
         }
         if (!any) {
-            conds.add(Core.bundle.get("techTree.none")).color(Color.lightGray).left();
+            conds.add("@techTree.none").color(Color.lightGray).left();
         }
         info.add(conds).growX().left().row();
 
         info.add().growY().row();
 
-        caliniya.vergvoke.ui.Button research
-                = new caliniya.vergvoke.ui.Button(Core.bundle.get(researchKey(node)), () -> {
-                    if (Techs.tree != null && Techs.tree.research(node.name)) {
-                        panel();
-                    }
-                });
+        caliniya.vergvoke.ui.Button research = new caliniya.vergvoke.ui.Button("@" + researchKey(node), () -> {
+            if (Techs.tree != null && Techs.tree.research(node.name)) {
+                panel();
+            }
+        });
         research.setDisabled(node.researched || !node.unlocked);
         info.add(research).growX().height(Scl.scl(34f)).bottom();
     }
 
-    /** 节点状态对应的本地化键。 */
+    /**
+     * 节点状态对应的本地化键。
+     */
     private String stateKey(TechNode node) {
         return node.researched ? "techTree.researched" : node.unlocked ? "techTree.available" : "techTree.locked";
     }
 
-    /** 研究按钮文案对应的本地化键。 */
+    /**
+     * 研究按钮文案对应的本地化键。
+     */
     private String researchKey(TechNode node) {
         return node.researched ? "techTree.researched" : node.unlocked ? "techTree.research" : "techTree.locked";
     }
@@ -163,7 +166,7 @@ public class TechTreeWindow extends Window {
         t.image(Styles.divider).size(Scl.scl(6f)).color(color).padRight(Scl.scl(6f));
         t.add(Core.bundle.format(n.researched ? "techTree.condResearched" : "techTree.condUnresearched",
                                  Core.bundle.format(key, name(n))))
-                .color(color).left().row();
+                .color(color).left().wrap(true).growX().row();
     }
 
     private String name(TechNode node) {
@@ -333,7 +336,7 @@ public class TechTreeWindow extends Window {
             zoom = 1f;
             offsetX = offsetY = 0f;
             if (graph == null) {
-                add(Core.bundle.get("techTree.empty")).pad(12f);
+                add("@techTree.empty").pad(12f);
             } else {
                 graph.pack();
                 graph.setTransform(true);
