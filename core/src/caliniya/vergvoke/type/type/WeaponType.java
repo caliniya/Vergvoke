@@ -67,41 +67,53 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
         t.shouldRow = false;
         group.add(t);
 
-        group.add(StatData.with(paired ? "x 2" : "").setLevel(1));
+        group
+                .add(StatData.with(paired ? "x 2" : "").setLevel(1));
 
-        group.add(StatData.with(Core.bundle.get("stat.fireRate") + ": " + (paired ? "2 x " : "") + (60f / reload) + Core.bundle.get("statUnit.shotsSecond")));
+        group
+                .add(StatData.with(Core.bundle.get("stat.fireRate") + ": " + (paired ? "2 x " : "") + (60f / reload) + Core.bundle.get("statUnit.shotsSecond")));
 
-        group.add(StatData.with(Stat.damage, bullet.damage))
+        group
+                .add(StatData.with(Stat.damage, bullet.damage))
                 .add(StatData.with(Stat.damageType.localizedName + ": " + bullet.damageType.localizedName));
-        group.add(StatData.with(Stat.reload, Math.max(0f, reload) / 60f))
+        group
                 .add(StatData.with(Stat.range, range))
-                .add(StatData.with(Stat.bulletSpeed, bullet.speed * 60f / WorldData.TILE_SIZE))
-                .add(StatData.with(Stat.bulletLifetime, bullet.lifetime / 60f));
+                .add(StatData.with(Stat.bulletSpeed, bullet.speed * 60f / WorldData.TILE_SIZE));
         if (rotate) {
-            group.add(StatData.with(Stat.rotateSpeed, rotateSpeed * 60f));
+            group
+                    .add(StatData.with(Stat.rotateSpeed, rotateSpeed * 60f));
         } else {
-            group.add(StatData.with(Stat.shootCone, shootCone));
+            group
+                    .add(StatData.with(Stat.shootCone, shootCone));
         }
         if (heatPerShot > 0f) {
-            group.add(StatData.with(Stat.heatPerShot, heatPerShot));
+            group
+                    .add(StatData.with(Stat.heatPerShot, heatPerShot));
         }
+
         if (paired) {
             group.add(StatData.with(Stat.alternateFire, alternate ? 1f : 0f));
         }
+
         if (bullet.damageType.knockback && bullet.knock > 0f) {
-            group.add(StatData.with(Stat.knockback, bullet.knock));
+            group
+                    .add(StatData.with(Stat.knockback, bullet.knock));
         }
         if (bullet.breakArmor) {
-            group.add(StatData.with(Stat.breakArmor, 1f));
+            group
+                    .add(StatData.with(Stat.breakArmor, 1f));
         }
         if (bullet.bypassArmor) {
-            group.add(StatData.with(Stat.bypassArmor, 1f));
+            group
+                    .add(StatData.with(Stat.bypassArmor, 1f));
         }
         if (bullet.breakShield) {
-            group.add(StatData.with(Stat.breakShield, 1f));
+            group
+                    .add(StatData.with(Stat.breakShield, 1f));
         }
         if (bullet.bypassShield) {
-            group.add(StatData.with(Stat.bypassShield, 1f));
+            group
+                    .add(StatData.with(Stat.bypassShield, 1f));
         }
         stat.add(group);
     }

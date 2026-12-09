@@ -12,7 +12,7 @@ public class Pal {
 
     public static Color light = Color.valueOf("03ECED");
     public static Color lightDark = Color.valueOf("10ADAE");
-    public static Color lightDeepDark = Color.valueOf("2D4549FF");
+    public static Color lightDeepDark = Color.valueOf("1D6E6FFF");
 
     /**
      * 加载全部颜色到 Colors 索引。

@@ -438,7 +438,7 @@ public class Window {
     /** 窗口描边：最上层用亮色，其余用暗色。 */
     private void border(Table self, boolean focused) {
         float inset = Scl.scl(2f);
-        Draw.color(focused ? Pal.light : Pal.lightDark);
+        Draw.color(focused ? Pal.light : Pal.lightDeepDark);
         Lines.stroke(Scl.scl(2f));
         Lines.rect(self.x + inset, self.y + inset, self.getWidth() - inset * 2, self.getHeight() - inset * 2);
         Draw.color();
