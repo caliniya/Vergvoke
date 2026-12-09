@@ -3,6 +3,7 @@ package caliniya.vergvoke.ui.windows;
 import arc.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
+import arc.input.*;
 import arc.math.*;
 import arc.math.geom.*;
 import arc.scene.*;
@@ -12,6 +13,7 @@ import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
+import caliniya.vergvoke.core.meta.ui.Pal;
 import caliniya.vergvoke.ui.Button;
 
 public class Window {
@@ -128,17 +130,30 @@ public class Window {
                 // 无遮挡走正常路径；有遮挡则只画未被上层窗口覆盖的块
                 int count = cut(this);
                 if (count < 0) {
+                    shadow(this);
                     super.draw();
+                    if (topmost(this)) {
+                        border(this);
+                    }
                     return;
                 }
                 for (int i = 0; i < count; i++) {
                     if (pushClip(parts[i])) {
+                        shadow(this);
                         super.draw();
                         popClip();
                     }
                 }
             }
         };
+        // 点击窗口任意位置即置顶（拖动标题栏之外的交互也能拿焦点）
+        window.addCaptureListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, KeyCode button) {
+                focus();
+                return false;
+            }
+        });
         if (!fullscreen) {
             window.setSize(w, h);
         }
@@ -320,6 +335,13 @@ public class Window {
         placeOverlay();
     }
 
+    /** 把窗口移到最上层（不改内容，只改 scene 子节点顺序）。 */
+    public void focus() {
+        if (window != null && window.parent != null) {
+            window.toFront();
+        }
+    }
+
     public void remove() {
         modals.remove(this);
         open.remove(this);
@@ -393,6 +415,49 @@ public class Window {
             partsNext = swap;
         }
         return hit ? partCount : -1;
+    }
+
+    /** 窗口投影：沿四边向外叠三层 2 像素暗带，越外越淡，整体略微下沉。 */
+    private void shadow(Table self) {
+        float x = self.x, y = self.y, w = self.getWidth(), h = self.getHeight();
+        for (int i = 1; i <= 3; i++) {
+            float e = Scl.scl(i * 2f), down = Scl.scl(i * 1.5f);
+            Draw.color(0f, 0f, 0f, 0.11f / i);
+            Fill.crect(x - e, y - e - down, w + e * 2, e);       // 下
+            Fill.crect(x - e, y + h - down, w + e * 2, e);       // 上
+            Fill.crect(x - e, y - e - down, e, h + e * 2);       // 左
+            Fill.crect(x + w, y - e - down, e, h + e * 2);       // 右
+        }
+        Draw.color();
+    }
+
+    /** 是否没有任何可见窗口在本窗之上。 */
+    private boolean topmost(Table self) {
+        Ar<Element> kids = Core.scene.root.getChildren();
+        int mine = kids.indexOf(self);
+        if (mine < 0) {
+            return false;
+        }
+        for (int i = 0; i < open.size; i++) {
+            Window other = open.get(i);
+            Table above = other.window;
+            if (other == this || above == null || !above.visible || above.parent == null) {
+                continue;
+            }
+            if (kids.indexOf(above) > mine) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 最上层窗口的焦点描边。 */
+    private void border(Table self) {
+        float inset = Scl.scl(2f);
+        Draw.color(Pal.light);
+        Lines.stroke(Scl.scl(2f));
+        Lines.rect(self.x + inset, self.y + inset, self.getWidth() - inset * 2, self.getHeight() - inset * 2);
+        Draw.color();
     }
 
     private static void put(Rect[] into, int index, float x, float y, float width, float height) {

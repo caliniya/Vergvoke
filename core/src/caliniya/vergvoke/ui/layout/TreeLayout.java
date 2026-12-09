@@ -9,85 +9,107 @@ import arc.scene.ui.layout.*;
 import arc.struct.*;
 
 /**
- * A left-to-right forest whose branches grow downward.
+ * 自上而下的科技树：多个根横向排列，子节点在父节点下方横向铺开，父节点居中于首尾子节点之上。
  */
 public class TreeLayout extends Table {
 
     private final Ar<Slot> slots = new Ar<>();
     private final float nodeW, nodeH;
-    private final float gapX = Scl.scl(44f), gapY = Scl.scl(16f), inset = Scl.scl(12f);
+    private final float gapX = Scl.scl(20f), gapY = Scl.scl(36f), inset = Scl.scl(16f);
     private final Element links;
+    private final Color researchColor;
     private float prefW;
-    private int leafRows;
+    private int rows;
 
     public <T> TreeLayout(Ar<T> roots, Func<T, Ar<T>> children, Func<T, Element> view, Boolf<T> researched,
                           float nodeWidth, float nodeHeight, Color linkColor, Color researchedColor) {
         nodeW = Scl.scl(nodeWidth);
         nodeH = Scl.scl(nodeHeight);
+        researchColor = researchedColor;
+
         links = new Element() {
             @Override
             public void draw() {
-                float stroke = Scl.scl(2f), arm = gapX / 2f;
-                for (int idx = 0; idx < slots.size; idx++) {
-                    Slot slot = slots.get(idx);
-                    float left = x + slot.left;
-                    float center = y + getHeight() - slot.top - nodeH / 2f;
-                    if (slot.hasParent) {
-                        Color tint = slot.researched.get() ? researchedColor : color;
-                        Draw.color(tint, parentAlpha * tint.a);
-                        Fill.rect(left - arm / 2f, center, arm, stroke);
-                    }
-                    if (slot.last != null) {
-                        Slot lastDone = slot.last;
-                        while (lastDone != null && !lastDone.researched.get()) {
-                            lastDone = lastDone.prev;
-                        }
-                        Color tint = lastDone == null ? color : researchedColor;
-                        Draw.color(tint, parentAlpha * tint.a);
-                        float right = left + nodeW;
-                        Fill.rect(right + arm / 2f, center, arm, stroke);
-                        float span = slot.last.top - slot.top;
-                        if (span > 0f) {
-                            float top = center + stroke / 2f, bottom = center - span - stroke / 2f;
-                            if (lastDone != null) {
-                                float split = center - (lastDone.top - slot.top) - stroke / 2f;
-                                Fill.rect(right + arm, (top + split) / 2f, stroke, top - split);
-                                top = split;
-                            }
-                            if (top > bottom) {
-                                Draw.color(color, parentAlpha * color.a);
-                                Fill.rect(right + arm, (top + bottom) / 2f, stroke, top - bottom);
-                            }
-                        }
-                    }
-                }
-                Draw.color();
+                drawLinks(this);
             }
         };
         links.touchable = Touchable.disabled;
         links.setColor(linkColor);
         addChild(links);
+
+        float cursor = inset;
         for (int index = 0; index < roots.size; index++) {
-            place(roots.get(index), children, view, researched, 0);
+            cursor = place(build(roots.get(index), children, view, researched, 0), cursor) + gapX;
         }
+        prefW = Math.max(cursor - gapX + inset, inset * 2f + nodeW);
     }
 
-    private <T> Slot place(T node, Func<T, Ar<T>> children, Func<T, Element> view, Boolf<T> researched, int depth) {
-        Slot slot = new Slot(view.get(node), () -> researched.get(node), inset + depth * (nodeW + gapX),
-                             inset + leafRows * (nodeH + gapY), depth > 0);
+    /** 建槽位，深度决定行高。 */
+    private <T> Slot build(T node, Func<T, Ar<T>> children, Func<T, Element> view, Boolf<T> researched, int depth) {
+        Slot slot = new Slot(view.get(node), () -> researched.get(node), inset + depth * (nodeH + gapY), depth);
         slots.add(slot);
         addChild(slot.view);
-        prefW = Math.max(prefW, slot.left + nodeW + inset);
+        rows = Math.max(rows, depth + 1);
+
         Ar<T> branches = children.get(node);
-        for (int index = 0; index < branches.size; index++) {
-            Slot child = place(branches.get(index), children, view, researched, depth + 1);
-            child.prev = slot.last;
-            slot.last = child;
-        }
-        if (slot.last == null) {
-            leafRows++;
+        if (branches.size > 0) {
+            slot.kids = new Ar<>();
+            for (int index = 0; index < branches.size; index++) {
+                slot.kids.add(build(branches.get(index), children, view, researched, depth + 1));
+            }
         }
         return slot;
+    }
+
+    /** 叶子按列占位，父节点居中于首尾子节点之间，返回子树右边界。 */
+    private float place(Slot slot, float left) {
+        if (slot.kids == null) {
+            slot.left = left;
+            return left + nodeW;
+        }
+
+        float cursor = left, first = 0f, last = 0f;
+        for (int index = 0; index < slot.kids.size; index++) {
+            Slot child = slot.kids.get(index);
+            cursor = place(child, cursor) + gapX;
+            if (index == 0) {
+                first = child.left;
+            }
+            last = child.left;
+        }
+        cursor -= gapX;
+        slot.left = (first + last) * 0.5f;
+        return Math.max(cursor, slot.left + nodeW);
+    }
+
+    /** self 是连线元素本身：用它的坐标，才不会把表格的平移量重复算一次。Fill.rect 取中心点坐标。 */
+    private void drawLinks(Element self) {
+        float stroke = Scl.scl(2f);
+        float height = self.getHeight();
+
+        for (int idx = 0; idx < slots.size; idx++) {
+            Slot slot = slots.get(idx);
+            if (slot.kids == null) {
+                continue;
+            }
+            float parentX = self.x + slot.left + nodeW * 0.5f;
+            float parentBottom = self.y + height - slot.top - nodeH;
+
+            for (int k = 0; k < slot.kids.size; k++) {
+                Slot kid = slot.kids.get(k);
+                Color tint = kid.researched.get() ? researchColor : color;
+                Draw.color(tint, parentAlpha * tint.a);
+
+                float kidX = self.x + kid.left + nodeW * 0.5f;
+                float kidTop = self.y + height - kid.top;
+                float bus = (parentBottom + kidTop) * 0.5f;
+
+                Fill.rect(parentX, (parentBottom + bus) * 0.5f, stroke, parentBottom - bus);
+                Fill.rect(kidX, (bus + kidTop) * 0.5f, stroke, kidTop - bus);
+                Fill.rect((parentX + kidX) * 0.5f, bus, Math.abs(kidX - parentX) + stroke, stroke);
+            }
+        }
+        Draw.color();
     }
 
     @Override
@@ -97,13 +119,14 @@ public class TreeLayout extends Table {
 
     @Override
     public float getPrefHeight() {
-        return 2f * inset + leafRows * nodeH + Math.max(0, leafRows - 1) * gapY;
+        return 2f * inset + rows * nodeH + Math.max(0, rows - 1) * gapY;
     }
 
     @Override
     public void layout() {
         links.setSize(getWidth(), getHeight());
-        for (Slot slot : slots) {
+        for (int idx = 0; idx < slots.size; idx++) {
+            Slot slot = slots.get(idx);
             slot.view.setBounds(slot.left, getHeight() - slot.top - nodeH, nodeW, nodeH);
         }
     }
@@ -112,16 +135,16 @@ public class TreeLayout extends Table {
 
         final Element view;
         final Boolp researched;
-        final float left, top;
-        final boolean hasParent;
-        Slot last, prev;
+        final float top;
+        final int depth;
+        float left;
+        Ar<Slot> kids;
 
-        Slot(Element view, Boolp researched, float left, float top, boolean hasParent) {
+        Slot(Element view, Boolp researched, float top, int depth) {
             this.view = view;
             this.researched = researched;
-            this.left = left;
             this.top = top;
-            this.hasParent = hasParent;
+            this.depth = depth;
         }
     }
 }

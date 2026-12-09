@@ -88,7 +88,7 @@ public class TechTreeWindow extends Window {
             canvas.show(null);
         } else {
             canvas.show(new TreeLayout(selected.roots, node -> node.children, node -> nodeView(tree, node),
-                                       node -> node.researched, 196f, 68f, Pal.lightDark, Pal.light));
+                                       node -> node.researched, 200f, 72f, Pal.lightDark, Pal.light));
         }
         panel();
     }
@@ -225,6 +225,7 @@ public class TechTreeWindow extends Window {
 
         private TreeLayout graph;
         private float zoom = 1f, offsetX, offsetY;
+        private boolean fitted;
 
         Canvas() {
             top().left();
@@ -345,6 +346,7 @@ public class TechTreeWindow extends Window {
             graph = tree;
             zoom = 1f;
             offsetX = offsetY = 0f;
+            fitted = false;
             if (graph == null) {
                 add("@techTree.empty").pad(12f);
             } else {
@@ -369,11 +371,25 @@ public class TechTreeWindow extends Window {
         @Override
         public void layout() {
             super.layout();
+            if (!fitted) {
+                fit();
+            }
             place();
         }
 
+        /** 首次布局按窗口宽度自适应：科技树横向容易超屏，纵向靠平移/缩放补。 */
+        private void fit() {
+            if (graph == null || getWidth() <= 0f) {
+                return;
+            }
+            fitted = true;
+            zoom = Mathf.clamp(getWidth() / graph.getWidth(), 0.2f, 1f);
+            offsetX = (getWidth() - graph.getWidth() * zoom) * 0.5f;
+            offsetY = 0f;
+        }
+
         private void zoom(float factor, float fromX, float fromY, float toX, float toY) {
-            float next = Mathf.clamp(zoom * factor, 0.4f, 2.5f);
+            float next = Mathf.clamp(zoom * factor, 0.2f, 2.5f);
             float ratio = next / zoom;
             offsetX = toX - (fromX - offsetX) * ratio;
             offsetY = toY - getHeight() - (fromY - getHeight() - offsetY) * ratio;
