@@ -18,7 +18,7 @@ import caliniya.vergvoke.ui.Button;
 public class Window {
 
     public Table window;
-    // 右下角缩放手柄
+    ///缩放的标记
     private Element grip;
 
     // 当前打开的窗口：绘制时按 scene 顺序判断谁盖住谁
@@ -32,10 +32,11 @@ public class Window {
     // 最小尺寸：pack 自适应后的下限，内容少时不会缩得更小。
     // 全局兜底下限是屏幕宽/高的 3/7（见 build()），这里设置的更大值会覆盖默认下限。
     public float w = 400f, h = 300f;
-    public float maxOut = 0.8f; // 允许80%移出屏幕
+    public float maxOut = 0.6f; // 允许80%移出屏幕
     public String title = "Window";
 
     /**
+     * s
      * 是否全屏：true 时窗口铺满整个屏幕（忽略 {@link #maxExpand} 与最小尺寸）。
      */
     public boolean fullscreen = false;
