@@ -101,19 +101,19 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
         }
         if (bullet.breakArmor) {
             group
-                    .add(StatData.with(Stat.breakArmor, 1f));
+                    .add(StatData.with(Pal.format(Pal.light, Stat.breakArmor.localizedName + "  ")).noRaw());
         }
         if (bullet.bypassArmor) {
             group
-                    .add(StatData.with(Stat.bypassArmor, 1f));
+                    .add(StatData.with(Pal.format(Pal.light, Stat.bypassArmor.localizedName + "  ")).noRaw());
         }
         if (bullet.breakShield) {
             group
-                    .add(StatData.with(Stat.breakShield, 1f));
+                    .add(StatData.with(Pal.format(Pal.light, Stat.breakArmor.localizedName + "  ")).noRaw());
         }
         if (bullet.bypassShield) {
             group
-                    .add(StatData.with(Stat.bypassShield, 1f));
+                    .add(StatData.with(Pal.format(Pal.light, Stat.bypassShield.localizedName + "  ")).noRaw());
         }
         stat.add(group);
     }

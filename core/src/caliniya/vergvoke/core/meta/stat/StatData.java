@@ -399,4 +399,9 @@ public class StatData {
     public StatData get(String raw, StatType type) {
         return get(raw, 1, type);
     }
+
+    public StatData noRaw() {
+        shouldRow = false;
+        return this;
+    }
 }
