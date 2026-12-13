@@ -11,7 +11,8 @@ class ShieldCrub extends Ability {
 
     @Override
     public void update(Entity<?, ?> e, float dt) {
-        super.update(e, dt);
+
+        super.update(e, dt); 
     }
 
 }

@@ -23,6 +23,7 @@ public class Window {
 
     // 当前打开的窗口：绘制时按 scene 顺序判断谁盖住谁
     private static final Ar<Window> open = new Ar<>();
+    private static Window focused;
     private static final int maxParts = 64;
     // 遮挡裁剪：窗口矩形减去上层窗口后剩下的块，每块各自用 scissor 绘制
     private Rect[] parts = new Rect[maxParts], partsNext = new Rect[maxParts];
@@ -139,16 +140,16 @@ public class Window {
             public void draw() {
                 // 无遮挡走正常路径；有遮挡则只画未被上层窗口覆盖的块
                 int count = cut(this);
-                boolean focused = topmost(this);
+                boolean active = focused == Window.this;
                 if (count < 0) {
                     super.draw();
-                    border(this, focused);
+                    border(this, active);
                     return;
                 }
                 for (int i = 0; i < count; i++) {
                     if (pushClip(parts[i])) {
                         super.draw();
-                        border(this, focused); // 与内容同裁剪，切口处自然断开
+                        border(this, active); // 与内容同裁剪，切口处自然断开
                         popClip();
                     }
                 }
@@ -162,6 +163,17 @@ public class Window {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, KeyCode button) {
                 focus();
+                return false;
+            }
+
+            @Override
+            public boolean scrolled(InputEvent event, float x, float y, float amountX, float amountY) {
+                Scene scene = window.getScene();
+                Element over = scene.hit(event.stageX, event.stageY, true);
+                if (over == null || !over.isDescendantOf(event.targetActor)) {
+                    event.stop();
+                    scene.setScrollFocus(null);
+                }
                 return false;
             }
         });
@@ -308,6 +320,7 @@ public class Window {
         window.setPosition(
                 (Core.scene.getWidth() - window.getWidth()) / 2,
                 (Core.scene.getHeight() - window.getHeight()) / 2);
+        focus();
     }
 
     /**
@@ -381,6 +394,7 @@ public class Window {
      * 隐藏窗口与遮罩。
      */
     public void hide() {
+        unfocus();
         if (window != null) {
             window.visible = false;
         }
@@ -395,7 +409,7 @@ public class Window {
     public void show() {
         if (window != null) {
             window.visible = true;
-            window.toFront();
+            focus();
         }
         if (modalOverlay != null) {
             modalOverlay.visible = true;
@@ -404,15 +418,43 @@ public class Window {
     }
 
     /**
-     * 把窗口移到最上层（不改内容，只改 scene 子节点顺序）。
+     * 激活窗口并将其置顶，不改变内容。
      */
     public void focus() {
-        if (window != null && window.parent != null) {
+        if (window != null && window.visible && window.parent != null) {
+            if (focused != null && focused != this) {
+                focused.unfocus();
+            }
+            focused = this;
             window.toFront();
         }
     }
 
+    public static void unfocusOutside(Element target) {
+        if (focused != null && (target == null || !target.isDescendantOf(focused.window))) {
+            focused.unfocus();
+        }
+    }
+
+    private void unfocus() {
+        if (focused == this) {
+            focused = null;
+        }
+        Scene scene = window == null ? null : window.getScene();
+        if (scene == null) {
+            return;
+        }
+        Element scroll = scene.getScrollFocus(), keyboard = scene.getKeyboardFocus();
+        if (scroll != null && scroll.isDescendantOf(window)) {
+            scene.setScrollFocus(null);
+        }
+        if (keyboard != null && keyboard.isDescendantOf(window)) {
+            scene.setKeyboardFocus(null);
+        }
+    }
+
     public void remove() {
+        unfocus();
         modals.remove(this);
         open.remove(this);
         if (window != null) {
@@ -496,29 +538,7 @@ public class Window {
     }
 
     /**
-     * 是否没有任何可见窗口在本窗之上。
-     */
-    private boolean topmost(Table self) {
-        Ar<Element> kids = Core.scene.root.getChildren();
-        int mine = kids.indexOf(self);
-        if (mine < 0) {
-            return false;
-        }
-        for (int i = 0; i < open.size; i++) {
-            Window other = open.get(i);
-            Table above = other.window;
-            if (other == this || above == null || !above.visible || above.parent == null) {
-                continue;
-            }
-            if (kids.indexOf(above) > mine) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * 窗口描边：最上层用亮色，其余用暗色；内缩到贴图内侧，不压住九宫格边缘。
+     * 窗口描边：有焦点时用亮色，其余用暗色。
      */
     private void border(Table self, boolean focused) {
         Draw.color(focused ? Pal.light : Pal.lightDeepDark);

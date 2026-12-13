@@ -9,6 +9,8 @@ import static arc.Core.*;
 import arc.assets.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
+import arc.input.*;
+import arc.math.geom.*;
 import arc.scene.*;
 import arc.util.Log.LogHandler;
 import arc.util.*;
@@ -16,6 +18,7 @@ import arc.util.viewport.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.io.*;
 import caliniya.vergvoke.ui.*;
+import caliniya.vergvoke.ui.windows.*;
 
 public class Init {
 
@@ -31,7 +34,6 @@ public class Init {
         System.setOut(out);
 
         // assert false : "Assert！";
-
         settings.setAppName("Vergvoke");
 
         if (desktop) {
@@ -42,7 +44,7 @@ public class Init {
                 Writer writer = settings.getDataDirectory().child("log.txt").writer(false);
                 LogHandler originalLogger = Log.logger;
                 // 要过滤的标签列表(它们太多了而且一般没有用)
-                String[] filteredTags = { "AndroidGraphics", "GL30" };
+                String[] filteredTags = {"AndroidGraphics", "GL30"};
 
                 // 定义时间格式
                 SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
@@ -66,18 +68,20 @@ public class Init {
 
                         writer.write(
                                 "["
-                                        + timestamp
-                                        + "] ["
-                                        + Character.toUpperCase(level.name().charAt(0))
-                                        + "] "
-                                        + Log.removeColors(text)
-                                        + "\n");
+                                + timestamp
+                                + "] ["
+                                + Character.toUpperCase(level.name().charAt(0))
+                                + "] "
+                                + Log.removeColors(text)
+                                + "\n");
                         writer.flush();
-                    } catch (Exception e) {
+                    }
+                    catch (Exception e) {
                         e.printStackTrace();
                     }
                 };
-            } catch (Exception e) {
+            }
+            catch (Exception e) {
                 // 只能这么做了
                 Log.err(e);
             }
@@ -103,7 +107,16 @@ public class Init {
         UI.vport = new ScreenViewport(UI.camera);
         Render.it = new Render();
         Render.it.init();
-        scene = new Scene(UI.vport);
+        scene = new Scene(UI.vport) {
+            private final Vec2 touchPos = new Vec2();
+
+            @Override
+            public boolean touchDown(int screenX, int screenY, int pointer, KeyCode button) {
+                screenToStageCoordinates(touchPos.set(screenX, screenY));
+                Window.unfocusOutside(hit(touchPos.x, touchPos.y, true));
+                return super.touchDown(screenX, screenY, pointer, button);
+            }
+        };
         batch = new SpriteBatch();
         input.addProcessor(scene);
         Log.info("inited basic system");
