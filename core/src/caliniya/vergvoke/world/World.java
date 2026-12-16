@@ -27,7 +27,7 @@ public class World {
         this.chunksW = (W + WorldChunk.MASK) >> WorldChunk.SHIFT;
         this.chunksH = (H + WorldChunk.MASK) >> WorldChunk.SHIFT;
         this.chunks = new WorldChunk[chunksW * chunksH];
-        if (space) {
+        if (!space) {
             int t = W * H;
             for (int i = 0; i < t; i++) {
                 this.setFloor(i, Floors.floorNormal);
