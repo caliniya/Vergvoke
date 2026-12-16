@@ -27,17 +27,18 @@ public class World {
         this.chunksW = (W + WorldChunk.MASK) >> WorldChunk.SHIFT;
         this.chunksH = (H + WorldChunk.MASK) >> WorldChunk.SHIFT;
         this.chunks = new WorldChunk[chunksW * chunksH];
-        if (!space) {
-            int t = W * H;
-            for (int i = 0; i < t; i++) {
-                this.setFloor(i, Floors.floorNormal);
-            }
-        }
     }
 
     public void init() {
         for (int i = 0; i < chunks.length; i++) {
             chunks[i] = null;
+        }
+        // 非太空地图填充默认地板：必须先清空旧 chunk 再填，否则构造时填的被清掉
+        if (!space) {
+            int t = W * H;
+            for (int i = 0; i < t; i++) {
+                this.setFloor(i, Floors.floorNormal);
+            }
         }
     }
 
