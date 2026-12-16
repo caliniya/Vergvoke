@@ -190,7 +190,8 @@ public class RouteData {
             if (l0.baseSolidMap[index] == isSolid) {
                 return; // 状态没变
 
-                        }l0.baseSolidMap[index] = isSolid;
+            }
+            l0.baseSolidMap[index] = isSolid;
 
             // 更新 Layer 0 的局部区域
             refreshClearance(l0, x, y, x, y);
@@ -416,7 +417,8 @@ public class RouteData {
                     if (nav != null) {
                         nav.dirty = true; // 没建过 = 没缓存 = 无需失效
 
-                                    }}
+                    }
+                }
             }
         }
     }
@@ -532,7 +534,8 @@ public class RouteData {
                 if (mids.size > 2 && r > 0 && r < mids.size - 1) {
                     continue; // 密度上限：只留首尾段
 
-                                }int mid = mids.get(r);
+                }
+                int mid = mids.get(r);
                 Entrance e = new Entrance();
                 e.ax = ax;
                 e.ay = mid;
@@ -582,21 +585,6 @@ public class RouteData {
                 nav.crossings.add(cy == topCy ? new int[]{key, e.ax, e.ay} : new int[]{key, e.bx, e.by});
             }
         }
-    }
-
-    /**
-     * 调试用：确保指定 chunk 的门口/边缓存已构建（findPath 本来就会在触到时调，
-     * 这里给可视化层用——看一眼就该有数据，而不是等一次寻路）。
-     */
-    public static void debugWarmChunk(int capability, int cx, int cy) {
-        if (layers == null) {
-            return;
-        }
-        capability = Mathf.clamp(capability, 0, MAX_CAPABILITY);
-        if (cx < 0 || cy < 0 || cx >= chunksX || cy >= chunksY) {
-            return;
-        }
-        ensureClean(layers[capability], chunkIdx(cx, cy));
     }
 
     private static int minClearance(NavLayer layer, Ar<Point2> path) {
@@ -792,15 +780,6 @@ public class RouteData {
 
     public static int coordToIndex(int x, int y) {
         return y * W + x;
-    }
-
-    // 调试用 Getter
-    public static boolean[] getDebugSolidMap() {
-        return layers != null ? layers[0].baseSolidMap : null;
-    }
-
-    public static int[] getDebugClearanceMap() {
-        return layers != null ? layers[0].clearanceMap : null;
     }
 
     // ==================== 查询（读锁）====================

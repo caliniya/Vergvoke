@@ -93,14 +93,14 @@ public class MenuFragment {
                                                 Blocks.testTurret, centerX, centerY, 0, TeamType.Mutex);
 
                                         // 导航增量更新已由 WorldData.placeBuilding 内部处理，不再手动全量重建
-                                        ObjectMap<String, String> tag = new ObjectMap<String, String>();
+                                        ObjectMap<String, String> tag = new ObjectMap<>();
                                         tag.put("author", "calinya");
                                         tag.put("name", "spaceTest");
                                         tag.put("map", "0000");
                                         DataIO.setSave(
                                                 Core.settings.getDataDirectory().child("map/space.aevs"),
                                                 new StringMap(tag));
-                                        // UI.Game();
+                                        // UI.Game();s
                                     }));
                     menu.row();
 
