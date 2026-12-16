@@ -3,12 +3,13 @@ package caliniya.vergvoke.campaign;
 import arc.func.*;
 import arc.struct.*;
 import caliniya.vergvoke.base.api.*;
+import caliniya.vergvoke.world.stars.*;
 
 /**
  * 科技树节点。
  *
  * <p>
- * 解锁条件：同时满足「父节点已解锁」和「自身定义的前置全部已研究」。 结构（父子关系）由代码在构建科技树时显式指定， 节点可关联一个 {@link
+ * 解锁条件：父节点和额外前置均已完成。结构（父子关系）由代码定义，节点可关联一个 {@link
  * TechNodeContent}（可空，纯策略节点无需内容）。
  */
 public class TechNode {
@@ -16,7 +17,9 @@ public class TechNode {
     /**
      * 节点名（有内容时取 content.techName()）。
      */
-    public final String name;
+    public final String id, name;
+    public final StarNode star;
+    public final String map;
 
     /**
      * 关联的内容（null = 纯策略节点，没有对应解锁内容）。
@@ -68,11 +71,15 @@ public class TechNode {
      */
     public boolean researched;
 
-    TechNode(TechTree.Type type, TechNode parent, String name, TechNodeContent content) {
+    TechNode(TechTree.Type type, TechNode parent, String id, String name, TechNodeContent content,
+             StarNode star, String map) {
         this.type = type;
         this.parent = parent;
+        this.id = id;
         this.name = name;
         this.content = content;
+        this.star = star;
+        this.map = map;
     }
 
     /**
@@ -122,11 +129,16 @@ public class TechNode {
      * 根节点无父节点，一开始就解锁；研究父节点后其子节点才解锁。
      */
     public boolean available() {
-        if (parent != null && !parent.researched) {
+        return available(n -> n.researched);
+    }
+
+    /** 使用所属阶段的进度检查父节点和额外前置。 */
+    public boolean available(Boolf<TechNode> completed) {
+        if (parent != null && !completed.get(parent)) {
             return false;
         }
         for (TechNode r : requirements) {
-            if (!r.researched) {
+            if (!completed.get(r)) {
                 return false;
             }
         }
@@ -137,7 +149,7 @@ public class TechNode {
      * 尝试研究：需要已解锁，成功则标记已研究并回调 content.onResearch()。
      */
     public boolean research() {
-        if (!unlocked) {
+        if (!unlocked || researched || star != null) {
             return false;
         }
         researched = true;

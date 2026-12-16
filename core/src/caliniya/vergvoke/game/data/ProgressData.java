@@ -1,82 +1,73 @@
 package caliniya.vergvoke.game.data;
 
-import arc.util.io.Reads;
-import arc.util.io.Writes;
-import arc.struct.Ar;
+import arc.struct.*;
+import arc.util.io.*;
 
-/**
- * 游戏进度。
- *
- * <p>星域/星系节点的定义在代码里（content/Stars.java），因此进度文件只需要记录
- * "进行到哪了"：当前星域 + 每张地图的状态。
- */
+/** 战役进度按阶段和节点 ID 保存。 */
 public class ProgressData {
 
-  /** 当前所在星域内部名。 */
-  public String currentStar = "";
+    private final ObjectMap<String, ObjectSet<String>> stages = new ObjectMap<>();
+    private final ObjectSet<String> clearedStages = new ObjectSet<>();
 
-  /** 地图进度列表（地图名 -> 状态）。 */
-  public final Ar<MapProgress> maps = new Ar<>();
-
-  public ProgressData() {}
-
-  /** 获取某张地图的进度，不存在返回 null。 */
-  public MapProgress get(String mapName) {
-    for (MapProgress p : maps) {
-      if (p.mapName.equals(mapName)) return p;
+    public boolean cleared(String stage) {
+        return clearedStages.contains(stage);
     }
-    return null;
-  }
 
-  /** 获取或创建某张地图的进度。 */
-  public MapProgress getOrCreate(String mapName) {
-    MapProgress p = get(mapName);
-    if (p == null) {
-      p = new MapProgress(mapName);
-      maps.add(p);
+    public boolean clearStage(String stage) {
+        return clearedStages.add(stage);
     }
-    return p;
-  }
 
-  public void write(Writes w) {
-    w.str(currentStar);
-    w.i(maps.size);
-    for (MapProgress p : maps) {
-      w.str(p.mapName);
-      byte flags = 0;
-      if (p.unlocked) flags |= 1;
-      if (p.completed) flags |= 2;
-      w.b(flags);
+    public void undoClearStage(String stage) {
+        clearedStages.remove(stage);
     }
-  }
 
-  public void read(Reads r) {
-    currentStar = r.str();
-    int count = r.i();
-    maps.clear();
-    for (int i = 0; i < count; i++) {
-      MapProgress p = new MapProgress(r.str());
-      byte flags = r.b();
-      p.unlocked = (flags & 1) != 0;
-      p.completed = (flags & 2) != 0;
-      maps.add(p);
+    public boolean completed(String stage, String node) {
+        ObjectSet<String> nodes = stages.get(stage);
+        return nodes != null && nodes.contains(node);
     }
-  }
 
-  /** 单张地图的进度状态。 */
-  public static class MapProgress {
-
-    /** 地图内部名（== 星系节点名）。 */
-    public final String mapName;
-
-    /** 是否已解锁。 */
-    public boolean unlocked;
-
-    /** 是否已通关。 */
-    public boolean completed;
-
-    public MapProgress(String mapName) {
-      this.mapName = mapName;
+    public boolean complete(String stage, String node) {
+        return stages.get(stage, ObjectSet::new).add(node);
     }
-  }
+
+    public void undo(String stage, String node) {
+        ObjectSet<String> nodes = stages.get(stage);
+        if (nodes != null && nodes.remove(node) && nodes.size == 0) stages.remove(stage);
+    }
+
+    public void write(Writes w) {
+        w.i(stages.size);
+        for (var stage : stages) {
+            w.str(stage.key);
+            w.i(stage.value.size);
+            for (String node : stage.value) w.str(node);
+        }
+        w.i(clearedStages.size);
+        for (String stage : clearedStages) w.str(stage);
+    }
+
+    public void read(Reads r, boolean hasClearedStages) {
+        stages.clear();
+        clearedStages.clear();
+        int count = r.i();
+        for (int i = 0; i < count; i++) {
+            String stage = r.str();
+            int nodes = r.i();
+            for (int n = 0; n < nodes; n++) complete(stage, r.str());
+        }
+        if (hasClearedStages) {
+            int cleared = r.i();
+            for (int i = 0; i < cleared; i++) clearStage(r.str());
+        }
+    }
+
+    /** 旧测试界面的地图状态只属于 demo，解锁状态由前置重新计算。 */
+    public void readLegacy(Reads r) {
+        r.str();
+        int count = r.i();
+        for (int i = 0; i < count; i++) {
+            String node = r.str();
+            if ((r.ub() & 2) != 0) complete("demo", node);
+        }
+    }
 }

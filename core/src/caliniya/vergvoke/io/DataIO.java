@@ -7,12 +7,14 @@ import arc.util.*;
 import arc.util.io.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.type.*;
 import caliniya.vergvoke.world.*;
 import caliniya.vergvoke.world.building.*;
+import caliniya.vergvoke.world.stars.*;
 
 import java.io.*;
 
@@ -192,7 +194,12 @@ public class DataIO {
 	 * 从内存数据恢复存档，加载并进入游戏后执行 {@code onEnter}（主线程）。
 	 */
 	public static void load(byte[] bytes, Runnable onEnter) {
-		if (!loaded) {
+		load(bytes, null, onEnter, null);
+	}
+
+	public static void load(byte[] bytes, StarMap stars, Runnable onEnter, Runnable onFail) {
+		if (bytes == null) {
+			if (onFail != null) onFail.run();
 			return;
 		}
 		try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes))) {
@@ -218,11 +225,24 @@ public class DataIO {
 			}
 			boolean isSpace = tags.getBool("space");
 
+			Game.inGame = false;
+			Events.fire(EventType.events.ThreadedStop);
+			Campaign.leaveMission();
 			WorldData.initWorld(width, height, isSpace);
 			submitIo(
 					() -> {
-						read(r, width, height);
-						Ar<SavedPlan> plans = readPlans(r);
+						Ar<SavedPlan> plans;
+						try {
+							read(r, width, height);
+							plans = readPlans(r);
+						} catch (RuntimeException e) {
+							Log.err("Restore failed", e);
+							Core.app.post(() -> {
+								UI.Menu();
+								if (onFail != null) onFail.run();
+							});
+							return;
+						}
 						Core.app.post(
 								() -> {
 									// 恢复原队列，不按当前占地重新下单。
@@ -230,7 +250,7 @@ public class DataIO {
 										p.team.data().plan.plans.add(new BuildPlan.Plan(p.x, p.y, p.type));
 									}
 									Data.loadSystems();
-									Data.enter();
+									Data.enter(stars);
 									// 相机对准第一个恢复的单位，否则用户面对空地图找不到部队
 									if (!EntityArs.Unit.isEmpty()) {
 										Unit u0 = EntityArs.Unit.array.get(0);
@@ -244,6 +264,7 @@ public class DataIO {
 
 		} catch (Throwable e) {
 			Log.err("Restore failed", e);
+			if (onFail != null) onFail.run();
 		}
 	}
 

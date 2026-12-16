@@ -12,9 +12,12 @@ public class Techs {
     public static TechTree tree;
 
     public static void load() {
-
         tree = new TechTree();
+        populate(tree);
+    }
 
+    /** 添加原有科技标签，节点归传入的科技树所有。 */
+    public static TechTree.Type populate(TechTree tree) {
         TechTree.Type combat = tree.type("战斗科技");
         TechTree.Type production = tree.type("生产科技");
         TechTree.Type support = tree.type("辅助科技");
@@ -78,5 +81,6 @@ public class Techs {
         tree.addChild(n38, "测试节点39");
 
         tree.updateUnlocks();
+        return combat;
     }
 }

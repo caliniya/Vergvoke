@@ -3,6 +3,7 @@ package caliniya.vergvoke.campaign;
 import arc.struct.*;
 import arc.util.io.*;
 import caliniya.vergvoke.base.api.*;
+import caliniya.vergvoke.world.stars.*;
 
 /**
  * 按科技分类组织根节点，解锁规则见 {@link TechNode#available()}。
@@ -10,6 +11,7 @@ import caliniya.vergvoke.base.api.*;
 public class TechTree {
 
     public final Ar<TechNode> nodes = new Ar<>();
+    private final ObjectMap<String, TechNode> byId = new ObjectMap<>();
 
     /**
      * 科技分类数组，顺序即界面标签顺序。
@@ -23,38 +25,60 @@ public class TechTree {
     }
 
     public TechNode root(Type type, String name) {
-        return add(type, null, name, null);
+        return root(type, name, name);
+    }
+
+    public TechNode root(Type type, String id, String name) {
+        return add(type, null, id, name, null, null, null);
     }
 
     public TechNode root(Type type, TechNodeContent content) {
-        return add(type, null, content.techName(), content);
+        return root(type, content.techName(), content);
+    }
+
+    public TechNode root(Type type, String id, TechNodeContent content) {
+        return add(type, null, id, content.techName(), content, null, null);
     }
 
     public TechNode addChild(TechNode parent, String name) {
-        return add(parent.type, parent, name, null);
+        return addChild(parent, name, name);
+    }
+
+    public TechNode addChild(TechNode parent, String id, String name) {
+        return add(parent.type, parent, id, name, null, null, null);
     }
 
     public TechNode addChild(TechNode parent, TechNodeContent content) {
-        return add(parent.type, parent, content.techName(), content);
+        return addChild(parent, content.techName(), content);
     }
 
-    private TechNode add(Type type, TechNode parent, String name, TechNodeContent content) {
-        TechNode node = new TechNode(type, parent, name, content);
+    public TechNode addChild(TechNode parent, String id, TechNodeContent content) {
+        return add(parent.type, parent, id, content.techName(), content, null, null);
+    }
+
+    public TechNode mission(Type type, String id, StarNode star, String map) {
+        return add(type, null, id, star.localizedName, null, star, map);
+    }
+
+    public TechNode mission(TechNode parent, String id, StarNode star, String map) {
+        return add(parent.type, parent, id, star.localizedName, null, star, map);
+    }
+
+    private TechNode add(Type type, TechNode parent, String id, String name, TechNodeContent content,
+                         StarNode star, String map) {
+        if (get(id) != null) throw new IllegalArgumentException("Duplicate tech node: " + id);
+        TechNode node = new TechNode(type, parent, id, name, content, star, map);
         (parent == null ? type.roots : parent.children).add(node);
         nodes.add(node);
+        byId.put(id, node);
         return node;
     }
 
     /**
-     * 按名称查找节点，不存在返回 null。
+     * 按 ID 查找节点，不存在返回 null。
      */
-    public TechNode get(String name) {
-        for (TechNode n : nodes) {
-            if (n.name.equals(name)) {
-                return n;
-            }
-        }
-        return null;
+    public TechNode get(String id) {
+        return byId.get(id);
     }
 
     /**
@@ -85,7 +109,7 @@ public class TechTree {
     public void write(Writes w) {
         w.i(nodes.size);
         for (TechNode n : nodes) {
-            w.str(n.name);
+            w.str(n.id);
             w.bool(n.researched);
         }
     }

@@ -8,6 +8,7 @@ import arc.scene.ui.layout.*;
 import arc.util.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.content.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.*;
@@ -55,18 +56,27 @@ public class DebugWindow extends Window {
 	/** 调试按钮回调：开关窗口。 */
 	public static void toggle() {
 		if (current != null) {
+			boolean visible = current.window != null && current.window.parent != null;
 			current.remove();
 			current = null;
-		} else {
-			current = new DebugWindow();
-			current.build();
+			if (visible) return;
 		}
+		current = new DebugWindow();
+		current.build();
 	}
 
 	static {
 		// ===== 种子测试项（示例，随用随改随删）=====
 
 		register("预览建造特效", DebugWindow::previewBuildEffect);
+
+		register("测试战役通关", () -> {
+			if (Campaign.completeMission()) Log.info("Campaign mission completed");
+			else Log.warn("No new campaign completion saved");
+		});
+		register("保存战役地图", () -> {
+			if (!Campaign.saveMission()) Log.warn("No campaign mission to save");
+		});
 
 		register(
 				"生成敌方炮塔(地图中心)",

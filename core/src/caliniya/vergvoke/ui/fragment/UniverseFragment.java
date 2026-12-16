@@ -9,22 +9,18 @@ import arc.struct.StringMap;
 import arc.util.Align;
 import arc.util.Log;
 import caliniya.vergvoke.base.type.EventType;
-import caliniya.vergvoke.content.Stars;
-import caliniya.vergvoke.campaign.Campaign;
 import caliniya.vergvoke.core.UI;
 import caliniya.vergvoke.game.Game;
-import caliniya.vergvoke.game.data.ProgressData;
-import caliniya.vergvoke.io.ProgressIO;
 import caliniya.vergvoke.io.WorldIO;
 import caliniya.vergvoke.ui.Button;
-import caliniya.vergvoke.ui.windows.Window;
-import caliniya.vergvoke.world.stars.StarMap;
-import caliniya.vergvoke.world.stars.StarNode;
+import caliniya.vergvoke.ui.windows.*;
+import caliniya.vergvoke.world.stars.*;
 
 /** */
 public class UniverseFragment {
 
   public Table root;
+  private StarNodeWindow nodeWindow;
 
   public void build() {
     root = new Table();
@@ -40,7 +36,7 @@ public class UniverseFragment {
     btnGroup.row();
     btnGroup.add(new Button("读档", () -> showLoadList()));
     btnGroup.row();
-    btnGroup.add(new Button("进度测试", () -> showProgressTest()));
+    btnGroup.add(new Button("@campaign.title", TechTreeWindow::showCampaign));
     btnGroup.row();
     btnGroup.add(new Button("关闭", () -> close()));
 
@@ -50,10 +46,20 @@ public class UniverseFragment {
   }
 
   private void close() {
+    if (nodeWindow != null) {
+      nodeWindow.remove();
+      nodeWindow = null;
+    }
     root.remove();
     UI.hud.showHUD();
     UI.pauseWindow.show();
     Events.fire(EventType.events.ExitUV);
+  }
+
+  public void showNode(StarNode node) {
+    if (nodeWindow != null) nodeWindow.remove();
+    nodeWindow = new StarNodeWindow(node);
+    nodeWindow.build();
   }
 
   /** 保存当前星域到 star/ 目录 */
@@ -114,118 +120,4 @@ public class UniverseFragment {
     }
   }
 
-  /** 进度测试窗口：直接往 main 容器构建内容（不传整个 Window），再 build()。 */
-  private void showProgressTest() {
-    Window win =
-        new Window("进度测试") {
-          @Override
-          public void main(Table main) {
-            main.clearChildren();
-            // 当前星域
-            String star = Campaign.progress().currentStar;
-            main.add("[lightgray]当前星域:[] " + (star == null || star.isEmpty() ? "(无)" : star))
-                .left()
-                .row();
-            main.add().height(10f).row();
-
-            // 每个节点/地图一行
-            StarMap demo = Stars.demo;
-            if (demo == null || demo.nodeSet.size == 0) {
-              main.add("[red]没有可用的星域节点（Stars.load 没执行？）[]").row();
-            } else {
-              for (StarNode node : demo.nodeSet) {
-                ProgressData.MapProgress p = Campaign.progress().get(node.name);
-                boolean unlocked = p != null && p.unlocked;
-                boolean completed = p != null && p.completed;
-
-                String status =
-                    (unlocked ? "[green]已解锁[]" : "[red]未解锁[]")
-                        + " "
-                        + (completed ? "[green]已通关[]" : "[red]未通关[]");
-
-                Table row = new Table();
-                row.defaults().pad(3f);
-                row.add(node.name).width(110f).left();
-                row.add(status).expandX().left();
-                row.add(
-                        new Button(
-                            "解锁",
-                            () -> {
-                              ProgressData.MapProgress mp =
-                                  Campaign.progress().getOrCreate(node.name);
-                              mp.unlocked = !mp.unlocked;
-                              main(main);
-                            }))
-                    .size(84f, 46f);
-                row.add(
-                        new Button(
-                            "通关",
-                            () -> {
-                              ProgressData.MapProgress mp =
-                                  Campaign.progress().getOrCreate(node.name);
-                              mp.completed = !mp.completed;
-                              main(main);
-                            }))
-                    .size(84f, 46f);
-                main.add(row).growX();
-                main.row();
-              }
-            }
-
-            main.add().height(12f).row();
-
-            // 操作按钮
-            Table ops = new Table();
-            ops.defaults().size(120f, 48f).pad(4f);
-            ops.add(
-                new Button(
-                    "设为demo",
-                    () -> {
-                      Campaign.progress().currentStar = "demo";
-                      main(main);
-                    }));
-            ops.add(
-                new Button(
-                    "保存进度",
-                    () -> {
-                      Campaign.saveProgress();
-                      Log.info("Progress saved -> @", ProgressIO.file().absolutePath());
-                      main(main);
-                    }));
-            ops.row();
-            ops.add(
-                new Button(
-                    "加载进度",
-                    () -> {
-                      Campaign.loadProgress();
-                      Log.info("Progress loaded, maps=@", Campaign.progress().maps.size);
-                      main(main);
-                    }));
-            ops.add(
-                new Button(
-                    "清除进度",
-                    () -> {
-                      Campaign.progress().currentStar = "";
-                      Campaign.progress().maps.clear();
-                      main(main);
-                    }));
-            main.add(ops).growX();
-            main.row();
-
-            // 文件信息
-            Fi pf = ProgressIO.file();
-            main.add(
-                    "[gray]进度文件: "
-                        + (pf.exists() ? "已存在" : "不存在")
-                        + "（"
-                        + pf.absolutePath()
-                        + "）[]")
-                .left()
-                .padTop(10f)
-                .row();
-            main.add("[gray]记录地图数: " + Campaign.progress().maps.size + "[]").left().row();
-          }
-        };
-    win.build();
-  }
 }

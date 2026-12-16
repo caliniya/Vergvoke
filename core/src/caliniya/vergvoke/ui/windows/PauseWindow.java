@@ -5,6 +5,7 @@ import arc.scene.ui.layout.*;
 import arc.util.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.content.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.data.*;
@@ -42,8 +43,20 @@ public class PauseWindow extends Window {
 				.left()
 				.top();
 		t.row();
-		t.add(new Button("科技树", () -> new TechTreeWindow().build())).size(120f, 50f).left().top();
+		t.add(new Button("@techTree.title", () -> new TechTreeWindow(Campaign.activeStage()).build()))
+				.size(120f, 50f).left().top();
 		t.row();
+		t.add(new Button("@campaign.title", TechTreeWindow::showCampaign)).size(120f, 50f).left().top();
+		t.row();
+		CampaignStage stage = Campaign.activeStage();
+		if (stage != null) {
+			for (CampaignStage next : Campaign.stages) {
+				if (next.previous != stage) continue;
+				t.add(new Button(Core.bundle.format("campaign.advance", next.name), () -> Campaign.advance(next)))
+						.height(50f).minWidth(120f).left().top();
+				t.row();
+			}
+		}
 		t.add(new Button("战斗测试", () -> testCombat())).size(120f, 50f).left().top();
 	}
 

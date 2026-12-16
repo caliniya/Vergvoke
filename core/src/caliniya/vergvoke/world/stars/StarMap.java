@@ -14,7 +14,7 @@ import caliniya.vergvoke.game.Contents;
 // 表示一片星域？
 public class StarMap {
 
-    /** 星域内部名（与 campaign 目录中的星域文件夹名一致）。 */
+    /** 星域内部名。战役可以单独指定地图资源目录。 */
     public String name;
 
     public ObjectSet<StarRoad> roadSet;

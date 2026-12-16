@@ -1,80 +1,129 @@
 package caliniya.vergvoke.campaign;
 
-import arc.Core;
-import arc.files.Fi;
-import caliniya.vergvoke.game.data.ProgressData;
-import caliniya.vergvoke.io.ProgressIO;
-import caliniya.vergvoke.world.stars.StarNode;
+import arc.*;
+import arc.files.*;
+import arc.struct.*;
+import arc.util.*;
+import caliniya.vergvoke.core.*;
+import caliniya.vergvoke.game.data.*;
+import caliniya.vergvoke.io.*;
 
-/**
- * 战役管理器。
- *
- * <p>星域/星系节点在代码里定义（content/Stars.java），随游戏打包的原始地图放在
- * assets/campaign/星域/maps/ 下（只读）。
- *
- * <p>玩家玩过某张地图（内容被修改）后，按同样的结构保存到数据目录
- * （Android/data/包名）：数据目录/campaign/星域/maps/地图名.aes。
- *
- * <p>加载时「数据目录优先，内置兜底」：数据目录里存在这份地图存档，
- * 本身就等于"这图被玩过/改过"的标记。进度单独存 progress.aevp。
- */
 public class Campaign {
 
-  /** 战役数据所在的目录名（内置资源与数据目录共用）。 */
-  public static final String DIR = "campaign";
+    public static final Ar<CampaignStage> stages = new Ar<>();
 
-  private static ProgressData progress = new ProgressData();
+    private static ProgressData progress = new ProgressData();
+    private static CampaignStage activeStage;
+    private static TechNode activeMission;
+    private static boolean loading;
 
-  private Campaign() {}
+    public static void loadProgress() {
+        progress = ProgressIO.load();
+    }
 
-  // ==================== 进度 ====================
+    public static CampaignStage activeStage() {
+        return activeStage;
+    }
 
-  public static ProgressData progress() {
-    return progress;
-  }
+    public static boolean available(CampaignStage stage) {
+        return stage.previous == null || cleared(stage.previous);
+    }
 
-  /** 从数据目录加载进度（没有则用空进度）。 */
-  public static void loadProgress() {
-    progress = ProgressIO.load();
-  }
+    public static boolean cleared(CampaignStage stage) {
+        return progress.cleared(stage.id);
+    }
 
-  public static void saveProgress() {
-    ProgressIO.save(progress);
-  }
+    public static boolean completed(CampaignStage stage, TechNode node) {
+        return progress.completed(stage.id, node.id);
+    }
 
-  // ==================== 地图文件（回退加载） ====================
+    public static boolean available(CampaignStage stage, TechNode node) {
+        return stage.tree.get(node.id) == node && available(stage)
+                && (completed(stage, node) || node.available(req -> completed(stage, req)));
+    }
 
-  /** 地图在战役内的相对路径：campaign/星域/maps/地图名.aes */
-  private static String mapRelPath(String starName, String mapName) {
-    return DIR + "/" + starName + "/maps/" + mapName + ".aes";
-  }
+    public static boolean research(CampaignStage stage, TechNode node) {
+        if (node.star != null || node.logic || !available(stage, node) || !complete(stage, node)) return false;
+        if (node.content != null) node.content.onResearch();
+        return true;
+    }
 
-  /**
-   * 获取地图文件：数据目录有玩家副本就用它（玩过/改过），否则返回内置原始版。
-   */
-  public static Fi mapFile(String starName, String mapName) {
-    Fi local = Core.settings.getDataDirectory().child(mapRelPath(starName, mapName));
-    return local.exists() ? local : Core.files.internal(mapRelPath(starName, mapName));
-  }
+    public static boolean completeMission() {
+        return !loading && activeMission != null && complete(activeStage, activeMission);
+    }
 
-  /** 节点对应的地图文件（节点名 == 地图名）。 */
-  public static Fi nodeMapFile(String starName, StarNode node) {
-    return mapFile(starName, node.mapName());
-  }
+    private static boolean complete(CampaignStage stage, TechNode node) {
+        if (!progress.complete(stage.id, node.id)) return false;
+        if (ProgressIO.save(progress)) return true;
+        progress.undo(stage.id, node.id);
+        return false;
+    }
 
-  /** 该地图是否已被玩家游玩/修改（数据目录存在副本）。 */
-  public static boolean isPlayed(String starName, String mapName) {
-    return Core.settings.getDataDirectory().child(mapRelPath(starName, mapName)).exists();
-    
-  }
+    private static Fi saveFile(CampaignStage stage, TechNode node) {
+        return Core.settings.getDataDirectory().child("campaign/" + stage.id + "/map/" + node.id + ".aevs");
+    }
 
-  /**
-   * 获取地图保存路径（数据目录），并确保目录存在。
-   * 保存"玩过且被修改"的地图时调用。
-   */
-  public static Fi mapSaveFile(String starName, String mapName) {
-    Fi file = Core.settings.getDataDirectory().child(mapRelPath(starName, mapName));
-    file.parent().mkdirs();
-    return file;
-  }
+    public static boolean hasSave(CampaignStage stage, TechNode node) {
+        return saveFile(stage, node).exists();
+    }
+
+    public static boolean saveMission() {
+        if (loading || activeMission == null) return false;
+        DataIO.setSave(saveFile(activeStage, activeMission), null);
+        return true;
+    }
+
+    public static boolean enter(CampaignStage stage, TechNode node) {
+        if (loading || node.star == null || !available(stage, node)) return false;
+        Fi file = mapFile(stage, node);
+        if (!file.exists()) {
+            Log.warn("Campaign map not found: @", file.path());
+            return false;
+        }
+        load(stage, node, file);
+        return true;
+    }
+
+    /** 记录当前星域通关，并进入相邻星域的起始关卡。 */
+    public static boolean advance(CampaignStage next) {
+        CampaignStage from = activeStage;
+        if (loading || from == null || next.previous != from || !stages.contains(next)) return false;
+
+        TechNode start = next.start;
+        if (start == null || start.star == null || next.tree.get(start.id) != start
+                || !start.available(req -> completed(next, req))) return false;
+        Fi file = mapFile(next, start);
+        if (!file.exists()) {
+            Log.warn("Campaign map not found: @", file.path());
+            return false;
+        }
+
+        if (progress.clearStage(from.id) && !ProgressIO.save(progress)) {
+            progress.undoClearStage(from.id);
+            return false;
+        }
+        load(next, start, file);
+        return true;
+    }
+
+    private static Fi mapFile(CampaignStage stage, TechNode node) {
+        Fi local = saveFile(stage, node);
+        return local.exists() ? local
+                : Core.files.internal("campaign/" + stage.mapFolder + "/map/" + node.map + ".aevs");
+    }
+
+    private static void load(CampaignStage stage, TechNode node, Fi file) {
+        loading = true;
+        Data.load(file, stage.stars, () -> {
+            activeStage = stage;
+            activeMission = node;
+            loading = false;
+        }, () -> loading = false);
+    }
+
+    /** 新地图进入前清除上一关的战役上下文。 */
+    public static void leaveMission() {
+        activeStage = null;
+        activeMission = null;
+    }
 }

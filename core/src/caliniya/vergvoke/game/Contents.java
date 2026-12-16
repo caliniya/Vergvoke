@@ -57,6 +57,7 @@ public class Contents {
             types.each(t -> t.load());
         }
         Techs.load();
+        Campaigns.load();
         // EntitysID = new IntAr(100);
         // items = new ItemType[totalItemCount];
         // items = (ItemType[]) getByType(CType.Item).items;

@@ -11,6 +11,7 @@ import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.io.*;
 import caliniya.vergvoke.ui.*;
+import caliniya.vergvoke.ui.windows.*;
 
 public class MenuFragment {
 
@@ -38,6 +39,9 @@ public class MenuFragment {
 									new Button(
 											"@start",
 											UI::Game));
+							menu.row();
+
+							menu.add(new Button("@campaign.title", TechTreeWindow::showCampaign));
 							menu.row();
 
 							menu.add(

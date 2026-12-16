@@ -126,15 +126,20 @@ public class GameIO {
 	public static void load(Fi file, Cons<byte[]> onData) {
 		submitIo(
 				() -> {
+					byte[] bytes;
 					try {
-						DataIO.data = file.readBytes(); // 后台读盘
+						bytes = file.readBytes();
+						DataIO.data = bytes;
 						DataIO.loaded = true;
 					} catch (Throwable e) {
 						Log.err("Load read failed", e);
 						DataIO.data = null;
+						DataIO.loaded = false;
+						if (onData != null) Core.app.post(() -> onData.get(null));
+						return;
 					}
 					if (onData != null) {
-						Core.app.post(() -> onData.get(DataIO.data));
+						Core.app.post(() -> onData.get(bytes));
 					}
 				});
 	}

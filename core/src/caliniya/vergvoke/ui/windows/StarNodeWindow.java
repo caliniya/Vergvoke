@@ -3,16 +3,16 @@ package caliniya.vergvoke.ui.windows;
 import arc.Core;
 import arc.scene.ui.layout.Table;
 import arc.util.Align;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.core.meta.stat.StatStack;
 import caliniya.vergvoke.core.meta.stat.StatType;
+import caliniya.vergvoke.ui.Button;
 import caliniya.vergvoke.world.stars.StarNode;
 
 /**
  * 星域节点信息窗：宇宙视图点击节点时在屏幕右侧打开的竖窗。
  *
- * <p>内容复用 {@link StatStack} 统计渲染（DataWindow 同款按分组展示）。
- * 内容是占位性质的骨架——坐标 / 对应地图 / 连接列表，往后按星域玩法逐步充实
- * （所属势力、探索状态、进入星域按钮等）。
+ * <p>展示节点信息和战役关卡入口。
  */
 public class StarNodeWindow extends Window {
 
@@ -32,7 +32,9 @@ public class StarNodeWindow extends Window {
         StatStack stack = new StatStack();
 
         stack.add("坐标：" + (int) node.x + ", " + (int) node.y, StatType.none);
-        stack.add("对应地图：" + node.mapName(), StatType.general);
+        CampaignStage stage = Campaign.activeStage();
+        TechNode mission = stage == null ? null : stage.mission(node);
+        stack.add("对应地图：" + (mission == null ? node.mapName() : mission.map), StatType.general);
         stack.add("连接星域：" + node.nei.size, StatType.general);
         if (node.nei.size > 0) {
             stack.add("—— 连接列表 ——", StatType.function);
@@ -46,6 +48,16 @@ public class StarNodeWindow extends Window {
                     t.add(d.data).left().padBottom(2).align(Align.left);
                     t.row();
                 });
+        if (mission != null) {
+            boolean available = Campaign.available(stage, mission);
+            String state = Campaign.completed(stage, mission) ? "@campaign.completed"
+                    : available ? "@campaign.available" : "@techTree.locked";
+            t.add(state).left().padTop(6f).row();
+            Button enter = new Button(Campaign.hasSave(stage, mission) ? "@campaign.resume" : "@campaign.enter",
+                    () -> Campaign.enter(stage, mission));
+            enter.setDisabled(!available);
+            t.add(enter).growX().height(42f).row();
+        }
     }
 
     @Override

@@ -29,15 +29,44 @@ public class TechTreeWindow extends Window {
 
     private final Canvas canvas = new Canvas();
     private final Table info = new Table(Styles.background);
+    private final CampaignStage stage;
     private TechTree.Type selected;
     private TechNode pick;
 
     public TechTreeWindow() {
-        super("@techTree.title");
+        this(null);
+    }
+
+    public TechTreeWindow(CampaignStage stage) {
+        super(stage == null ? "@techTree.title" : stage.name);
+        this.stage = stage;
         // 科技树强制全屏，隐藏全屏按钮并锁定位置
         fullscreen = true;
         showFullButton = false;
         maxOut = 0f;
+    }
+
+    public static void showCampaign() {
+        new Window("@campaign.title") {
+            @Override
+            public void main(Table table) {
+                for (CampaignStage stage : Campaign.stages) {
+                    caliniya.vergvoke.ui.Button button = new caliniya.vergvoke.ui.Button(stage.name, () -> {
+                        if (Campaign.available(stage)) {
+                            remove();
+                            new TechTreeWindow(stage).build();
+                        }
+                    });
+                    button.setDisabled(!Campaign.available(stage));
+                    table.add(button).growX().height(Scl.scl(45f)).pad(4f);
+                    if (!Campaign.available(stage)) table.add("@techTree.locked").pad(4f);
+                    else if (Campaign.cleared(stage)) {
+                        table.add("@campaign.regionCleared").pad(4f);
+                    }
+                    table.row();
+                }
+            }
+        }.build();
     }
 
     @Override
@@ -52,7 +81,7 @@ public class TechTreeWindow extends Window {
 
     @Override
     public void top(Table table) {
-        TechTree tree = Techs.tree;
+        TechTree tree = stage == null ? Techs.tree : stage.tree;
         if (tree == null || tree.roots.size == 0) {
             selected = null;
             return;
@@ -84,13 +113,12 @@ public class TechTreeWindow extends Window {
 
     @Override
     public void main(Table table) {
-        TechTree tree = Techs.tree;
-        Ar<TechNode> roots = tree == null || selected == null ? null : shown(selected.roots);
+        Ar<TechNode> roots = selected == null ? null : shown(selected.roots);
         if (roots == null || roots.size == 0) {
             canvas.show(null);
         } else {
-            canvas.show(new TreeLayout(roots, node -> shown(node.children), node -> nodeView(tree, node),
-                                       node -> node.researched, 200f, 72f, Pal.lightDark, Pal.light));
+            canvas.show(new TreeLayout(roots, node -> shown(node.children), this::nodeView,
+                                       this::completed, 200f, 72f, Pal.lightDark, Pal.light));
         }
         panel();
     }
@@ -122,7 +150,7 @@ public class TechTreeWindow extends Window {
         Table names = new Table().left().top();
         names.add(name(node)).wrap(true).growX().left().row();
         names.add("@" + stateKey(node))
-                .color(node.researched ? Pal.light : node.unlocked ? Color.white : Color.lightGray)
+                .color(completed(node) ? Pal.light : available(node) ? Color.white : Color.lightGray)
                 .left().wrap(true).growX().padTop(Scl.scl(4f));
         head.add(names).growX().top();
         info.add(head).growX().row();
@@ -153,46 +181,55 @@ public class TechTreeWindow extends Window {
             Table deps = new Table().left();
             for (TechNode dep : node.dependents) {
                 deps.image(Styles.divider).size(Scl.scl(6f)).color(Pal.lightDark).padRight(Scl.scl(6f));
-                deps.add(dep.name).color(Color.white).left().wrap(true).growX().row();
+                deps.add(name(dep)).color(Color.white).left().wrap(true).growX().row();
             }
             info.add(deps).growX().left().row();
         }
 
         info.add().growY().row();
 
-        caliniya.vergvoke.ui.Button research = new caliniya.vergvoke.ui.Button("@" + researchKey(node), () -> {
-            if (Techs.tree != null && Techs.tree.research(node.name)) {
+        caliniya.vergvoke.ui.Button action = new caliniya.vergvoke.ui.Button("@" + actionKey(node), () -> {
+            if (stage != null && node.star != null) {
+                Campaign.enter(stage, node);
+            } else if (stage == null ? Techs.tree.research(node.id) : Campaign.research(stage, node)) {
                 panel();
             }
         });
-        research.setDisabled(node.researched || !node.unlocked);
-        info.add(research).growX().height(Scl.scl(34f)).bottom();
+        action.setDisabled(!available(node) || node.star == null && completed(node));
+        info.add(action).growX().height(Scl.scl(34f)).bottom();
     }
 
-    /**
-     * 节点状态对应的本地化键。
-     */
+    private boolean completed(TechNode node) {
+        return stage == null ? node.researched : Campaign.completed(stage, node);
+    }
+
+    private boolean available(TechNode node) {
+        return stage == null ? node.unlocked : Campaign.available(stage, node);
+    }
+
     private String stateKey(TechNode node) {
-        return node.researched ? "techTree.researched" : node.unlocked ? "techTree.available" : "techTree.locked";
+        if (completed(node)) return node.star == null ? "techTree.researched" : "campaign.completed";
+        if (!available(node)) return "techTree.locked";
+        return node.star == null ? "techTree.available" : "campaign.available";
     }
 
-    /**
-     * 研究按钮文案对应的本地化键。
-     */
-    private String researchKey(TechNode node) {
-        return node.researched ? "techTree.researched" : node.unlocked ? "techTree.research" : "techTree.locked";
+    private String actionKey(TechNode node) {
+        if (!available(node)) return "techTree.locked";
+        if (node.star != null) return Campaign.hasSave(stage, node) ? "campaign.resume" : "campaign.enter";
+        return completed(node) ? "techTree.researched" : "techTree.research";
     }
 
     /**
      * 一条条件：色点 + 说明，已研究为高亮色。
      */
     private void cond(Table t, String key, TechNode n) {
-        Color color = n.researched ? Pal.light : Color.lightGray;
+        boolean done = completed(n);
+        Color color = done ? Pal.light : Color.lightGray;
         t.image(Styles.divider).size(Scl.scl(6f)).color(color).padRight(Scl.scl(6f));
         // 纯逻辑节点描述的是条件，用“达成”而不是“研究”
-        String state = n.logic
-                       ? (n.researched ? "techTree.condMet" : "techTree.condUnmet")
-                       : (n.researched ? "techTree.condResearched" : "techTree.condUnresearched");
+        String state = n.star != null ? (done ? "campaign.condCompleted" : "campaign.condIncomplete")
+                       : n.logic ? (done ? "techTree.condMet" : "techTree.condUnmet")
+                                 : (done ? "techTree.condResearched" : "techTree.condUnresearched");
         t.add(Core.bundle.format(state, Core.bundle.format(key, n.requirementText())))
                 .color(color).left().wrap(true).growX().row();
     }
@@ -202,6 +239,7 @@ public class TechTreeWindow extends Window {
     }
 
     private TextureRegion icon(TechNode node) {
+        if (node.star != null) return Core.atlas.find("starNode", "select");
         ContentType content = node.content instanceof ContentType type ? type : null;
         TextureRegion region = node.content instanceof UnitType unit ? unit.region
                                : node.content instanceof BuildingType block ? block.region : null;
@@ -211,7 +249,7 @@ public class TechTreeWindow extends Window {
         return region;
     }
 
-    private Button nodeView(TechTree tree, TechNode node) {
+    private Button nodeView(TechNode node) {
         String name = name(node);
         TextureRegion region = icon(node);
 
@@ -219,7 +257,7 @@ public class TechTreeWindow extends Window {
         icon.setScaling(Scaling.fit);
         Label nodeTitle = new Label(name);
         nodeTitle.setEllipsis(true);
-        Bar progress = new Bar(() -> node.researched ? 1f : 0f, Pal.light);
+        Bar progress = new Bar(() -> completed(node) ? 1f : 0f, Pal.light);
 
         Button button = new Button(Styles.buttondef);
         button.margin(8f, 10f, 8f, 10f);
@@ -229,8 +267,9 @@ public class TechTreeWindow extends Window {
         button.update(() -> {
             // 选中态用整体染色表示，未解锁压暗
             button.setColor(node == pick ? Pal.light : Color.white);
-            icon.setColor(node.unlocked ? Color.white : Color.lightGray);
-            nodeTitle.setColor(node.researched ? Color.white : node.unlocked ? Pal.light : Color.lightGray);
+            boolean ready = available(node);
+            icon.setColor(ready ? Color.white : Color.lightGray);
+            nodeTitle.setColor(completed(node) ? Color.white : ready ? Pal.light : Color.lightGray);
         });
         button.clicked(() -> {
             pick = node;

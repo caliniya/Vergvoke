@@ -12,7 +12,7 @@ import java.io.*;
 public class ProgressIO {
 
 	public static final String MAGIC = "AEVP";
-	public static final int SAVE_VERSION = 5;
+	public static final int SAVE_VERSION = 7;
 
 	private ProgressIO() {
 	}
@@ -22,7 +22,7 @@ public class ProgressIO {
 	}
 
 	/** 保存进度。 */
-	public static void save(ProgressData data) {
+	public static boolean save(ProgressData data) {
 		try (ByteArrayOutputStream bos = new ByteArrayOutputStream(1 << 10);
 			 DataOutputStream stream = new DataOutputStream(bos)) {
 			Writes w = new Writes(stream);
@@ -30,9 +30,13 @@ public class ProgressIO {
 			w.i(SAVE_VERSION);
 			data.write(w);
 			stream.flush();
-			file().writeBytes(bos.toByteArray());
+			Fi target = file(), tmp = target.sibling("progress.aevp.tmp");
+			tmp.writeBytes(bos.toByteArray());
+			tmp.moveTo(target);
+			return true;
 		} catch (Throwable e) {
 			Log.err("Progress save failed", e);
+			return false;
 		}
 	}
 
@@ -48,12 +52,13 @@ public class ProgressIO {
 				return new ProgressData();
 			}
 			int ver = r.i();
-			if (ver > SAVE_VERSION) {
+			if (ver < 5 || ver > SAVE_VERSION) {
 				Log.warn("Unsupported progress version: @", ver);
 				return new ProgressData();
 			}
 			ProgressData data = new ProgressData();
-			data.read(r);
+			if (ver == 5) data.readLegacy(r);
+			else data.read(r, ver >= 7);
 			return data;
 		} catch (Throwable e) {
 			Log.err("Progress load failed", e);

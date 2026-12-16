@@ -9,12 +9,14 @@ import arc.math.geom.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.*;
 import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.system.render.*;
 import caliniya.vergvoke.ui.windows.*;
+import caliniya.vergvoke.world.stars.*;
 
 /**
  * 输入基类：实现平台无关的具体操作（移动相机 / 缩放等），平台子类在各手势、按键事件中接入这些操作。
@@ -56,6 +58,19 @@ public abstract class Input implements InputProcessor, GestureListener {
 			worldX = temp.x;
 			worldY = temp.y;
 		}
+	}
+
+	protected boolean tapStar(float x, float y, KeyCode button) {
+		CampaignStage stage = Campaign.activeStage();
+		if (button != KeyCode.mouseLeft || blocked() || !Game.inGame
+				|| CommandData.viewType != CommandData.ViewType.uni || stage == null || Game.starMap != stage.stars) {
+			return false;
+		}
+		tranPos(x, y);
+		StarNode star = stage.stars.pickNode(worldX, worldY, 48f);
+		if (star == null || stage.mission(star) == null) return false;
+		UI.universe.showNode(star);
+		return true;
 	}
 
 	/** 添加或取消当前阵营的待建造项，不操作已放置的建筑。 */

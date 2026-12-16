@@ -5,6 +5,7 @@ import arc.files.*;
 import arc.math.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.io.*;
@@ -15,6 +16,8 @@ import caliniya.vergvoke.world.stars.*;
 
 public class Data {
 
+	private static boolean loading;
+
 	// 从指定文件加载整个地图，使用异步
 	// 这一步仅加载所有数据，理论上讲 不应该影响任何游戏界面
 	public static void load(Fi file) {
@@ -23,7 +26,23 @@ public class Data {
 
 	/** 加载整个地图，加载并进入游戏后执行 onEnter（主线程）。 */
 	public static void load(Fi file, Runnable onEnter) {
-		GameIO.load(file, d -> DataIO.load(d, onEnter));
+		load(file, null, onEnter, null);
+	}
+
+	public static void load(Fi file, StarMap stars, Runnable onEnter, Runnable onFail) {
+		if (loading) {
+			if (onFail != null) onFail.run();
+			return;
+		}
+		loading = true;
+		Runnable fail = () -> {
+			loading = false;
+			if (onFail != null) onFail.run();
+		};
+		GameIO.load(file, d -> DataIO.load(d, stars, () -> {
+			loading = false;
+			if (onEnter != null) onEnter.run();
+		}, fail));
 	}
 
 	// 这个方法会加载所有的系统
@@ -60,6 +79,11 @@ public class Data {
 	// 初始化所有系统，允许其工作
 	// 同时将游戏UI切换到游戏内部
 	public static void enter() {
+		enter(null);
+	}
+
+	public static void enter(StarMap stars) {
+		Campaign.leaveMission();
 		register(GameProcess.it);
 		Render.it.init();
 
@@ -75,21 +99,21 @@ public class Data {
 		// 非主线程的 @SystemDef 系统
 		Systems.startThreads();
 
-		Game.starMap = new StarMap(2000, 2000);
-
-		Rand r = new Rand();
-
-		for (int i = 0; i < 100; ++i) {
-			StarNode A, B;
-			A = new StarNode(r.random(0, 2000), r.random(0, 2000), "呃啊" + r.random(0, 2000));
-			B = new StarNode(r.random(0, 2000), r.random(0, 2000), "呃啊" + r.random(0, 2000));
-			Game.starMap.addNode(A);
-			Game.starMap.addNode(B);
-			Game.starMap.link(A, B);
+		Game.starMap = stars;
+		if (Game.starMap == null) {
+			Game.starMap = new StarMap(2000, 2000);
+			Rand r = new Rand();
+			for (int i = 0; i < 100; ++i) {
+				StarNode a = new StarNode(r.random(0, 2000), r.random(0, 2000), "呃啊" + r.random(0, 2000));
+				StarNode b = new StarNode(r.random(0, 2000), r.random(0, 2000), "呃啊" + r.random(0, 2000));
+				Game.starMap.addNode(a, b);
+				Game.starMap.link(a, b);
+			}
 		}
 
 		// 标记进入游戏内：主循环开始驱动游戏更新（Game.update → 生成侧统一更新）
 		Game.inGame = true;
+		Events.fire(EventType.events.ExitUV);
 
 		UI.Game();
 	}
