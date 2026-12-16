@@ -46,8 +46,6 @@ public class PauseWindow extends Window {
 		t.add(new Button("@techTree.title", () -> new TechTreeWindow(Campaign.activeStage()).build()))
 				.size(120f, 50f).left().top();
 		t.row();
-		t.add(new Button("@campaign.title", TechTreeWindow::showCampaign)).size(120f, 50f).left().top();
-		t.row();
 		CampaignStage stage = Campaign.activeStage();
 		if (stage != null) {
 			for (CampaignStage next : Campaign.stages) {

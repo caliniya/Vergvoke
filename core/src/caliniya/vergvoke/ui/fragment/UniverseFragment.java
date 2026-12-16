@@ -9,6 +9,7 @@ import arc.struct.StringMap;
 import arc.util.Align;
 import arc.util.Log;
 import caliniya.vergvoke.base.type.EventType;
+import caliniya.vergvoke.campaign.*;
 import caliniya.vergvoke.core.UI;
 import caliniya.vergvoke.game.Game;
 import caliniya.vergvoke.io.WorldIO;
@@ -36,8 +37,11 @@ public class UniverseFragment {
     btnGroup.row();
     btnGroup.add(new Button("读档", () -> showLoadList()));
     btnGroup.row();
-    btnGroup.add(new Button("@campaign.title", TechTreeWindow::showCampaign));
-    btnGroup.row();
+    CampaignStage stage = Campaign.activeStage();
+    if (stage != null) {
+      btnGroup.add(new Button("@techTree.title", () -> new TechTreeWindow(stage).build()));
+      btnGroup.row();
+    }
     btnGroup.add(new Button("关闭", () -> close()));
 
     root.add(btnGroup).left().top().align(Align.topLeft).get().align(Align.topLeft);

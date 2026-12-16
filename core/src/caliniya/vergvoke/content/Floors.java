@@ -1,14 +1,15 @@
 package caliniya.vergvoke.content;
 
-import caliniya.vergvoke.world.Floor;
+import caliniya.vergvoke.world.*;
 
 public class Floors {
 
-  public static Floor TestFloor, space;
+    public static Floor floorNormal;
 
-  public static void load() {
-    TestFloor = new Floor("test"){{
-    }};
-    //space = new Floor("space");
-  }
+    public static void load() {
+        floorNormal = new Floor("floorNormal") {
+            {
+            }
+        };
+    }
 }

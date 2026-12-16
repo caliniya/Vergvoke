@@ -25,6 +25,17 @@ public class Campaign {
         return activeStage;
     }
 
+    /** 主菜单打开注册顺序中第一个已解锁、尚未通关的星域。 */
+    public static CampaignStage resumeStage() {
+        CampaignStage last = null;
+        for (CampaignStage stage : stages) {
+            if (!available(stage)) continue;
+            if (!cleared(stage)) return stage;
+            last = stage;
+        }
+        return last;
+    }
+
     public static boolean available(CampaignStage stage) {
         return stage.previous == null || cleared(stage.previous);
     }

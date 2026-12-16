@@ -46,29 +46,6 @@ public class TechTreeWindow extends Window {
         maxOut = 0f;
     }
 
-    public static void showCampaign() {
-        new Window("@campaign.title") {
-            @Override
-            public void main(Table table) {
-                for (CampaignStage stage : Campaign.stages) {
-                    caliniya.vergvoke.ui.Button button = new caliniya.vergvoke.ui.Button(stage.name, () -> {
-                        if (Campaign.available(stage)) {
-                            remove();
-                            new TechTreeWindow(stage).build();
-                        }
-                    });
-                    button.setDisabled(!Campaign.available(stage));
-                    table.add(button).growX().height(Scl.scl(45f)).pad(4f);
-                    if (!Campaign.available(stage)) table.add("@techTree.locked").pad(4f);
-                    else if (Campaign.cleared(stage)) {
-                        table.add("@campaign.regionCleared").pad(4f);
-                    }
-                    table.row();
-                }
-            }
-        }.build();
-    }
-
     @Override
     protected Element createContent() {
         info.margin(Scl.scl(10f)).top().left();
