@@ -41,7 +41,7 @@
             "label": "gradle: desktop:assemble"
         },
         {
-            "label": "工具：打包纹理",
+            "label": "工具: packer",
             "type": "process",
             "command": "./gradlew",
             "windows": {
@@ -57,7 +57,7 @@
             "problemMatcher": []
         },
         {
-            "label": "工具：生成 SVG 图标",
+            "label": "工具: 执行矢量转换",
             "type": "process",
             "command": "./gradlew",
             "windows": {
@@ -92,7 +92,7 @@
             "problemMatcher": []
         },
         {
-            "label": "仅编译：Vergvoke",
+            "label": "编译: 工作区",
             "type": "process",
             "command": "./gradlew",
             "windows": {

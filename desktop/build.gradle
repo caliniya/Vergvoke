@@ -17,8 +17,6 @@ tasks.register('run', JavaExec) {
     ignoreExitValue = true
     // 强制 JVM 以 UTF-8 输出，避免 Windows 控制台中文乱码
     jvmArgs += ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-Dconsole.encoding=UTF-8"]
-    // 开发时数据目录固定到 build/run-data（发布包才用 <程序目录>/data）
-    jvmArgs += ["-Dvergvoke.datadir=${buildDir}/run-data".toString()]
 
     if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
         // Required to run on macOS
@@ -26,7 +24,7 @@ tasks.register('run', JavaExec) {
     }
 }
 
-tasks.register('debug', JavaExec) {
+tasks.register('DEV', JavaExec) {
     dependsOn classes
     mainClass = project.mainClassName
     classpath = sourceSets.main.runtimeClasspath
@@ -38,6 +36,10 @@ tasks.register('debug', JavaExec) {
     jvmArgs += ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-Dconsole.encoding=UTF-8"]
     // 开发时数据目录固定到 build/run-data（发布包才用 <程序目录>/data）
     jvmArgs += ["-Dvergvoke.datadir=${buildDir}/run-data".toString()]
+        if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
+        // Required to run on macOS
+        jvmArgs += "-XstartOnFirstThread"
+    }
 }
 
 tasks.register('dist', Jar) {

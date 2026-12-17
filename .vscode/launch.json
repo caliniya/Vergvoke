@@ -13,6 +13,7 @@
             "cwd": "${workspaceFolder}",
             "vmArgs": [
                 "-Dsun.stdout.encoding=UTF-8",
+                "-Dvergvoke.datadir=${workspaceFolder}/desktop/build/run-data"
             ],
             "console": "internalConsole"
         },
