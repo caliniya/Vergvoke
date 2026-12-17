@@ -10,16 +10,12 @@ import caliniya.vergvoke.game.*;
 @SystemDef(name = "GameProcess", thread = "main", index = 5)
 public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 
-	/**
-	 * 全局实例（由 Data.loadSystems() 创建）。
-	 */
+	/** 全局实例（由 Data.loadSystems() 创建）。 */
 	public static GameProcess it;
 
 	public Ar<Unit> deadUnits;
 	public Ar<Building> deadBuildings;
-	/**
-	 * 待销毁实体（伤害结算可能在后台线程登记，真正的销毁只在这里做）。
-	 */
+	/** 待销毁实体（伤害结算可能在后台线程登记，真正的销毁只在这里做）。 */
 	public Ar<Entity<?, ?>> freshKilled;
 
 	@Override

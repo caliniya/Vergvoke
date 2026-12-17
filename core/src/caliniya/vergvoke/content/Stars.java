@@ -3,11 +3,7 @@ package caliniya.vergvoke.content;
 import caliniya.vergvoke.world.stars.StarMap;
 import caliniya.vergvoke.world.stars.StarNode;
 
-/**
- * 星域与星系节点的定义（代码声明，和 Blocks/UnitTypes 一样）。
- *
- * 战役关卡与地图文件的对应关系由 Campaigns 声明。
- */
+/** 星域与星系节点的定义（代码声明，和 Blocks/UnitTypes 一样）。  战役关卡与地图文件的对应关系由 Campaigns 声明。 */
 public class Stars {
 
   public static StarMap demo, border;

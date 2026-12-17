@@ -87,17 +87,13 @@ public class World {
         return getBuilding(x, y) != null;
     }
 
-    /**
-     * 注册单个占位瓦片的 chunk 引用（由 WorldData 门面在放置流程中调用）。
-     */
+    /** 注册单个占位瓦片的 chunk 引用（由 WorldData 门面在放置流程中调用）。 */
     public void registerTile(int x, int y, Building build) {
         WorldChunk chunk = getOrCreateChunk(x, y);
         chunk.setBuilding(x & WorldChunk.MASK, y & WorldChunk.MASK, build);
     }
 
-    /**
-     * 注销建筑占位的全部瓦片引用（不碰导航与实体容器——那两步由门面编排）。
-     */
+    /** 注销建筑占位的全部瓦片引用（不碰导航与实体容器——那两步由门面编排）。 */
     public void unregisterTiles(Building build) {
         build.getOccupiedCoords(
                 (tx, ty) -> {

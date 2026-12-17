@@ -15,10 +15,7 @@ public class BulletProcess extends caliniya.vergvoke.system.System<BulletProcess
     /** 全局实例（由 Data.loadSystems() 创建；跨线程访问用）。 */
     public static BulletProcess it;
 
-    /**
-     * 双缓冲专用锁。 逻辑线程交换 WorldData.bullets 与 renderBuffer 引用时，
-     * 必须用此固定锁对象，避免锁在不同实例上导致互斥失效。
-     */
+    /** 双缓冲专用锁。 逻辑线程交换 WorldData.bullets 与 renderBuffer 引用时， 必须用此固定锁对象，避免锁在不同实例上导致互斥失效。 */
     public final Object BULLET_LOCK = new Object();
 
     // ==================== ID 生成系统 ====================

@@ -6,10 +6,7 @@ import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 
-/**
- * 桌面端输入：方向键/WASD 平移相机，滚轮缩放；
- * 指挥模式下左键点选单位，左键拖拽框选（tap 与 pan 由 GestureDetector 区分），右键下发指令。
- */
+/** 桌面端输入：方向键/WASD 平移相机，滚轮缩放； 指挥模式下左键点选单位，左键拖拽框选（tap 与 pan 由 GestureDetector 区分），右键下发指令。 */
 public class DesktopInput extends Input {
 
 	/** 键盘平移速度（像素/帧，随当前缩放放大）。 */

@@ -2,22 +2,15 @@ package caliniya.vergvoke.annotation;
 
 import java.lang.annotation.*;
 
-/**
- * Vergvoke ECS 注解集合。全部为 {@link RetentionPolicy#SOURCE}，编译期生成代码，运行期零开销。
- */
+/** Vergvoke ECS 注解集合。全部为 {@link RetentionPolicy#SOURCE}，编译期生成代码，运行期零开销。 */
 public class Annotations {
 
-    /**
-     * 声明组件（纯数据类）。非 static、非 {@link Import} 的字段会注入到引用它的实体生成类里。
-     *
-     */
+    /** 声明组件（纯数据类）。非 static、非 {@link Import} 的字段会注入到引用它的实体生成类里。  */
     @Retention(RetentionPolicy.SOURCE)
     @Target({ElementType.TYPE})
     public @interface Component {
 
-        /**
-         * 组件名，用于日志与错误信息。
-         */
+        /** 组件名，用于日志与错误信息。 */
         String name();
 
         /**
@@ -27,18 +20,11 @@ public class Annotations {
          */
         String proc() default "";
 
-        /**
-         * 组件序号，必须非 0。决定序列化顺序，以及{@code @Updata} 的注入顺序
-         * 同一实体内不允许重复。
-         */
+        /** 组件序号，必须非 0。决定序列化顺序，以及{@code @Updata} 的注入顺序 同一实体内不允许重复。 */
         int index();
     }
 
-    /**
-     * 字段从实体内其他组件或 Entity 基类借用，不注入实体（避免同名字段冲突）。
-     * 必须能在别的组件或基类上找到同名同类型字段，否则编译报错。
-     * 注意：不能与 @Save 同字段（@Save 只认组件自己的字段）。
-     */
+    /** 字段从实体内其他组件或 Entity 基类借用，不注入实体（避免同名字段冲突）。 必须能在别的组件或基类上找到同名同类型字段，否则编译报错。 注意：不能与 @Save 同字段（@Save 只认组件自己的字段）。 */
     @Retention(RetentionPolicy.SOURCE)
     @Target({ElementType.FIELD})
     public @interface Import {
@@ -59,14 +45,10 @@ public class Annotations {
     @Target({ElementType.TYPE})
     public @interface Entity {
 
-        /**
-         * 包含的组件（{@code .class} 列表，每个必须是 {@link Component}）。
-         */
+        /** 包含的组件（{@code .class} 列表，每个必须是 {@link Component}）。 */
         Class<?>[] comps();
 
-        /**
-         * 实体名：生成的类名就是它本身（不加后缀），放在 {@code caliniya.vergvoke.base.ecs} 包。
-         */
+        /** 实体名：生成的类名就是它本身（不加后缀），放在 {@code caliniya.vergvoke.base.ecs} 包。 */
         String name();
 
         /**
@@ -78,47 +60,31 @@ public class Annotations {
         Class<?> type();
     }
 
-    /**
-     * 声明系统。组件的 {@link Component#proc()} 用这里的 {@link #name()} 关联。
-     */
+    /** 声明系统。组件的 {@link Component#proc()} 用这里的 {@link #name()} 关联。 */
     @Retention(RetentionPolicy.SOURCE)
     @Target({ElementType.TYPE})
     public @interface SystemDef {
 
-        /**
-         * 系统名，须与 {@link Component#proc()} 对应。
-         */
+        /** 系统名，须与 {@link Component#proc()} 对应。 */
         String name();
 
-        /**
-         * 所在线程。{@code "main"} / {@code "test"} 为主进程保留名；
-         * 其他值必须有同名 {@link ThreadDef}。
-         */
+        /** 所在线程。{@code "main"} / {@code "test"} 为主进程保留名； 其他值必须有同名 {@link ThreadDef}。 */
         String thread();
 
-        /**
-         * 同线程内执行顺序，小的先跑。
-         */
+        /** 同线程内执行顺序，小的先跑。 */
         int index();
     }
 
-    /**
-     * 声明线程，供 {@link SystemDef#thread()} 引用。
-     */
+    /** 声明线程，供 {@link SystemDef#thread()} 引用。 */
     @Retention(RetentionPolicy.SOURCE)
     @Target({ElementType.TYPE})
     public @interface ThreadDef {
 
-        /**
-         * 线程名。
-         */
+        /** 线程名。 */
         String name();
     }
 
-    /**
-     * 组件的每帧更新方法。要求：非 static、无参、void；一个组件最多一个。
-     * 方法体按 {@link Component#proc()} 决定铺进实体 {@code update()} 还是生成独立方法。
-     */
+    /** 组件的每帧更新方法。要求：非 static、无参、void；一个组件最多一个。 方法体按 {@link Component#proc()} 决定铺进实体 {@code update()} 还是生成独立方法。 */
     @Retention(RetentionPolicy.SOURCE)
     @Target({ElementType.METHOD})
     public @interface Updata {
@@ -132,9 +98,7 @@ public class Annotations {
     @Target({ElementType.FIELD})
     public @interface Save {
 
-        /**
-         * 组件内部字段顺序，小的先写读；同组件内不可重复。
-         */
+        /** 组件内部字段顺序，小的先写读；同组件内不可重复。 */
         int index();
     }
 
@@ -150,10 +114,7 @@ public class Annotations {
     public @interface OverrideEntity {
     }
 
-    /**
-     * 手写序列化（数组/集合等复杂类型）。方法体在编译期复制进实体。
-     * 签名：非 static、void、单参数 {@code Writes}；须与 {@link Read} 成对。
-     */
+    /** 手写序列化（数组/集合等复杂类型）。方法体在编译期复制进实体。 签名：非 static、void、单参数 {@code Writes}；须与 {@link Read} 成对。 */
     @Retention(RetentionPolicy.SOURCE)
     @Target({ElementType.METHOD})
     public @interface Write {

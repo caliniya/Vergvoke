@@ -19,9 +19,7 @@ import caliniya.vergvoke.system.System;
 @SystemDef(name = "RouteSystem", thread = "route", index = 1)
 public class RouteSystem extends System<RouteSystem> {
 
-    /**
-     * 全局实例（构造器赋值；实例化由 Systems.startThreads 完成）。
-     */
+    /** 全局实例（构造器赋值；实例化由 Systems.startThreads 完成）。 */
     public static RouteSystem it;
 
     private final Ar<Unit> processList = new Ar<>();

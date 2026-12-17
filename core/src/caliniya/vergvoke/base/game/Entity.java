@@ -318,9 +318,7 @@ public abstract class Entity<T extends ContentType & EntityType, E extends Entit
 		return size > 0f ? size : 8f;
 	}
 
-	/**
-	 * 世界坐标点是否命中本实体。
-	 */
+	/** 世界坐标点是否命中本实体。 */
 	public boolean contains(float worldX, float worldY) {
 		float r = hitboxSize() * 0.5f;
 		float dx = worldX - x;

@@ -13,9 +13,7 @@ import caliniya.vergvoke.type.ability.*;
 import caliniya.vergvoke.ui.*;
 import caliniya.vergvoke.ui.Button;
 
-/**
- * 基于实体的运行时窗口
- */
+/** 基于实体的运行时窗口 */
 public class EntityWindow extends Window {
 
     @SuppressWarnings("unused")

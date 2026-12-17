@@ -15,28 +15,20 @@ import caliniya.vergvoke.type.type.*;
 @SuppressWarnings("unchecked")
 public class Contents {
 
-    /**
-     * 内容名称映射表，用于通过名称快速查找内容对象。
-     */
+    /** 内容名称映射表，用于通过名称快速查找内容对象。 */
     private static final ObjectMap<String, ContentType> contentMap = new ObjectMap<>();
 
-    /**
-     * 按类型分类的内容数组，索引对应 {@link CType#ordinal()}。
-     */
+    /** 按类型分类的内容数组，索引对应 {@link CType#ordinal()}。 */
     private static final Ar<ContentType>[] contentByTypes;
 
     public static ItemType[] items; // 所有已注册物品
 
     // public static IntAr EntitysID;
     // public static Ar<boolean> EntitysID;
-    /**
-     * 已注册的物品类型内容总数。
-     */
+    /** 已注册的物品类型内容总数。 */
     public static int totalItemCount = 0;
 
-    /**
-     * 已注册的液体类型内容总数。
-     */
+    /** 已注册的液体类型内容总数。 */
     public static int totalLiquidCount = 0;
 
     static {
@@ -47,9 +39,7 @@ public class Contents {
         }
     }
 
-    /**
-     * 初始化内容
-     */
+    /** 初始化内容 */
     public static void load() {
         Items.load();
         Liquids.load();

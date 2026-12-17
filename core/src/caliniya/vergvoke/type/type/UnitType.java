@@ -39,9 +39,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
     public float perception = 200f;
     public float perceptiont;
 
-    /**
-     * 导航占用（格，保留小数）：hitbox（无则 size）的最大边 ÷ TILE_SIZE，load() 里算。导航时向上取整。
-     */
+    /** 导航占用（格，保留小数）：hitbox（无则 size）的最大边 ÷ TILE_SIZE，load() 里算。导航时向上取整。 */
     public float sizet = 2f;
 
     // 单位的容量，使用通用的模块规则
@@ -56,9 +54,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
     public float armorMax; // 护甲容量上限
     public float armorValue; // 护甲强度（固定减伤）
 
-    /**
-     * 护甲对各类伤害的百分比抗性（0~1），索引 = DamageType.ordinal()。
-     */
+    /** 护甲对各类伤害的百分比抗性（0~1），索引 = DamageType.ordinal()。 */
     public float[] armorResist = new float[DamageType.values().length];
 
     // 能量回充速率（每秒，类型默认）
@@ -134,9 +130,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         }
     }
 
-    /**
-     * {@link EntityType}：用本类型配置填充实体（生成工厂 create(type) 会调用）。
-     */
+    /** {@link EntityType}：用本类型配置填充实体（生成工厂 create(type) 会调用）。 */
     @Override
     public Unit create(TeamType team, float x, float y) {
 
@@ -199,9 +193,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         return u;
     }
 
-    /**
-     * {@link EntityType}：类型级每帧钩子（委托 {@link #update(Unit, float)}）。
-     */
+    /** {@link EntityType}：类型级每帧钩子（委托 {@link #update(Unit, float)}）。 */
     @Override
     public void update(Entity<?, ?> entity, float dt) {
         if (entity instanceof Unit u) {
@@ -209,9 +201,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         }
     }
 
-    /**
-     * {@link EntityType}：类型级绘制（委托 {@link #draw(Unit)}）。
-     */
+    /** {@link EntityType}：类型级绘制（委托 {@link #draw(Unit)}）。 */
     @Override
     public void draw(Entity<?, ?> entity) {
         if (entity instanceof Unit u) {

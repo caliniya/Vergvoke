@@ -171,10 +171,7 @@ public class IconGen {
         return (x < 0 || y < 0 || x >= grid.length || y >= grid[0].length) ? 0 : grid[x][y] ? 1 : 0;
     }
 
-    /**
-     * 将 Area 对象写入 SVG 文件
-     * 实现了 Inkscape 的 "fit-canvas-to-selection" 功能
-     */
+    /** 将 Area 对象写入 SVG 文件 实现了 Inkscape 的 "fit-canvas-to-selection" 功能 */
     void writeAreaToSvg(Area area, Fi output) {
         Rectangle2D bounds = area.getBounds2D();
         

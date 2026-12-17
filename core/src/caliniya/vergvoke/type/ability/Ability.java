@@ -17,20 +17,14 @@ public abstract class Ability implements Cloneable {
 
     public String localizedName, name;
 
-    /**
-     * 能力介绍（bundle：ability.名称.description），用于类型信息展示。
-     */
+    /** 能力介绍（bundle：ability.名称.description），用于类型信息展示。 */
     public @Nullable
     String description;
 
-    /**
-     * 是否可以被主动开启/关闭（指挥面板提供开关按钮）。
-     */
+    /** 是否可以被主动开启/关闭（指挥面板提供开关按钮）。 */
     public boolean toggleable;
 
-    /**
-     * 能力当前是否开启（可开关能力的通用状态）。
-     */
+    /** 能力当前是否开启（可开关能力的通用状态）。 */
     public boolean enabled = true;
 
     public Ability(String name) {
@@ -44,23 +38,17 @@ public abstract class Ability implements Cloneable {
         return this;
     }
 
-    /**
-     * 开关能力（toggleable 时由 UI 调用）。子类覆写以同步自己的开关状态。
-     */
+    /** 开关能力（toggleable 时由 UI 调用）。子类覆写以同步自己的开关状态。 */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
 
-    /**
-     * 能力激活时每秒消耗的能量。由 Entity 的净回复统一扣除，避免能量条抖动。
-     */
+    /** 能力激活时每秒消耗的能量。由 Entity 的净回复统一扣除，避免能量条抖动。 */
     public float energyUse() {
         return 0;
     }
 
-    /**
-     * 向 StatStack 上报能力相关的类型参数（如护盾容量/强度/回充）。
-     */
+    /** 向 StatStack 上报能力相关的类型参数（如护盾容量/强度/回充）。 */
     public void stats(StatStack stack) {
     }
 
@@ -68,9 +56,7 @@ public abstract class Ability implements Cloneable {
     public void statAbility(StatStack stat) {
     }
 
-    /**
-     * 每帧逻辑：回充、耗能、积累热量等。
-     */
+    /** 每帧逻辑：回充、耗能、积累热量等。 */
     public void update(Entity<?, ?> e, float dt) {
     }
 
@@ -88,9 +74,7 @@ public abstract class Ability implements Cloneable {
         return damage;
     }
 
-    /**
-     * 可选视觉绘制（护盾光圈等）。
-     */
+    /** 可选视觉绘制（护盾光圈等）。 */
     public void draw(Entity<?, ?> e) {
     }
 
@@ -98,16 +82,12 @@ public abstract class Ability implements Cloneable {
         write(w);
     }
 
-    /**
-     * 序列化运行时状态（开关等）。类型定义参数由 {@link #copy()} 从类型复制，不写存档。
-     */
+    /** 序列化运行时状态（开关等）。类型定义参数由 {@link #copy()} 从类型复制，不写存档。 */
     public void write(Writes w) {
         w.bool(enabled);
     }
 
-    /**
-     * 反序列化运行时状态，覆盖 {@link #copy()} 得到的类型默认值。
-     */
+    /** 反序列化运行时状态，覆盖 {@link #copy()} 得到的类型默认值。 */
     public void read(Reads r) {
         enabled = r.bool();
     }

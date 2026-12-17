@@ -20,9 +20,7 @@ public class GameIO {
 	private static final BlockingQueue<Runnable> ioQueue = new LinkedBlockingQueue<>();
 	private static volatile Thread ioThread;
 
-	/**
-	 * 确保后台 IO 线程已启动（线程安全，懒加载）。
-	 */
+	/** 确保后台 IO 线程已启动（线程安全，懒加载）。 */
 	private static void ensureIoThread() {
 		if (ioThread != null) {
 			return;
@@ -55,9 +53,7 @@ public class GameIO {
 		}
 	}
 
-	/**
-	 * 把一个任务丢进后台 IO 线程执行。
-	 */
+	/** 把一个任务丢进后台 IO 线程执行。 */
 	public static void submitIo(Runnable task) {
 		ensureIoThread();
 		ioQueue.add(task);
@@ -65,9 +61,7 @@ public class GameIO {
 
 	// ==================== 元数据读取 ====================
 
-	/**
-	 * 快速读取存档头，返回 Map 元数据对象（不加载游戏数据）
-	 */
+	/** 快速读取存档头，返回 Map 元数据对象（不加载游戏数据） */
 	public static Map readMeta(Fi file) {
 		try (DataInputStream stream = new DataInputStream(file.read())) {
 			Reads r = new Reads(stream);

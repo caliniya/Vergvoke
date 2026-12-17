@@ -22,9 +22,7 @@ import caliniya.vergvoke.type.type.*;
 import caliniya.vergvoke.ui.*;
 import caliniya.vergvoke.ui.layout.*;
 
-/**
- * 从左到右展开科技节点，右侧常驻详情面板（图标/名称/研究条件/研究按钮）。
- */
+/** 从左到右展开科技节点，右侧常驻详情面板（图标/名称/研究条件/研究按钮）。 */
 public class TechTreeWindow extends Window {
 
     private final Canvas canvas = new Canvas();
@@ -111,9 +109,7 @@ public class TechTreeWindow extends Window {
         return out;
     }
 
-    /**
-     * 重建右侧面板：未选中显示占位，选中后显示图标/名称/条件/研究按钮。
-     */
+    /** 重建右侧面板：未选中显示占位，选中后显示图标/名称/条件/研究按钮。 */
     private void panel() {
         info.clearChildren();
         if (pick == null) {
@@ -196,9 +192,7 @@ public class TechTreeWindow extends Window {
         return completed(node) ? "techTree.researched" : "techTree.research";
     }
 
-    /**
-     * 一条条件：色点 + 说明，已研究为高亮色。
-     */
+    /** 一条条件：色点 + 说明，已研究为高亮色。 */
     private void cond(Table t, String key, TechNode n) {
         boolean done = completed(n);
         Color color = done ? Pal.light : Color.lightGray;

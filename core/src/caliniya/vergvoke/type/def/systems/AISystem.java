@@ -18,9 +18,7 @@ import caliniya.vergvoke.system.System;
 @SystemDef(name = "AISystem", thread = "AI", index = 2)
 public class AISystem extends System<AISystem> {
 
-	/**
-	 * 全局实例（构造器赋值；实例化由 Systems.startThreads 完成）。
-	 */
+	/** 全局实例（构造器赋值；实例化由 Systems.startThreads 完成）。 */
 	public static AISystem it;
 
 	public AISystem() {

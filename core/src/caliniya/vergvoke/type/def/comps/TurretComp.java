@@ -18,14 +18,10 @@ import caliniya.vergvoke.type.type.*;
 @Component(index = 6, name = "Turret")
 public class TurretComp {
 
-	/**
-	 * 宿主实体（工厂里赋 b.self = b）。
-	 */
+	/** 宿主实体（工厂里赋 b.self = b）。 */
 	public Entity<?, ?> self;
 
-	/**
-	 * 装填进度。
-	 */
+	/** 装填进度。 */
 	public float reload;
 
 	public float reloadTime = 10f;
@@ -63,9 +59,7 @@ public class TurretComp {
 		}
 	}
 
-	/**
-	 * 存档写：炮塔只要状态量（配置 reloadTime/rotateSpeed/bullet 由 {@code type} 重建）。
-	 */
+	/** 存档写：炮塔只要状态量（配置 reloadTime/rotateSpeed/bullet 由 {@code type} 重建）。 */
 	@Write
 	public void write(Writes w) {
 		w.f(rotation);

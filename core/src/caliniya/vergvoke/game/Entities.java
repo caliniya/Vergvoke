@@ -21,9 +21,7 @@ public class Entities {
 		return ++lastEntityID;
 	}
 
-	/**
-	 * 回收一个实体ID，供后续实体重用。 同时直接返回-1便于调用
-	 */
+	/** 回收一个实体ID，供后续实体重用。 同时直接返回-1便于调用 */
 	public static int freeID(int id) {
 		if (id > 0 && id <= lastEntityID) {
 			freeIDs.addLast(id);
@@ -54,9 +52,7 @@ public class Entities {
 		return id;
 	}
 
-	/**
-	 * 重置ID系统。
-	 */
+	/** 重置ID系统。 */
 	public static void clearIDs() {
 		lastEntityID = 0;
 		freeIDs.clear();
@@ -68,9 +64,7 @@ public class Entities {
 	private static final Ar<Entity<?, ?>> pendingKills = new Ar<>(false, 64);
 	private static final Object KILL_LOCK = new Object();
 
-	/**
-	 * 登记一个已判死的实体，等主线程 {@code GameProcess} 统一销毁。任意线程可调。
-	 */
+	/** 登记一个已判死的实体，等主线程 {@code GameProcess} 统一销毁。任意线程可调。 */
 	public static void markDead(Entity<?, ?> e) {
 		if (e == null) {
 			return;
@@ -82,9 +76,7 @@ public class Entities {
 		}
 	}
 
-	/**
-	 * 取出本帧登记的待死实体（同时清空队列）。由主线程调用。
-	 */
+	/** 取出本帧登记的待死实体（同时清空队列）。由主线程调用。 */
 	public static void drainDead(Ar<Entity<?, ?>> out) {
 		synchronized (KILL_LOCK) {
 			out.add(pendingKills);
@@ -92,9 +84,7 @@ public class Entities {
 		}
 	}
 
-	/**
-	 * 丢弃全部待销毁登记（换局 / 清档时用，防止跨局残留把已回池的对象再杀一次）。
-	 */
+	/** 丢弃全部待销毁登记（换局 / 清档时用，防止跨局残留把已回池的对象再杀一次）。 */
 	public static void clearDead() {
 		synchronized (KILL_LOCK) {
 			pendingKills.clear();
@@ -109,9 +99,7 @@ public class Entities {
 		EntityArs.Unit.add(entities);
 	}
 
-	/**
-	 * 注销实体
-	 */
+	/** 注销实体 */
 	public static void remove(Unit... units) {
 		if (units == null || units.length == 0) {
 			return;
@@ -162,23 +150,17 @@ public class Entities {
 				});
 	}
 
-	/**
-	 * 四叉树已按包围盒粗筛过，这里只做精确的射程判定。
-	 */
+	/** 四叉树已按包围盒粗筛过，这里只做精确的射程判定。 */
 	private static boolean inRange(Entity<?, ?> e, float x, float y, float r2, boolean byEdge) {
 		return byEdge ? e.dst2Surface(x, y) <= r2 : Mathf.dst2(x, y, e.x, e.y) <= r2;
 	}
 
-	/**
-	 * 查找最近的敌人实体
-	 */
+	/** 查找最近的敌人实体 */
 	public static Entity<?, ?> closestEnemy(TeamType sourceTeam, float x, float y, float radius) {
 		return closestEnemy(sourceTeam, x, y, radius, false);
 	}
 
-	/**
-	 * 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。
-	 */
+	/** 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
 	public static Entity<?, ?> closestEnemy(
 			TeamType sourceTeam, float x, float y, float radius, boolean byEdge) {
 		final Entity<?, ?>[] result = {null};
@@ -203,18 +185,13 @@ public class Entities {
 		return result[0];
 	}
 
-	/**
-	 * 查找最近的敌人实体
-	 * 这个方法不会获得null值，如果没有敌人的话 就不会执行任何操作，所以不建议用这一个进行赋值
-	 */
+	/** 查找最近的敌人实体 这个方法不会获得null值，如果没有敌人的话 就不会执行任何操作，所以不建议用这一个进行赋值 */
 	public static void closestEnemy(
 			TeamType sourceTeam, float x, float y, float radius, Cons<Entity<?, ?>> con) {
 		closestEnemy(sourceTeam, x, y, radius, false, con);
 	}
 
-	/**
-	 * 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。
-	 */
+	/** 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
 	public static void closestEnemy(
 			TeamType sourceTeam, float x, float y, float radius, boolean byEdge, Cons<Entity<?, ?>> con) {
 		final Entity<?, ?>[] result = {null};
@@ -256,9 +233,7 @@ public class Entities {
 		closestEnemy(sourceTeam, x, y, radius, filter, false, consumer);
 	}
 
-	/**
-	 * 带过滤的最近敌人（{@code byEdge} 见 {@link #nearbyEnemies}）。
-	 */
+	/** 带过滤的最近敌人（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
 	public static void closestEnemy(
 			TeamType sourceTeam,
 			float x,

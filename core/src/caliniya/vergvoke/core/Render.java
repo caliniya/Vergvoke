@@ -10,11 +10,7 @@ import arc.util.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 
-/**
- * 全局渲染处理
- * 负责管理游戏相机的缩放、震动效果和边界限制。
- * 宇宙视图下切换至无边界限制的 uniCamera。
- */
+/** 全局渲染处理 负责管理游戏相机的缩放、震动效果和边界限制。 宇宙视图下切换至无边界限制的 uniCamera。 */
 public class Render extends caliniya.vergvoke.system.System<Render> {
 
 	/** 全局实例（由 Data.loadSystems() 创建，负责相机缩放 / 震动等每帧逻辑）。 */
@@ -66,9 +62,7 @@ public class Render extends caliniya.vergvoke.system.System<Render> {
 		return it;
 	}
 
-	/**
-	 * 初始化。不可暂停：焦点暂停时渲染 / UI 照常跑（驱动方走 updataSubmit，靠它跳过暂停系统）
-	 */
+	/** 初始化。不可暂停：焦点暂停时渲染 / UI 照常跑（驱动方走 updataSubmit，靠它跳过暂停系统） */
 	@Override
 	public Render init() {
 		index = 9;
@@ -90,16 +84,12 @@ public class Render extends caliniya.vergvoke.system.System<Render> {
 		return super.init(false, false);
 	}
 
-	/**
-	 * 触发全局震屏效果
-	 */
+	/** 触发全局震屏效果 */
 	public static void shake(float intensity) {
 		shakeIntensity = Math.max(shakeIntensity, intensity);
 	}
 
-	/**
-	 * 触发带有距离衰减的局部震屏效果
-	 */
+	/** 触发带有距离衰减的局部震屏效果 */
 	public static void shake(float intensity, float range, float x, float y) {
 		float dist = Core.camera.position.dst(x, y);
 		if (dist < range) {
@@ -108,48 +98,33 @@ public class Render extends caliniya.vergvoke.system.System<Render> {
 		}
 	}
 
-	/**
-	 * 同时触发世界相机和UI相机的强烈震屏效果
-	 */
+	/** 同时触发世界相机和UI相机的强烈震屏效果 */
 	public static void shakeBig(float intensity) {
 		shakeIntensity = Math.max(shakeIntensity, intensity);
 		uiShakeIntensity = Math.max(uiShakeIntensity, intensity);
 	}
 
-	/**
-	 * 直接设置当前的缩放级别
-	 * 会自动限制在minZoom和maxZoom允许的范围内
-	 */
+	/** 直接设置当前的缩放级别 会自动限制在minZoom和maxZoom允许的范围内 */
 	public static void setZoom(float value) {
 		currentZoom = Mathf.clamp(value, minZoom, maxZoom);
 	}
 
-	/**
-	 * 基于当前缩放级别进行增量缩放
-	 */
+	/** 基于当前缩放级别进行增量缩放 */
 	public static void zoom(float amount) {
 		setZoom(currentZoom + amount);
 	}
 
-	/**
-	 * 直接设置宇宙相机的缩放级别
-	 * 会自动限制在universeMinZoom和universeMaxZoom允许的范围内
-	 */
+	/** 直接设置宇宙相机的缩放级别 会自动限制在universeMinZoom和universeMaxZoom允许的范围内 */
 	public static void setUniverseZoom(float value) {
 		universeZoom = Mathf.clamp(value, universeMinZoom, universeMaxZoom);
 	}
 
-	/**
-	 * 基于当前缩放级别进行增量缩放（宇宙相机）
-	 */
+	/** 基于当前缩放级别进行增量缩放（宇宙相机） */
 	public static void zoomUniverse(float amount) {
 		setUniverseZoom(universeZoom + amount);
 	}
 
-	/**
-	 * 每帧更新逻辑
-	 * 宇宙视图下跳过游戏相机处理，仅更新 uniCamera。
-	 */
+	/** 每帧更新逻辑 宇宙视图下跳过游戏相机处理，仅更新 uniCamera。 */
 	@Override
 	public void update(float delta) {
 
@@ -203,9 +178,7 @@ public class Render extends caliniya.vergvoke.system.System<Render> {
 		Draw.flush();
 	}
 
-	/**
-	 * 限制相机中心点不超过世界地图的物理边界
-	 */
+	/** 限制相机中心点不超过世界地图的物理边界 */
 	private static void clampCamera() {
 		if (WorldData.world == null)
 			return;
@@ -223,9 +196,7 @@ public class Render extends caliniya.vergvoke.system.System<Render> {
 		}
 	}
 
-	/**
-	 * 销毁系统资源
-	 */
+	/** 销毁系统资源 */
 	@Override
 	public void dispose() {
 		super.dispose();

@@ -49,9 +49,7 @@ public class MapRender extends caliniya.vergvoke.system.System<MapRender> {
         }
     }
 
-    /**
-     * 重新开始渲染
-     */
+    /** 重新开始渲染 */
     public void rebuildAll() {
         if (chunks != null) {
             for (int x = 0; x < chunksW; x++) {
@@ -68,9 +66,7 @@ public class MapRender extends caliniya.vergvoke.system.System<MapRender> {
         initChunks();
     }
 
-    /**
-     * 仅重新渲染 适用于地图尺寸没变，但想强制重绘所有画面的情况
-     */
+    /** 仅重新渲染 适用于地图尺寸没变，但想强制重绘所有画面的情况 */
     public void flagAllDirty() {
         if (chunks == null) {
             return;

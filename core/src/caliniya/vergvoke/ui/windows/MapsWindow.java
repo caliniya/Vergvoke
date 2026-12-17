@@ -72,9 +72,7 @@ public class MapsWindow extends Window {
         reloadMaps(); // 加载数据
     }
 
-    /**
-     * 重新加载地图列表，应用搜索过滤
-     */
+    /** 重新加载地图列表，应用搜索过滤 */
     public void reloadMaps() {
         mapList.clear(); // 清空列表
 
@@ -104,9 +102,7 @@ public class MapsWindow extends Window {
         }
     }
 
-    /**
-     * 创建单个地图项
-     */
+    /** 创建单个地图项 */
     private void createMapItem(Map map) {
         Table itemContent = new Table();
 

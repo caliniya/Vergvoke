@@ -73,10 +73,7 @@ public class UnitRender extends System<UnitRender> {
                 });
     }
 
-    /**
-     * 在实体头顶画一行阵营名（描边字体，底色是地板还是建筑都看得清）。
-     * 单位与建筑共用，{@code topY} 由调用方按各自包围盒算。
-     */
+    /** 在实体头顶画一行阵营名（描边字体，底色是地板还是建筑都看得清）。 单位与建筑共用，{@code topY} 由调用方按各自包围盒算。 */
     public static void drawTeamTag(Entity e, float topY) {
         if (e == null || e.team == null || Fonts.outline == null)
             return;

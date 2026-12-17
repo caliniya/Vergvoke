@@ -30,9 +30,7 @@ import caliniya.vergvoke.annotation.tool.AType;
 import caliniya.vergvoke.annotation.tool.AVar;
 import arc.struct.Ar;
 
-/**
- * 注解处理器基类，提供通用功能
- */
+/** 注解处理器基类，提供通用功能 */
 @SupportedSourceVersion(SourceVersion.RELEASE_17)
 public abstract class Processor extends AbstractProcessor {
 
@@ -76,105 +74,77 @@ public abstract class Processor extends AbstractProcessor {
         return false;
     }
 
-    /**
-     * 子类实现具体的处理逻辑
-     */
+    /** 子类实现具体的处理逻辑 */
     protected abstract void process() throws Exception;
 
-    /**
-     * 获取所有标注了指定注解的元素
-     */
+    /** 获取所有标注了指定注解的元素 */
     public Ar<AElement<?>> elements(Class<? extends Annotation> annotation) {
         return Ar.with(roundEnv.getElementsAnnotatedWith(annotation))
                 .map(AElement::new);
     }
 
-    /**
-     * 获取所有标注了指定注解的类型(类)
-     */
+    /** 获取所有标注了指定注解的类型(类) */
     public Ar<AType> types(Class<? extends Annotation> annotation) {
         return Ar.with(roundEnv.getElementsAnnotatedWith(annotation))
                 .select(e -> e instanceof TypeElement)
                 .map(e -> new AType((TypeElement) e));
     }
 
-    /**
-     * 获取所有标注了指定注解的方法
-     */
+    /** 获取所有标注了指定注解的方法 */
     public Ar<AMethod> methods(Class<? extends Annotation> annotation) {
         return Ar.with(roundEnv.getElementsAnnotatedWith(annotation))
                 .select(e -> e instanceof ExecutableElement)
                 .map(e -> new AMethod((ExecutableElement) e));
     }
 
-    /**
-     * 获取所有标注了指定注解的字段
-     */
+    /** 获取所有标注了指定注解的字段 */
     public Ar<AVar> fields(Class<? extends Annotation> annotation) {
         return Ar.with(roundEnv.getElementsAnnotatedWith(annotation))
                 .select(e -> e instanceof VariableElement)
                 .map(e -> new AVar((VariableElement) e));
     }
 
-    /**
-     * 创建新的源文件
-     */
+    /** 创建新的源文件 */
     public Writer createSourceFile(String className) throws IOException {
         return filer.createSourceFile(className).openWriter();
     }
 
-    /**
-     * 创建新的源文件（带注解元素）
-     */
+    /** 创建新的源文件（带注解元素） */
     public Writer createSourceFile(String className, Element... originatingElements) throws IOException {
         return filer.createSourceFile(className, originatingElements).openWriter();
     }
 
-    /**
-     * 输出信息
-     */
+    /** 输出信息 */
     public void info(String message) {
         messager.printMessage(Diagnostic.Kind.NOTE, message);
     }
 
-    /**
-     * 输出警告
-     */
+    /** 输出警告 */
     public void warning(String message) {
         messager.printMessage(Diagnostic.Kind.WARNING, message);
     }
 
-    /**
-     * 输出错误
-     */
+    /** 输出错误 */
     public void error(String message) {
         messager.printMessage(Diagnostic.Kind.ERROR, message);
     }
 
-    /**
-     * 输出错误（带元素信息）
-     */
+    /** 输出错误（带元素信息） */
     public void error(String message, Element element) {
         messager.printMessage(Diagnostic.Kind.ERROR, message, element);
     }
 
-    /**
-     * 输出错误（带元素包装）
-     */
+    /** 输出错误（带元素包装） */
     public void error(String message, AElement<?> element) {
         error(message, element.e);
     }
 
-    /**
-     * 获取包路径下的类型元素
-     */
+    /** 获取包路径下的类型元素 */
     public TypeElement getTypeElement(String className) {
         return elementUtils.getTypeElement(className);
     }
 
-    /**
-     * 判断是否为基础类型
-     */
+    /** 判断是否为基础类型 */
     public static boolean isPrimitive(String typeName) {
         return typeName.equals("boolean") || typeName.equals("byte") ||
                 typeName.equals("short") || typeName.equals("int") ||
@@ -182,9 +152,7 @@ public abstract class Processor extends AbstractProcessor {
                 typeName.equals("double") || typeName.equals("char");
     }
 
-    /**
-     * 获取基础类型的大小（字节）
-     */
+    /** 获取基础类型的大小（字节） */
     public static int primitiveSize(String typeName) {
         switch (typeName) {
             case "boolean":
@@ -204,17 +172,13 @@ public abstract class Processor extends AbstractProcessor {
         }
     }
 
-    /**
-     * 获取简单类名（不含包名）
-     */
+    /** 获取简单类名（不含包名） */
     public static String simpleName(String fullName) {
         int lastDot = fullName.lastIndexOf('.');
         return lastDot > 0 ? fullName.substring(lastDot + 1) : fullName;
     }
 
-    /**
-     * 获取包名
-     */
+    /** 获取包名 */
     public static String packageName(String fullName) {
         int lastDot = fullName.lastIndexOf('.');
         return lastDot > 0 ? fullName.substring(0, lastDot) : "";

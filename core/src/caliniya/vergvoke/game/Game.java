@@ -12,20 +12,13 @@ public class Game {
     // 表示当前处于的星域 
     public static StarMap starMap;
 
-    /**
-     * 当前是否在游戏内部（进入游戏后为 true；退出/回菜单时置回 false）。
-     */
+    /** 当前是否在游戏内部（进入游戏后为 true；退出/回菜单时置回 false）。 */
     public static boolean inGame = false;
 
-    /**
-     * 焦点丢失暂停（切出去/截图时为 true）：主线程模拟冻结，画面保持，
-     * 背景线程由 System 基类监听同一事件自行暂停。由 Vergvoke.pause/resume 维护。
-     */
+    /** 焦点丢失暂停（切出去/截图时为 true）：主线程模拟冻结，画面保持， 背景线程由 System 基类监听同一事件自行暂停。由 Vergvoke.pause/resume 维护。 */
     public static boolean focusPaused = false;
 
-    /**
-     * 拆除返还系数：拆除按计划成本持续返还物品（0.5 = 返一半）。
-     */
+    /** 拆除返还系数：拆除按计划成本持续返还物品（0.5 = 返一半）。 */
     public static float deconstructRefund = 0.5f;
 
     /**

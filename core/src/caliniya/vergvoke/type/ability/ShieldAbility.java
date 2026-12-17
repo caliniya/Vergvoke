@@ -23,66 +23,42 @@ import caliniya.vergvoke.type.ability.api.*;
  */
 public class ShieldAbility extends Ability implements Shield {
 
-    /**
-     * 最大护盾容量。
-     */
+    /** 最大护盾容量。 */
     public float max;
 
-    /**
-     * 当前护盾容量。
-     */
+    /** 当前护盾容量。 */
     public float current;
 
-    /**
-     * 最大护盾强度（满盾时的强度，默认 2 → 满盾承受 50% 伤害）。
-     */
+    /** 最大护盾强度（满盾时的强度，默认 2 → 满盾承受 50% 伤害）。 */
     public float maxStrength = 2f;
 
-    /**
-     * 回充速率（以秒为单位设计）。
-     */
+    /** 回充速率（以秒为单位设计）。 */
     public float regen;
 
-    /**
-     * 回充速率（每帧 = regen / 60，update 用）。
-     */
+    /** 回充速率（每帧 = regen / 60，update 用）。 */
     public float regenFrame;
 
-    /**
-     * 开启时每秒消耗的能量（以秒为单|&&位设计）。
-     */
+    /** 开启时每秒消耗的能量（以秒为单|&&位设计）。 */
     public float energyCost;
 
-    /**
-     * 开启时每帧消耗的能量（= energyCost / 60，update 用）。
-     */
+    /** 开启时每帧消耗的能量（= energyCost / 60，update 用）。 */
     public float energyCostFrame;
 
-    /**
-     * 护盾对各类伤害的百分比抗性（0~1），索引 = DamageType.ordinal()。
-     */
+    /** 护盾对各类伤害的百分比抗性（0~1），索引 = DamageType.ordinal()。 */
     public float[] resist = new float[DamageType.values().length];
 
-    /**
-     * 护盾对指定伤害类型的抗性（0~1）。
-     */
+    /** 护盾对指定伤害类型的抗性（0~1）。 */
     public float resist(DamageType type) {
         return resist[type.ordinal()];
     }
 
-    /**
-     * 开关。
-     */
+    /** 开关。 */
     public boolean active = true;
 
-    /**
-     * 破盾冷却总时长（秒）；破盾（容量归零）后需等待此时间才能重新回充。
-     */
+    /** 破盾冷却总时长（秒）；破盾（容量归零）后需等待此时间才能重新回充。 */
     public float cooldownMax;
 
-    /**
-     * 当前破盾冷却剩余时间（秒）；0 = 不在冷却。
-     */
+    /** 当前破盾冷却剩余时间（秒）；0 = 不在冷却。 */
     public float cooldown;
 
     @Override
@@ -99,9 +75,7 @@ public class ShieldAbility extends Ability implements Shield {
         syncFrames();
     }
 
-    /**
-     * 把"每秒"数值同步到"每帧"（字段可能被外部直接修改，update 时再同步一次）。
-     */
+    /** 把"每秒"数值同步到"每帧"（字段可能被外部直接修改，update 时再同步一次）。 */
     private void syncFrames() {
         regenFrame = regen / 60f;
         energyCostFrame = energyCost / 60f;
@@ -157,81 +131,61 @@ public class ShieldAbility extends Ability implements Shield {
         return 0; // 破盾溢出不传递
     }
 
-    /**
-     * 当前护盾容量。
-     */
+    /** 当前护盾容量。 */
     @Override
     public float capacity() {
         return active ? current : 0f;
     }
 
-    /**
-     * 最大护盾容量。
-     */
+    /** 最大护盾容量。 */
     @Override
     public float capacityMax() {
         return max;
     }
 
-    /**
-     * 当前护盾强度（= 当前比例 × 最大强度）。
-     */
+    /** 当前护盾强度（= 当前比例 × 最大强度）。 */
     @Override
     public float strength() {
         return max <= 0f ? 0f : (current / max) * maxStrength;
     }
 
-    /**
-     * 最大护盾强度（满盾时的强度）。
-     */
+    /** 最大护盾强度（满盾时的强度）。 */
     @Override
     public float maxStrength() {
         return maxStrength;
     }
 
-    /**
-     * 护盾对各类伤害的百分比抗性数组（0~1），索引 = DamageType.ordinal()。
-     */
+    /** 护盾对各类伤害的百分比抗性数组（0~1），索引 = DamageType.ordinal()。 */
     @Override
     public float[] resist() {
         return resist;
     }
 
-    /**
-     * 护盾回充速率（每秒设计值）。
-     */
+    /** 护盾回充速率（每秒设计值）。 */
     @Override
     public float regen() {
         return regen;
     }
 
-    /**
-     * 护盾耗能速率（每秒设计值）。
-     */
+    /** 护盾耗能速率（每秒设计值）。 */
     @Override
     public float energyCost() {
         return energyCost;
     }
 
-    /**
-     * 当前容量比例（0 ~ 1），用于血条显示。
-     */
+    /** 当前容量比例（0 ~ 1），用于血条显示。 */
     @Override
     public float percent() {
         return max <= 0 ? 0f : current / max;
     }
 
-    /**
-     * 当前破盾冷却剩余时间（秒）。
-     */
+    /** 当前破盾冷却剩余时间（秒）。 */
     @Override
     public float cooldown() {
         return cooldown;
     }
 
-    /**
-     * 破盾冷却总时长（秒）。
-     */
+    /** 破盾冷却总时长（秒）。 */
     @Override
     public float cooldownMax() {
         return cooldownMax;

@@ -20,14 +20,10 @@ import arc.util.*;
  */
 public class DataPaths {
 
-    /**
-     * 显式指定数据目录的系统属性名。
-     */
+    /** 显式指定数据目录的系统属性名。 */
     public static final String OVERRIDE_PROPERTY = "vergvoke.datadir";
 
-    /**
-     * 解析并把数据目录设给 Arc settings（之后所有 {@code settings.getDataDirectory()} 都走这里）。
-     */
+    /** 解析并把数据目录设给 Arc settings（之后所有 {@code settings.getDataDirectory()} 都走这里）。 */
     public static Fi apply() {
         Fi dir = resolve();
         dir.mkdirs();
@@ -57,10 +53,7 @@ public class DataPaths {
         return Fi.get(OS.getAppDataDirectoryString(Core.settings.getAppName()));
     }
 
-    /**
-     * 程序所在目录： jpackage 打出来的 exe 用 {@code jpackage.app-path} 的父目录； 否则用 jar（或开发时的
-     * classes 目录）的位置。
-     */
+    /** 程序所在目录： jpackage 打出来的 exe 用 {@code jpackage.app-path} 的父目录； 否则用 jar（或开发时的 classes 目录）的位置。 */
     private static Fi appDirectory() {
         try {
             String appPath = System.getProperty("jpackage.app-path");
@@ -78,9 +71,7 @@ public class DataPaths {
         }
     }
 
-    /**
-     * 目录能建、而且真能写进去才算可写。
-     */
+    /** 目录能建、而且真能写进去才算可写。 */
     private static boolean canWrite(Fi dir) {
         try {
             dir.mkdirs();

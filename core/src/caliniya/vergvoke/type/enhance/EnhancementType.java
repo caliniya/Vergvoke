@@ -52,10 +52,7 @@ public abstract class EnhancementType extends ContentType implements TechNodeCon
             .add(new StatData(Pal.format(Pal.light, description)).setLevel(1)));
   }
 
-  /**
-   * 序列化实体运行数据（复杂插件的独立状态，存于 {@code e.vars} 或实体字段）。 基类 {@link Enhancement#write} 先写
-   * enabled，再委托本方法写类型专属数据。
-   */
+  /** 序列化实体运行数据（复杂插件的独立状态，存于 {@code e.vars} 或实体字段）。 基类 {@link Enhancement#write} 先写 enabled，再委托本方法写类型专属数据。 */
   public void write(Enhancement e, Writes w) {}
 
   /** 反序列化实体运行数据（与 {@link #write} 对应）。 */

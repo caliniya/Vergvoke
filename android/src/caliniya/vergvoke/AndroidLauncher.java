@@ -113,9 +113,7 @@ public class AndroidLauncher extends AndroidApplication {
         Log.info("Log Level : " + Log.level);
     }
 
-    /**
-     * 全屏处理
-     */
+    /** 全屏处理 */
     private void requestFullscreen(Window win) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowInsetsController controller = win.getDecorView().getWindowInsetsController();

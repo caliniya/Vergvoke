@@ -7,9 +7,7 @@ import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.type.type.*;
 
-/**
- * 炮塔:战斗配置载体,放置时由覆写的 {@link #create} 拷进实例。
- */
+/** 炮塔:战斗配置载体,放置时由覆写的 {@link #create} 拷进实例。 */
 public class Turret extends BuildingType {
 
 	/** 索敌/开火半径。 */

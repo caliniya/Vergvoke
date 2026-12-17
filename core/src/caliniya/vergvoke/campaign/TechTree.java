@@ -5,17 +5,13 @@ import arc.util.io.*;
 import caliniya.vergvoke.base.api.*;
 import caliniya.vergvoke.world.stars.*;
 
-/**
- * 按科技分类组织根节点，解锁规则见 {@link TechNode#available()}。
- */
+/** 按科技分类组织根节点，解锁规则见 {@link TechNode#available()}。 */
 public class TechTree {
 
     public final Ar<TechNode> nodes = new Ar<>();
     private final ObjectMap<String, TechNode> byId = new ObjectMap<>();
 
-    /**
-     * 科技分类数组，顺序即界面标签顺序。
-     */
+    /** 科技分类数组，顺序即界面标签顺序。 */
     public final Ar<Type> roots = new Ar<>();
 
     public Type type(String name) {
@@ -74,25 +70,19 @@ public class TechTree {
         return node;
     }
 
-    /**
-     * 按 ID 查找节点，不存在返回 null。
-     */
+    /** 按 ID 查找节点，不存在返回 null。 */
     public TechNode get(String id) {
         return byId.get(id);
     }
 
-    /**
-     * 刷新所有分类下的节点，额外前置可以跨分类。
-     */
+    /** 刷新所有分类下的节点，额外前置可以跨分类。 */
     public void updateUnlocks() {
         for (TechNode n : nodes) {
             n.unlocked = n.available();
         }
     }
 
-    /**
-     * 研究一个节点；节点不存在或未解锁时返回 false。
-     */
+    /** 研究一个节点；节点不存在或未解锁时返回 false。 */
     public boolean research(String name) {
         TechNode n = get(name);
         if (n == null) {
@@ -103,9 +93,7 @@ public class TechTree {
         return ok;
     }
 
-    /**
-     * 序列化进度：节点数 + [名称, 研究状态] × n。结构由代码定义，这里只存进度。
-     */
+    /** 序列化进度：节点数 + [名称, 研究状态] × n。结构由代码定义，这里只存进度。 */
     public void write(Writes w) {
         w.i(nodes.size);
         for (TechNode n : nodes) {
@@ -114,9 +102,7 @@ public class TechTree {
         }
     }
 
-    /**
-     * 读入存档进度：按名称恢复研究状态（节点需已由代码构建）。
-     */
+    /** 读入存档进度：按名称恢复研究状态（节点需已由代码构建）。 */
     public void read(Reads r) {
         int count = r.i();
         for (int i = 0; i < count; i++) {

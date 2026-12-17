@@ -7,37 +7,25 @@ import caliniya.vergvoke.base.game.Entity;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.game.*;
 
-/**
- * 索敌组件：持有并维护单位级战斗目标。update 随主线程实体更新驱动。
- */
+/** 索敌组件：持有并维护单位级战斗目标。update 随主线程实体更新驱动。 */
 @Component(index = 4, name = "target")
 public class TargetComp {
 
 	public Entity<?, ?> target;
 
-	/**
-	 * 指向目标的绝对角度（度），固定武器开火的 shootCone 判定用。
-	 */
+	/** 指向目标的绝对角度（度），固定武器开火的 shootCone 判定用。 */
 	public float angleToTarget;
 
-	/**
-	 * 索敌半径（像素）。
-	 */
+	/** 索敌半径（像素）。 */
 	public float range = 400f;
 
-	/**
-	 * 周期性重索敌间隔（tick）。目标失效时无论如何都会立即重搜；<=0 表示仅在失效时重搜。
-	 */
+	/** 周期性重索敌间隔（tick）。目标失效时无论如何都会立即重搜；<=0 表示仅在失效时重搜。 */
 	public float retargetInterval = 60f;
 
-	/**
-	 * 重索敌计时器。
-	 */
+	/** 重索敌计时器。 */
 	public float retargetTimer;
 
-	/**
-	 * 目标过滤器，null 表示不过滤。
-	 */
+	/** 目标过滤器，null 表示不过滤。 */
 	public Boolf<Entity<?, ?>> filter;
 
 	@Import
@@ -72,10 +60,7 @@ public class TargetComp {
 				&& target.dst2Surface(x, y) <= range * range;
 	}
 
-	/**
-	 * 默认索敌：范围内最近的敌人（不同阵营即敌人），可带过滤器。 特殊索敌策略（如优先脆皮、仅对空）可在调用侧提供 {@link #filter}
-	 * 或整体替换本方法。
-	 */
+	/** 默认索敌：范围内最近的敌人（不同阵营即敌人），可带过滤器。 特殊索敌策略（如优先脆皮、仅对空）可在调用侧提供 {@link #filter} 或整体替换本方法。 */
 	public void findTarget(float x, float y, TeamType team) {
 		if (team == null) {
 			return;
@@ -89,9 +74,7 @@ public class TargetComp {
 		}
 	}
 
-	/**
-	 * 刷新指向目标的绝对角度（目标会移动，需每帧调用）。
-	 */
+	/** 刷新指向目标的绝对角度（目标会移动，需每帧调用）。 */
 	public void updateAngle(float x, float y) {
 		if (target != null) {
 			angleToTarget = Angles.angle(x, y, target.x, target.y);

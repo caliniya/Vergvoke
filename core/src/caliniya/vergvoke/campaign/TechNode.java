@@ -14,61 +14,39 @@ import caliniya.vergvoke.world.stars.*;
  */
 public class TechNode {
 
-    /**
-     * 节点名（有内容时取 content.techName()）。
-     */
+    /** 节点名（有内容时取 content.techName()）。 */
     public final String id, name;
     public final StarNode star;
     public final String map;
 
-    /**
-     * 关联的内容（null = 纯策略节点，没有对应解锁内容）。
-     */
+    /** 关联的内容（null = 纯策略节点，没有对应解锁内容）。 */
     public final TechNodeContent content;
 
-    /**
-     * 由所在科技树定义的分类，与内容类型无关。
-     */
+    /** 由所在科技树定义的分类，与内容类型无关。 */
     public final TechTree.Type type;
 
-    /**
-     * 树结构：父节点（null = 根节点）。
-     */
+    /** 树结构：父节点（null = 根节点）。 */
     public final TechNode parent;
 
-    /**
-     * 树结构：子节点。
-     */
+    /** 树结构：子节点。 */
     public final Ar<TechNode> children = new Ar<>();
 
-    /**
-     * 自身定义的前置节点（全部研究后，配合父节点解锁 → 本节点解锁）。
-     */
+    /** 自身定义的前置节点（全部研究后，配合父节点解锁 → 本节点解锁）。 */
     public final Ar<TechNode> requirements = new Ar<>();
 
-    /**
-     * 反向引用：依赖本节点的前置节点（便于遍历/展示）。
-     */
+    /** 反向引用：依赖本节点的前置节点（便于遍历/展示）。 */
     public final Ar<TechNode> dependents = new Ar<>();
 
-    /**
-     * 纯逻辑节点：不出现在科技树图上，只作为别人研究条件里的一条（例如“达到某条件”）。
-     */
+    /** 纯逻辑节点：不出现在科技树图上，只作为别人研究条件里的一条（例如“达到某条件”）。 */
     public boolean logic;
 
-    /**
-     * 作为其他节点的前置时显示的文本；null = 用名称。纯逻辑节点（无 content）可用它给出可读条件。
-     */
+    /** 作为其他节点的前置时显示的文本；null = 用名称。纯逻辑节点（无 content）可用它给出可读条件。 */
     public Prov<String> reqText;
 
-    /**
-     * 是否已解锁。
-     */
+    /** 是否已解锁。 */
     public boolean unlocked;
 
-    /**
-     * 是否已研究（进度）。
-     */
+    /** 是否已研究（进度）。 */
     public boolean researched;
 
     TechNode(TechTree.Type type, TechNode parent, String id, String name, TechNodeContent content,
@@ -82,9 +60,7 @@ public class TechNode {
         this.map = map;
     }
 
-    /**
-     * 作为前置节点被别的节点引用时，详情面板里显示的内容。默认是节点名，纯逻辑节点可以覆盖成条件描述。
-     */
+    /** 作为前置节点被别的节点引用时，详情面板里显示的内容。默认是节点名，纯逻辑节点可以覆盖成条件描述。 */
     public TechNode logic() {
         logic = true;
         return this;
@@ -94,25 +70,19 @@ public class TechNode {
         return reqText == null ? name : reqText.get();
     }
 
-    /**
-     * 设置前置展示文本（一次性字符串）。
-     */
+    /** 设置前置展示文本（一次性字符串）。 */
     public TechNode requirementText(String text) {
         reqText = () -> text;
         return this;
     }
 
-    /**
-     * 设置前置展示文本（动态，例如“当前 3/10”）。
-     */
+    /** 设置前置展示文本（动态，例如“当前 3/10”）。 */
     public TechNode requirementText(Prov<String> text) {
         reqText = text;
         return this;
     }
 
-    /**
-     * 设置自身额外前置节点，并建立反向引用。
-     */
+    /** 设置自身额外前置节点，并建立反向引用。 */
     public TechNode requires(TechNode... nodes) {
         for (TechNode n : nodes) {
             requirements.add(n);
@@ -145,9 +115,7 @@ public class TechNode {
         return true;
     }
 
-    /**
-     * 尝试研究：需要已解锁，成功则标记已研究并回调 content.onResearch()。
-     */
+    /** 尝试研究：需要已解锁，成功则标记已研究并回调 content.onResearch()。 */
     public boolean research() {
         if (!unlocked || researched || star != null) {
             return false;

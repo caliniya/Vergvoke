@@ -162,9 +162,7 @@ public class ECProcessor extends Processor {
 		return components;
 	}
 
-	/**
-	 * {@code @Import} 注解 只能出现在 @Component 的字段上
-	 */
+	/** {@code @Import} 注解 只能出现在 @Component 的字段上 */
 	private boolean validateImportTargets(Map<String, AType> components) {
 		boolean valid = true;
 		for (AVar imported : fields(Import.class)) {
@@ -176,9 +174,7 @@ public class ECProcessor extends Processor {
 		return valid;
 	}
 
-	/**
-	 * {@code @Updata} 只能出现在 @Component 的方法上，且一个组件最多一个
-	 */
+	/** {@code @Updata} 只能出现在 @Component 的方法上，且一个组件最多一个 */
 	private boolean validateUpdateTargets(Map<String, AType> components) {
 		boolean valid = true;
 
@@ -244,9 +240,7 @@ public class ECProcessor extends Processor {
 		return valid;
 	}
 
-	/**
-	 * {@code @Save} 只能出现在 @Component 的字段上：不能 static、不能和 @Import 混用、类型要能直接写、组件内 index 唯一
-	 */
+	/** {@code @Save} 只能出现在 @Component 的字段上：不能 static、不能和 @Import 混用、类型要能直接写、组件内 index 唯一 */
 	private boolean validateSaveTargets(Map<String, AType> components) {
 		boolean valid = true;
 		Map<String, Map<Integer, String>> byComponent = new LinkedHashMap<>();
@@ -315,9 +309,7 @@ public class ECProcessor extends Processor {
 		return valid;
 	}
 
-	/**
-	 * {@code @Write} / @Read 只能出现在 @Component 的方法上：签名要对、要成对、不能和 @Save 混用
-	 */
+	/** {@code @Write} / @Read 只能出现在 @Component 的方法上：签名要对、要成对、不能和 @Save 混用 */
 	private boolean validateSerializationMethods(Map<String, AType> components) {
 		boolean valid = true;
 		Map<String, String> writes = new LinkedHashMap<>();
@@ -824,11 +816,7 @@ public class ECProcessor extends Processor {
 		return def == null ? entity.simpleName() : def.name();
 	}
 
-	/**
-	 * 算出一个组件要写/读什么：{@code @Save} 字段（按 index 排好）或 {@code @Write} / {@code @Read}
-	 * 方法体。
-	 * 两者都没有（这个组件不参与序列化）时返回 null。
-	 */
+	/** 算出一个组件要写/读什么：{@code @Save} 字段（按 index 排好）或 {@code @Write} / {@code @Read} 方法体。 两者都没有（这个组件不参与序列化）时返回 null。 */
 	private SerialPiece serialPieceOf(AType component, int order) {
 		Map<Integer, VariableElement> saveFields = new TreeMap<>();
 		for (AVar field : component.fields()) {
@@ -1306,10 +1294,7 @@ public class ECProcessor extends Processor {
 		return imports;
 	}
 
-	/**
-	 * 把外来的 import 插到生成源码的 import 块末尾（JavaPoet 只给它自己 {@code $T} 用到的类型生成 import，
-	 * 手动补的 import 只能自己插）；已有的不重复插。
-	 */
+	/** 把外来的 import 插到生成源码的 import 块末尾（JavaPoet 只给它自己 {@code $T} 用到的类型生成 import， 手动补的 import 只能自己插）；已有的不重复插。 */
 	private String injectImports(String source, Set<String> extra) {
 		if (extra.isEmpty()) {
 			return source;

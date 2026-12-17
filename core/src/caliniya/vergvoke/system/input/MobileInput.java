@@ -6,10 +6,7 @@ import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 
-/**
- * 移动端输入：拖拽平移相机，双指捏合缩放；
- * 指挥模式下长按进入框选（pan 期间框选），tap 点选单位。
- */
+/** 移动端输入：拖拽平移相机，双指捏合缩放； 指挥模式下长按进入框选（pan 期间框选），tap 点选单位。 */
 public class MobileInput extends Input {
 
 	/** 指挥模式下游戏视图才响应选中类输入。 */

@@ -23,10 +23,7 @@ public abstract class System<T extends System<T>> implements Comparable<System<?
 	/** 系统是否已初始化的标志，防止重复初始化。 */
 	public boolean inited = false;
 
-	/**
-	 * 是否启用（运行时开关，所有系统都可随时切换）。关掉后 updataSubmit / 线程循环都会跳过 update，
-	 * 与暂停（paused）互相独立：paused 只吃 GamePause 失焦事件。
-	 */
+	/** 是否启用（运行时开关，所有系统都可随时切换）。关掉后 updataSubmit / 线程循环都会跳过 update， 与暂停（paused）互相独立：paused 只吃 GamePause 失焦事件。 */
 	public volatile boolean enabled = true;
 
 	/** 系统的执行优先级索引，数值越小优先级越高（用于排序）。 */

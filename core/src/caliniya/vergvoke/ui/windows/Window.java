@@ -36,35 +36,22 @@ public class Window {
     public float maxOut = 0.6f; // 允许80%移出屏幕
     public String title = "Window";
 
-    /**
-     * s
-     * 是否全屏：true 时窗口铺满整个屏幕（忽略 {@link #maxExpand} 与最小尺寸）。
-     */
+    /** s 是否全屏：true 时窗口铺满整个屏幕（忽略 {@link #maxExpand} 与最小尺寸）。 */
     public boolean fullscreen = false;
 
-    /**
-     * 非全屏时窗口最大扩张到屏幕宽/高的比例（0~1，默认 60%）。
-     */
+    /** 非全屏时窗口最大扩张到屏幕宽/高的比例（0~1，默认 60%）。 */
     public float maxExpand = 0.6f;
 
-    /**
-     * 是否显示全屏切换按钮（默认打开；某些小弹窗如暂停菜单/进度条可关闭）。
-     */
+    /** 是否显示全屏切换按钮（默认打开；某些小弹窗如暂停菜单/进度条可关闭）。 */
     public boolean showFullButton = true;
 
-    /**
-     * 是否为模态窗口。模态窗口会显示暗色遮罩并阻断背景所有输入。
-     */
+    /** 是否为模态窗口。模态窗口会显示暗色遮罩并阻断背景所有输入。 */
     public boolean modal = false;
 
-    /**
-     * 模态遮罩层，仅 modal=true 时使用
-     */
+    /** 模态遮罩层，仅 modal=true 时使用 */
     public Table modalOverlay;
 
-    /**
-     * 遮罩透明度，0=完全透明，1=完全不透明。默认 0.5
-     */
+    /** 遮罩透明度，0=完全透明，1=完全不透明。默认 0.5 */
     public float modalAlpha = 0.5f;
 
     public Window() {
@@ -86,9 +73,7 @@ public class Window {
     /// 当前存在的模态窗口（build 时登记，remove 时移除）
 	private static final Ar<Window> modals = new Ar<>();
 
-    /**
-     * 界面上是否存在可见的模态窗口（输入层用它屏蔽背景输入）。
-     */
+    /** 界面上是否存在可见的模态窗口（输入层用它屏蔽背景输入）。 */
     public static boolean hasModal() {
         for (Window w : modals) {
             // visible 标记可能被外部关掉（如暂停窗进宇宙视图时），removed 的窗口 parent 为 null
@@ -99,17 +84,13 @@ public class Window {
         return false;
     }
 
-    /**
-     * 链式设置模态
-     */
+    /** 链式设置模态 */
     public Window modal(boolean modal) {
         this.modal = modal;
         return this;
     }
 
-    /**
-     * 链式设置遮罩透明度
-     */
+    /** 链式设置遮罩透明度 */
     public Window modalAlpha(float alpha) {
         this.modalAlpha = alpha;
         return this;
@@ -323,9 +304,7 @@ public class Window {
         focus();
     }
 
-    /**
-     * 右下角缩放手柄：拖拽改窗口尺寸，全屏时隐藏。
-     */
+    /** 右下角缩放手柄：拖拽改窗口尺寸，全屏时隐藏。 */
     private Element grip() {
         Table handle = new Table() {
             @Override
@@ -375,9 +354,7 @@ public class Window {
         return handle;
     }
 
-    /**
-     * 遮罩紧贴窗口下方；不用 update 自同步——不可见元素不会被 act()，会把自己永久关掉。
-     */
+    /** 遮罩紧贴窗口下方；不用 update 自同步——不可见元素不会被 act()，会把自己永久关掉。 */
     private void placeOverlay() {
         if (modalOverlay == null || window == null || window.parent == null) {
             return;
@@ -390,9 +367,7 @@ public class Window {
         modalOverlay.visible = window.visible;
     }
 
-    /**
-     * 隐藏窗口与遮罩。
-     */
+    /** 隐藏窗口与遮罩。 */
     public void hide() {
         unfocus();
         if (window != null) {
@@ -403,9 +378,7 @@ public class Window {
         }
     }
 
-    /**
-     * 显示窗口与遮罩。
-     */
+    /** 显示窗口与遮罩。 */
     public void show() {
         if (window != null) {
             window.visible = true;
@@ -417,9 +390,7 @@ public class Window {
         placeOverlay();
     }
 
-    /**
-     * 激活窗口并将其置顶，不改变内容。
-     */
+    /** 激活窗口并将其置顶，不改变内容。 */
     public void focus() {
         if (window != null && window.visible && window.parent != null) {
             if (focused != null && focused != this) {
@@ -469,9 +440,7 @@ public class Window {
         low.remove();
     }
 
-    /**
-     * 用上层窗口的矩形切割本窗口矩形，结果写入 {@link #parts}。无实际重叠返回 -1。
-     */
+    /** 用上层窗口的矩形切割本窗口矩形，结果写入 {@link #parts}。无实际重叠返回 -1。 */
     private int cut(Table self) {
         Scene scene = Core.scene;
         if (scene == null || self.parent == null) {
@@ -537,9 +506,7 @@ public class Window {
         return hit ? partCount : -1;
     }
 
-    /**
-     * 窗口描边：有焦点时用亮色，其余用暗色。
-     */
+    /** 窗口描边：有焦点时用亮色，其余用暗色。 */
     private void border(Table self, boolean focused) {
         Draw.color(focused ? Pal.light : Pal.lightDeepDark);
         Lines.stroke(Scl.scl(2f));

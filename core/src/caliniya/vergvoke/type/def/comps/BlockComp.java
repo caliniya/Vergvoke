@@ -32,24 +32,16 @@ import caliniya.vergvoke.type.module.*;
 @Component(index = 3, name = "Block")
 public class BlockComp {
 
-    /**
-     * 瓦片锚点（左下角格坐标）。
-     */
+    /** 瓦片锚点（左下角格坐标）。 */
     public int tx, ty;
 
-    /**
-     * 朝向：0 上 / 1 右 / 2 下 / 3 左（放置与存档用，占位形状由放置侧旋转好）。
-     */
+    /** 朝向：0 上 / 1 右 / 2 下 / 3 左（放置与存档用，占位形状由放置侧旋转好）。 */
     public int angle;
 
-    /**
-     * 方形建筑的边长（格）；{@link #shapeOffsets} 为 null 时生效。
-     */
+    /** 方形建筑的边长（格）；{@link #shapeOffsets} 为 null 时生效。 */
     public int tileSize = 1;
 
-    /**
-     * 旋转后的形状偏移副本 [dx0, dy0, dx1, dy1, ...]（相对锚点，格）；null = 方形。
-     */
+    /** 旋转后的形状偏移副本 [dx0, dy0, dx1, dy1, ...]（相对锚点，格）；null = 方形。 */
     public int[] shapeOffsets;
 
     // --- 借用 Entity 基类的公共字段（不重新注入，只为 slap 进方法体的序列化代码能引用到）---
@@ -67,9 +59,7 @@ public class BlockComp {
     @Import
     public PowerModule power;
 
-    /**
-     * 建筑占据的所有瓦片坐标（世界格坐标）。
-     */
+    /** 建筑占据的所有瓦片坐标（世界格坐标）。 */
     public void getOccupiedCoords(Intc2 consumer) {
         if (shapeOffsets != null) {
             for (int i = 0; i < shapeOffsets.length; i += 2) {
@@ -84,9 +74,7 @@ public class BlockComp {
         }
     }
 
-    /**
-     * 是否占据指定瓦片坐标。
-     */
+    /** 是否占据指定瓦片坐标。 */
     public boolean occupies(int worldX, int worldY) {
         if (shapeOffsets != null) {
             for (int i = 0; i < shapeOffsets.length; i += 2) {
@@ -99,17 +87,13 @@ public class BlockComp {
         return worldX >= tx && worldX < tx + tileSize && worldY >= ty && worldY < ty + tileSize;
     }
 
-    /**
-     * 覆写基类的外接圆判定：建筑按真实占位瓦片判定（世界像素坐标 → 瓦片 → occupies）。
-     */
+    /** 覆写基类的外接圆判定：建筑按真实占位瓦片判定（世界像素坐标 → 瓦片 → occupies）。 */
     @OverrideEntity
     public boolean contains(float worldX, float worldY) {
         return occupies((int) (worldX / WorldData.TILE_SIZE), (int) (worldY / WorldData.TILE_SIZE));
     }
 
-    /**
-     * 覆写基类的中心外接方形包围盒：建筑取所有占位瓦片的像素范围（四叉树插入与范围查询用）。
-     */
+    /** 覆写基类的中心外接方形包围盒：建筑取所有占位瓦片的像素范围（四叉树插入与范围查询用）。 */
     @OverrideEntity
     public void hitbox(Rect out) {
         float ts = WorldData.TILE_SIZE;
@@ -137,9 +121,7 @@ public class BlockComp {
         out.set(b[0] * ts, b[1] * ts, (b[2] - b[0] + 1) * ts, (b[3] - b[1] + 1) * ts);
     }
 
-    /**
-     * 存档写：瓦片身份 → 战斗/归属 → 容量模块占位。
-     */
+    /** 存档写：瓦片身份 → 战斗/归属 → 容量模块占位。 */
     @Write
     public void write(Writes w) {
         w.b((byte) angle);

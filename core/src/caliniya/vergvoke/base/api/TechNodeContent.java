@@ -9,20 +9,14 @@ package caliniya.vergvoke.base.api;
  */
 public interface TechNodeContent {
 
-    /**
-     * 前置内容列表（null/空 = 无前置）。
-     */
+    /** 前置内容列表（null/空 = 无前置）。 */
     TechNodeContent[] requirements();
 
-    /**
-     * 被研究时触发（解锁内容/效果）。
-     */
+    /** 被研究时触发（解锁内容/效果）。 */
     default void onResearch() {
     }
 
-    /**
-     * 科技树中的显示名，默认用 toString()（ContentType 下即 internalName）。
-     */
+    /** 科技树中的显示名，默认用 toString()（ContentType 下即 internalName）。 */
     default String techName() {
         return toString();
     }

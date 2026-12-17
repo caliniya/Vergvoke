@@ -3,9 +3,7 @@ package caliniya.vergvoke.type.module;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 
-/**
- * 电力模块：类似电池，让单位/建筑存储并运输电力（无实体资源）。
- */
+/** 电力模块：类似电池，让单位/建筑存储并运输电力（无实体资源）。 */
 public class PowerModule extends Module {
 
   /** 当前电力。 */

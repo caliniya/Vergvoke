@@ -8,9 +8,7 @@ import arc.scene.event.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 
-/**
- * 自上而下的科技树：多个根横向排列，子节点在父节点下方横向铺开，父节点居中于首尾子节点之上。
- */
+/** 自上而下的科技树：多个根横向排列，子节点在父节点下方横向铺开，父节点居中于首尾子节点之上。 */
 public class TreeLayout extends Table {
 
     private final Ar<Slot> slots = new Ar<>();
@@ -44,9 +42,7 @@ public class TreeLayout extends Table {
         prefW = Math.max(cursor - gapX + inset, inset * 2f + nodeW);
     }
 
-    /**
-     * 建槽位，深度决定行高。
-     */
+    /** 建槽位，深度决定行高。 */
     private <T> Slot build(T node, Func<T, Ar<T>> children, Func<T, Element> view, Boolf<T> researched, int depth) {
         Slot slot = new Slot(view.get(node), () -> researched.get(node), inset + depth * (nodeH + gapY), depth);
         slots.add(slot);
@@ -63,9 +59,7 @@ public class TreeLayout extends Table {
         return slot;
     }
 
-    /**
-     * 叶子按列占位，父节点居中于首尾子节点之间，返回子树右边界。
-     */
+    /** 叶子按列占位，父节点居中于首尾子节点之间，返回子树右边界。 */
     private float place(Slot slot, float left) {
         if (slot.kids == null) {
             slot.left = left;
@@ -86,9 +80,7 @@ public class TreeLayout extends Table {
         return Math.max(cursor, slot.left + nodeW);
     }
 
-    /**
-     * self 是连线元素本身：用它的坐标，才不会把表格的平移量重复算一次。Fill.rect 取中心点坐标。
-     */
+    /** self 是连线元素本身：用它的坐标，才不会把表格的平移量重复算一次。Fill.rect 取中心点坐标。 */
     private void drawLinks(Element self) {
         float stroke = Scl.scl(2f);
         float height = self.getHeight();

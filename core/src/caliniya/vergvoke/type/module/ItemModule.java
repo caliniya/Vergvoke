@@ -5,10 +5,7 @@ import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.type.*;
 import caliniya.vergvoke.type.type.*;
 
-/**
- * 物品存储模块，管理物品存储、容量及过滤规则。
- *
- */
+/** 物品存储模块，管理物品存储、容量及过滤规则。  */
 public class ItemModule extends Module {
 
 	/** 每种物品的存储上限 */

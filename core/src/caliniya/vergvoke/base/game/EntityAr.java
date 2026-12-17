@@ -29,39 +29,25 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
 
     private static final int DEFAULT_CAPACITY = 32;
 
-    /**
-     * 平铺数组 —— 无序，支持 O(1) 尾删
-     */
+    /** 平铺数组 —— 无序，支持 O(1) 尾删 */
     public Ar<T> array;
 
-    /**
-     * 四叉树 —— 用于空间查询
-     */
+    /** 四叉树 —— 用于空间查询 */
     private QuadTree<T> tree;
 
-    /**
-     * ID → 实体的映射，使用 ConcurrentHashMap 保证线程安全
-     */
+    /** ID → 实体的映射，使用 ConcurrentHashMap 保证线程安全 */
     private final ConcurrentHashMap<Integer, T> idMap;
 
-    /**
-     * 从实体提取 ID 的函数
-     */
+    /** 从实体提取 ID 的函数 */
     private final Intf<T> idGetter;
 
-    /**
-     * 标记正在批量清理，防止递归 remove
-     */
+    /** 标记正在批量清理，防止递归 remove */
     private boolean clearing;
 
-    /**
-     * 当前迭代索引，用于 remove 时修正
-     */
+    /** 当前迭代索引，用于 remove 时修正 */
     private int iteratorIndex;
 
-    /**
-     * 读写锁 —— 允许多个读操作并发，写操作互斥
-     */
+    /** 读写锁 —— 允许多个读操作并发，写操作互斥 */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
     private final ReentrantReadWriteLock.ReadLock readLock = lock.readLock();
@@ -82,9 +68,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         this.idMap = new ConcurrentHashMap<>();
     }
 
-    /**
-     * 默认构造器，使用实体自身的 ID 获取函数（假设实体实现了 getID 方法）
-     */
+    /** 默认构造器，使用实体自身的 ID 获取函数（假设实体实现了 getID 方法） */
     public EntityAr() {
         this(
                 e -> {
@@ -134,9 +118,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         }
     }
 
-    /**
-     * 从组中移除实体（同时从四叉树和 ID 映射注销）
-     */
+    /** 从组中移除实体（同时从四叉树和 ID 映射注销） */
     @SafeVarargs
     public final void remove(T... entities) {
         if (clearing || entities == null || entities.length == 0) {
@@ -174,9 +156,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         }
     }
 
-    /**
-     * 清空所有实体，并对每个实体调用 {@code entityRemoved} 回调
-     */
+    /** 清空所有实体，并对每个实体调用 {@code entityRemoved} 回调 */
     public void clear(Cons<T> entityRemoved) {
         writeLock.lock();
         try {
@@ -196,9 +176,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         }
     }
 
-    /**
-     * 清空所有实体（不调用回调）
-     */
+    /** 清空所有实体（不调用回调） */
     public void clear() {
         writeLock.lock();
         try {
@@ -247,24 +225,18 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
     }
 
     // ==================== ID 映射 ====================
-    /**
-     * 按 ID 查找实体，O(1)，使用 ConcurrentHashMap 保证线程安全
-     */
+    /** 按 ID 查找实体，O(1)，使用 ConcurrentHashMap 保证线程安全 */
     public T getByID(int id) {
         return idMap.get(id);
     }
 
-    /**
-     * 检查指定 ID 的实体是否存在
-     */
+    /** 检查指定 ID 的实体是否存在 */
     public boolean containsID(int id) {
         return idMap.containsKey(id);
     }
 
     // ==================== 空间查询 ====================
-    /**
-     * 重新设置四叉树的覆盖范围。当世界尺寸变化时调用。会重建四叉树并重新插入所有实体。
-     */
+    /** 重新设置四叉树的覆盖范围。当世界尺寸变化时调用。会重建四叉树并重新插入所有实体。 */
     public void resize(float x, float y, float w, float h) {
         writeLock.lock();
         try {
@@ -280,22 +252,12 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         }
     }
 
-    /**
-     * 矩形范围查询，通过回调消费每个命中的实体。
-     *
-     * <pre>{@code
-     * group.intersect(x, y, w, h, entity -> {
-     *     // 处理每个命中的 entity
-     * });
-     * }</pre>
-     */
+    /** 矩形范围查询，通过回调消费每个命中的实体。  <pre>{@code group.intersect(x, y, w, h, entity -> { // 处理每个命中的 entity }); }</pre> */
     public void intersect(float x, float y, float w, float h, Cons<T> out) {
         intersect(x, y, w, h, e -> true, out);
     }
 
-    /**
-     * 矩形范围查询 + 过滤:只把命中且满足谓词的实体交给 out。
-     */
+    /** 矩形范围查询 + 过滤:只把命中且满足谓词的实体交给 out。 */
     public void intersect(float x, float y, float w, float h, Boolf<T> filter, Cons<T> out) {
         readLock.lock();
         try {
@@ -332,9 +294,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
     }
 
     // ==================== 迭代 ====================
-    /**
-     * 遍历所有实体
-     */
+    /** 遍历所有实体 */
     public void each(Cons<? super T> cons) {
         readLock.lock();
         try {
@@ -360,9 +320,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         }
     }
 
-    /**
-     * 遍历满足谓词的实体 ，不能写
-     */
+    /** 遍历满足谓词的实体 ，不能写 */
     public void each(Boolf<T> filter, Cons<? super T> cons) {
         readLock.lock();
         try {
@@ -378,9 +336,7 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
         }
     }
 
-    /**
-     * 这个方法并非线程安全，迭代器没有任何锁 也并非快照
-     */
+    /** 这个方法并非线程安全，迭代器没有任何锁 也并非快照 */
     @Override
     public Iterator<T> iterator() {
         return array.iterator();

@@ -18,9 +18,7 @@ public interface ForceField {
      */
     Ar<ForceField> force = new Ar<>(false, 32);
 
-    /**
-     * 覆盖力场的 AABB（四叉树粗筛候选子弹）。
-     */
+    /** 覆盖力场的 AABB（四叉树粗筛候选子弹）。 */
     void hitbox(Rect out);
 
     default void register() {
@@ -33,16 +31,12 @@ public interface ForceField {
 
     Entity owner();
 
-    /**
-     * 力场当前是否生效（默认 true，实现类按自身状态覆写）。
-     */
+    /** 力场当前是否生效（默认 true，实现类按自身状态覆写）。 */
     default boolean isActive() {
         return true;
     }
 
-    /**
-     * 点是否在力场内（正多边形或圆形）。
-     */
+    /** 点是否在力场内（正多边形或圆形）。 */
     boolean contains(float x, float y);
 
     /**

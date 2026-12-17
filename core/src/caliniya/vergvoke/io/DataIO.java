@@ -26,9 +26,7 @@ public class DataIO {
 	private record SavedPlan(TeamType team, int x, int y, BuildingType type) {
 	}
 
-	/**
-	 * 单位/建筑结束标记：8 字节 0xAE，读取未知类型时跳过到此标记。
-	 */
+	/** 单位/建筑结束标记：8 字节 0xAE，读取未知类型时跳过到此标记。 */
 	public static final byte[] END_MARKER = {
 			(byte) 0xAE, (byte) 0xAE, (byte) 0xAE, (byte) 0xAE,
 			(byte) 0xAE, (byte) 0xAE, (byte) 0xAE, (byte) 0xAE
@@ -42,9 +40,7 @@ public class DataIO {
 	public static volatile boolean copyed; // 向内存中复制数据是否已完成
 	public static volatile boolean loaded; // 已经完成从磁盘向内存中加载数据
 
-	/**
-	 * 序列化完成后要写盘的目标文件
-	 */
+	/** 序列化完成后要写盘的目标文件 */
 	public static volatile Fi saveTarget;
 
 	/** 在调用线程快照建造计划，再交给 IO 线程写档。 */
@@ -190,9 +186,7 @@ public class DataIO {
 		load(bytes, null);
 	}
 
-	/**
-	 * 从内存数据恢复存档，加载并进入游戏后执行 {@code onEnter}（主线程）。
-	 */
+	/** 从内存数据恢复存档，加载并进入游戏后执行 {@code onEnter}（主线程）。 */
 	public static void load(byte[] bytes, Runnable onEnter) {
 		load(bytes, null, onEnter, null);
 	}
@@ -268,10 +262,7 @@ public class DataIO {
 		}
 	}
 
-	/**
-	 * 读取存档：调色板 → 地图数据 → 单位 → 建筑 → 寻路初始化。 调用前 WorldData.world 必须已经通过 reBuildAll
-	 * 初始化。
-	 */
+	/** 读取存档：调色板 → 地图数据 → 单位 → 建筑 → 寻路初始化。 调用前 WorldData.world 必须已经通过 reBuildAll 初始化。 */
 	private static void read(Reads r, int width, int height) {
 		// --- 调色板 ---
 		int floorPaletteSize = r.s();
@@ -362,10 +353,7 @@ public class DataIO {
 		return plans;
 	}
 
-	/**
-	 * 从当前读取位置开始，一路跳过字节直到找到 END_MARKER（8 个 0xAE）。 调用前假设 Reader 正处于未知数据的开头，调用后
-	 * Reader 位于 END_MARKER 之后。
-	 */
+	/** 从当前读取位置开始，一路跳过字节直到找到 END_MARKER（8 个 0xAE）。 调用前假设 Reader 正处于未知数据的开头，调用后 Reader 位于 END_MARKER 之后。 */
 	private static void skipToEndMarker(Reads r) {
 		int matched = 0;
 		while (matched < 8) {

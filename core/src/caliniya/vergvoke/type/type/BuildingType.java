@@ -188,10 +188,7 @@ public class BuildingType extends ContentType
 		return b;
 	}
 
-	/**
-	 * 读档后重算派生数据（形状/坐标/血上限/阵营）：组件 {@code @Read} 只恢复原始字段，
-	 * 派生数据要用类型配置。之后由调用方走 {@code WorldData.placeBuilding} 完成注册。
-	 */
+	/** 读档后重算派生数据（形状/坐标/血上限/阵营）：组件 {@code @Read} 只恢复原始字段， 派生数据要用类型配置。之后由调用方走 {@code WorldData.placeBuilding} 完成注册。 */
 	public void rebuild(Building b) {
 		float psize = psize();
 

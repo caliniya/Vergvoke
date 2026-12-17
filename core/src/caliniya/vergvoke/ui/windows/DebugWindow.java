@@ -33,16 +33,12 @@ import caliniya.vergvoke.ui.*;
  */
 public class DebugWindow extends Window {
 
-    /**
-     * 已注册的测试项（保持插入顺序）。
-     */
+    /** 已注册的测试项（保持插入顺序）。 */
     private static final List<Entry> entries = new ArrayList<>();
 
     private static DebugWindow current;
 
-    /**
-     * 一个测试项：label 每次点击后重取，静态文案包一层 lambda 即可。
-     */
+    /** 一个测试项：label 每次点击后重取，静态文案包一层 lambda 即可。 */
     private record Entry(Supplier<String> label, Runnable run) {
 
         @SuppressWarnings("unused")
@@ -51,23 +47,17 @@ public class DebugWindow extends Window {
         }
     }
 
-    /**
-     * 注册一个固定标题的测试项。
-     */
+    /** 注册一个固定标题的测试项。 */
     public static void register(String name, Runnable run) {
         register(() -> name, run);
     }
 
-    /**
-     * 注册一个动态标题的测试项（label 在窗口构建时与每次点击后重取）。
-     */
+    /** 注册一个动态标题的测试项（label 在窗口构建时与每次点击后重取）。 */
     public static void register(Supplier<String> label, Runnable run) {
         entries.add(new Entry(label, run));
     }
 
-    /**
-     * 调试按钮回调：开关窗口。
-     */
+    /** 调试按钮回调：开关窗口。 */
     public static void toggle() {
         if (current != null) {
             boolean visible = current.window != null && current.window.parent != null;
@@ -224,9 +214,7 @@ public class DebugWindow extends Window {
                 });
     }
 
-    /**
-     * 复用真实建筑绘制，不放置实体，也不修改建造计划。
-     */
+    /** 复用真实建筑绘制，不放置实体，也不修改建造计划。 */
     private static void previewBuildEffect() {
         new Window("建造特效预览") {
             @Override

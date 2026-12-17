@@ -21,9 +21,7 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
 	public float x = 0f, y = 0f;
 	public float shootX = 0f, shootY = 0f;
 
-	/**
-	 * 每发热量（向单位添加的热量；单位无过热机制时忽略）。
-	 */
+	/** 每发热量（向单位添加的热量；单位无过热机制时忽略）。 */
 	public float heatPerShot = 2f;
 
 	// 镜像控制
@@ -118,9 +116,7 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
 
 	// --- 目标查找 ---
 
-	/**
-	 * 默认查找目标实现，使用武器射程进行索敌。 特殊武器（如导弹、激光）可覆写此方法实现自定义索敌逻辑。
-	 */
+	/** 默认查找目标实现，使用武器射程进行索敌。 特殊武器（如导弹、激光）可覆写此方法实现自定义索敌逻辑。 */
 	public void findTarget(Weapon w, float wx, float wy) {
 		w.target = null;
 		// 因为lamba不可能会赋值出一个null，那么没有敌人的时候 下面这行代码实际上就会完全没有进行任何操作

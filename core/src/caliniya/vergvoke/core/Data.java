@@ -24,9 +24,7 @@ public class Data {
         load(file, null);
     }
 
-    /**
-     * 加载整个地图，加载并进入游戏后执行 onEnter（主线程）。
-     */
+    /** 加载整个地图，加载并进入游戏后执行 onEnter（主线程）。 */
     public static void load(Fi file, Runnable onEnter) {
         load(file, null, onEnter, null);
     }

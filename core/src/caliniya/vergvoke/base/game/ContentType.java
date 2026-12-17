@@ -26,9 +26,7 @@ public class ContentType {
     String description;
 
     // 科技树相关：不参与科技的内容（如环境方块）保持 null 即可
-    /**
-     * 科技树前置内容（null = 不参与科技树 / 无前置）。
-     */
+    /** 科技树前置内容（null = 不参与科技树 / 无前置）。 */
     public TechNodeContent[] requirements = null;
 
     public ContentType(String name, CType type) {

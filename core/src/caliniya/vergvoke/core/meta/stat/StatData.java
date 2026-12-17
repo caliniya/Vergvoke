@@ -5,9 +5,7 @@ import arc.graphics.g2d.*;
 import arc.struct.*;
 import arc.util.*;
 
-/**
- * 统计值单元。自身可携带子条目（datas）构成树。
- */
+/** 统计值单元。自身可携带子条目（datas）构成树。 */
 public class StatData {
 
     // 自身的信息类型
@@ -29,20 +27,14 @@ public class StatData {
     // 原始文本（不含缩进），add 重新生成缩进时使用
     public String raw = "";
 
-    /**
-     * 可选身份标签：区分内容相同（如同名能力）的条目；null 表示不参与匹配。
-     */
+    /** 可选身份标签：区分内容相同（如同名能力）的条目；null 表示不参与匹配。 */
     public Object tag = null;
 
-    /**
-     * 动态数值源：非 null 时渲染端每帧经 {@link #getData()} 取最新值（静态条目保持 null）。
-     */
+    /** 动态数值源：非 null 时渲染端每帧经 {@link #getData()} 取最新值（静态条目保持 null）。 */
     public @Nullable
     Floatp live;
 
-    /**
-     * 显示拼接缓冲（单线程：仅渲染路径使用；返回给 Label 后立即被复制消费）。
-     */
+    /** 显示拼接缓冲（单线程：仅渲染路径使用；返回给 Label 后立即被复制消费）。 */
     private final StringBuilder builder = new StringBuilder(64);
 
     // 分组的另一种解决方法
@@ -60,30 +52,22 @@ public class StatData {
 
     public StatData parent = null;
 
-    /**
-     * 数值条目：默认单位、层级 1、无最大值。
-     */
+    /** 数值条目：默认单位、层级 1、无最大值。 */
     public StatData(Stat stat, float value) {
         this(stat, value, stat.unit);
     }
 
-    /**
-     * 数值条目：默认单位，带最大值（进度格式）。
-     */
+    /** 数值条目：默认单位，带最大值（进度格式）。 */
     public StatData(Stat stat, float value, float valueMax) {
         this(stat, value, stat.unit, 1, valueMax);
     }
 
-    /**
-     * 数值条目：指定单位，无最大值。
-     */
+    /** 数值条目：指定单位，无最大值。 */
     public StatData(Stat stat, float value, StatUnit unit) {
         this(stat, value, unit, 1, -1f);
     }
 
-    /**
-     * 数值条目。
-     */
+    /** 数值条目。 */
     @SuppressWarnings("OverridableMethodCallInConstructor")
     public StatData(Stat stat, float value, StatUnit unit, int level, float valueMax) {
         this.stat = stat;
@@ -96,30 +80,22 @@ public class StatData {
         this.data = indent() + raw;
     }
 
-    /**
-     * 纯文本条目（介绍等非数值内容）。
-     */
+    /** 纯文本条目（介绍等非数值内容）。 */
     public StatData(String data) {
         this(data, 1, StatType.none);
     }
 
-    /**
-     * 纯文本条目：指定缩进层级。
-     */
+    /** 纯文本条目：指定缩进层级。 */
     public StatData(String data, int level) {
         this(data, level, StatType.none);
     }
 
-    /**
-     * 纯文本条目：指定所属分组。
-     */
+    /** 纯文本条目：指定所属分组。 */
     public StatData(String data, StatType type) {
         this(data, 1, type);
     }
 
-    /**
-     * 纯文本条目。
-     */
+    /** 纯文本条目。 */
     @SuppressWarnings("OverridableMethodCallInConstructor")
     public StatData(String data, int level, StatType type) {
         this.level = level;
@@ -128,72 +104,52 @@ public class StatData {
         this.data = indent() + data;
     }
 
-    /**
-     * 创建数值条目：指定单位。
-     */
+    /** 创建数值条目：指定单位。 */
     public static StatData with(Stat stat, float value, StatUnit unit) {
         return new StatData(stat, value, unit);
     }
 
-    /**
-     * 创建数值条目完整版。
-     */
+    /** 创建数值条目完整版。 */
     public static StatData with(Stat stat, float value, StatUnit unit, int level, float valueMax) {
         return new StatData(stat, value, unit, level, valueMax);
     }
 
-    /**
-     * 创建数值条目：带最大值（进度格式）。
-     */
+    /** 创建数值条目：带最大值（进度格式）。 */
     public static StatData with(Stat stat, float value, float valueMax) {
         return new StatData(stat, value, valueMax);
     }
 
-    /**
-     * 创建数值条目：默认单位。
-     */
+    /** 创建数值条目：默认单位。 */
     public static StatData with(Stat stat, float value) {
         return new StatData(stat, value);
     }
 
-    /**
-     * 创建纯文本条目。
-     */
+    /** 创建纯文本条目。 */
     public static StatData with(String data) {
         return new StatData(data);
     }
 
-    /**
-     * 创建纯文本条目：指定缩进层级。
-     */
+    /** 创建纯文本条目：指定缩进层级。 */
     public static StatData with(String data, int level) {
         return new StatData(data, level);
     }
 
-    /**
-     * 创建纯文本条目：层级 + 分组。
-     */
+    /** 创建纯文本条目：层级 + 分组。 */
     public static StatData with(String data, int level, StatType type) {
         return new StatData(data, level, type);
     }
 
-    /**
-     * 创建纯文本条目：指定分组。
-     */
+    /** 创建纯文本条目：指定分组。 */
     public static StatData with(String data, StatType type) {
         return new StatData(data, type);
     }
 
-    /**
-     * 只更新值（最大值视为无）。
-     */
+    /** 只更新值（最大值视为无）。 */
     public StatData set(float value) {
         return set(value, -1);
     }
 
-    /**
-     * 更新值与最大值并就地重生成文本。
-     */
+    /** 更新值与最大值并就地重生成文本。 */
     public StatData set(float value, float valueMax) {
         if (this.value == value && this.valueMax == valueMax) {
             return this;
@@ -245,11 +201,7 @@ public class StatData {
         return null;
     }
 
-    /**
-     * 插入子条目：未显式设置过层级时自动 level+1，并重新生成含缩进的 data。
-     * 返回的是自己而不是子所以可以连续递归但也要注意一下
-     *
-     */
+    /** 插入子条目：未显式设置过层级时自动 level+1，并重新生成含缩进的 data。 返回的是自己而不是子所以可以连续递归但也要注意一下  */
     public StatData add(StatData child) {
         if (!child.levelSet) {
             child.level = this.level + 1;
@@ -260,9 +212,7 @@ public class StatData {
         return this;
     }
 
-    /**
-     * 重设缩进层级；显式设置后 {@link #add} 不再自动覆盖 level。
-     */
+    /** 重设缩进层级；显式设置后 {@link #add} 不再自动覆盖 level。 */
     public StatData setLevel(int level) {
         if (this.levelSet && this.level == level) {
             return this;
@@ -273,17 +223,13 @@ public class StatData {
         return this;
     }
 
-    /**
-     * 递归遍历自身及全部子条目。
-     */
+    /** 递归遍历自身及全部子条目。 */
     public void each(Cons<StatData> con) {
         con.get(this);
         datas.each(d -> d.each(con));
     }
 
-    /**
-     * 渲染端每帧取显示文本：静态条目直接返回 data；动态条目（live 非 null）先按最新值就地刷新。
-     */
+    /** 渲染端每帧取显示文本：静态条目直接返回 data；动态条目（live 非 null）先按最新值就地刷新。 */
     public CharSequence getData() {
         if (live != null) {
             set(live.get(), valueMax);
@@ -306,9 +252,7 @@ public class StatData {
         return data;
     }
 
-    /**
-     * 按缩进层级生成前缀文本。
-     */
+    /** 按缩进层级生成前缀文本。 */
     String indent() {
         return level <= 0 ? "   " : "   " + Strings.repeat("\u3000\u3000", level);
     }
@@ -330,9 +274,7 @@ public class StatData {
         return d;
     }
 
-    /**
-     * 纯文本条目。
-     */
+    /** 纯文本条目。 */
     public StatData get(String raw, int level, StatType type) {
         for (StatData d : datas) {
             if (d.stat == null && d.raw.equals(raw)) {
@@ -344,58 +286,42 @@ public class StatData {
         return d;
     }
 
-    /**
-     * 默认单位、层级 1、无最大值。最常用的动态刷新形式。
-     */
+    /** 默认单位、层级 1、无最大值。最常用的动态刷新形式。 */
     public StatData get(Stat stat, float value) {
         return get(stat, value, stat.unit, 1, -1f);
     }
 
-    /**
-     * 指定单位（覆盖 stat 自带单位）。
-     */
+    /** 指定单位（覆盖 stat 自带单位）。 */
     public StatData get(Stat stat, float value, StatUnit unit) {
         return get(stat, value, unit, 1, -1f);
     }
 
-    /**
-     * 带最大值：走「值/最大 (百分比)」进度格式。
-     */
+    /** 带最大值：走「值/最大 (百分比)」进度格式。 */
     public StatData get(Stat stat, float value, float valueMax) {
         return get(stat, value, stat.unit, 1, valueMax);
     }
 
-    /**
-     * 指定单位 + 最大值。
-     */
+    /** 指定单位 + 最大值。 */
     public StatData get(Stat stat, float value, StatUnit unit, float valueMax) {
         return get(stat, value, unit, 1, valueMax);
     }
 
-    /**
-     * 指定缩进层级。
-     */
+    /** 指定缩进层级。 */
     public StatData get(Stat stat, float value, StatUnit unit, int level) {
         return get(stat, value, unit, level, -1f);
     }
 
-    /**
-     * 纯文本条目：默认 function 分组、层级 1。
-     */
+    /** 纯文本条目：默认 function 分组、层级 1。 */
     public StatData get(String raw) {
         return get(raw, 1, StatType.function);
     }
 
-    /**
-     * 纯文本条目：默认 function 分组，指定层级。
-     */
+    /** 纯文本条目：默认 function 分组，指定层级。 */
     public StatData get(String raw, int level) {
         return get(raw, level, StatType.function);
     }
 
-    /**
-     * 纯文本条目：指定分组、层级 1。
-     */
+    /** 纯文本条目：指定分组、层级 1。 */
     public StatData get(String raw, StatType type) {
         return get(raw, 1, type);
     }

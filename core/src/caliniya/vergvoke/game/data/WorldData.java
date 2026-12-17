@@ -69,10 +69,7 @@ public class WorldData {
 		return b;
 	}
 
-	/**
-	 * 把读档还原的建筑落进世界（工厂 + read + rebuild 之后调）：
-	 * 占位瓦片/区块注册 + 导航更新 + 入容器（此时坐标已定，四叉树直接插在正确位置）。
-	 */
+	/** 把读档还原的建筑落进世界（工厂 + read + rebuild 之后调）： 占位瓦片/区块注册 + 导航更新 + 入容器（此时坐标已定，四叉树直接插在正确位置）。 */
 	public static void placeBuilding(Building b) {
 		placeTiles(b);
 		// 同上；坐标此时已定，四叉树直接插在正确位置
@@ -104,9 +101,7 @@ public class WorldData {
 		EntityArs.Building.move(b, b.x, b.y);
 	}
 
-	/**
-	 * 设置环境方块
-	 */
+	/** 设置环境方块 */
 	public static void setEnvBlock(int x, int y, ENVBlock block) {
 		if (world == null)
 			return;
@@ -115,10 +110,7 @@ public class WorldData {
 	}
 
 
-	/**
-	 * 重建瞬态容器（寻路队列 / 子弹）并重刷四叉树范围。重载流程专用：
-	 * 旧线程系统停透后调用——旧线程死前可能已把陈旧缓冲换进这些静态字段。
-	 */
+	/** 重建瞬态容器（寻路队列 / 子弹）并重刷四叉树范围。重载流程专用： 旧线程系统停透后调用——旧线程死前可能已把陈旧缓冲换进这些静态字段。 */
 	public static void rebuildTransientContainers() {
 		moveunits = new EntityAr<>(unit -> unit.id);
 		bullets = new EntityAr<>(bullet -> bullet.id);

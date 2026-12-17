@@ -20,40 +20,28 @@ public class RouteData {
     private static final int MAX_DIST_VAL = 9999;
     // 瓦片数不超过它时，导航更新直接全量重算距离场（精确）；大图才用有界泛洪（近似）
     private static final int FULL_RECALC_MAX_TILES = 300_000;
-    /**
-     * 对角步附加代价 (√2 - 1)，octile 距离用。
-     */
+    /** 对角步附加代价 (√2 - 1)，octile 距离用。 */
     private static final float DIAG_EXTRA = (float) (Math.sqrt(2) - 1);
 
     // --- HPA*：chunk 抽象层 ---
-    /**
-     * chunk 边长（格）。
-     */
+    /** chunk 边长（格）。 */
     public static final int CHUNK = 10;
-    /**
-     * 导航变更对寻路的波及半径（有界泛洪范围 + 腐蚀级联），脏 chunk 标记用。
-     */
+    /** 导航变更对寻路的波及半径（有界泛洪范围 + 腐蚀级联），脏 chunk 标记用。 */
     private static final int NAV_DIRTY_REACH = UPDATE_RANGE + MAX_CAPABILITY + 2;
 
     private static int W, H;
     private static int chunksX, chunksY;
     public static NavLayer[] layers;
 
-    /**
-     * 寻路（读）与导航更新（写）分离：多路寻路可并发，不被一次局部导航更新阻塞。
-     */
+    /** 寻路（读）与导航更新（写）分离：多路寻路可并发，不被一次局部导航更新阻塞。 */
     public static final ReadWriteLock updateLock = new ReentrantReadWriteLock();
-    /**
-     * chunk 边缓存重建互斥：读锁内多路 findPath 可能同时触到同一个脏 chunk。
-     */
+    /** chunk 边缓存重建互斥：读锁内多路 findPath 可能同时触到同一个脏 chunk。 */
     private static final Object rebuildLock = new Object();
 
     private RouteData() {
     }
 
-    /**
-     * 内部类：导航层数据
-     */
+    /** 内部类：导航层数据 */
     public static class NavLayer {
 
         public boolean[] baseSolidMap; // 基础障碍物 (是否是墙)
@@ -73,17 +61,13 @@ public class RouteData {
         }
     }
 
-    /**
-     * 门口：相邻 chunk 边界两侧的通行瓦片对（A = 左/上 chunk，B = 右/下 chunk）。调试可视化用公开字段。
-     */
+    /** 门口：相邻 chunk 边界两侧的通行瓦片对（A = 左/上 chunk，B = 右/下 chunk）。调试可视化用公开字段。 */
     public static class Entrance {
 
         public int ax, ay, bx, by;
     }
 
-    /**
-     * 抽象边：同一 chunk 内两个门口之间的平滑路径缓存（无向；unitSize=0 搜索 + 最小 clearance 注解）。
-     */
+    /** 抽象边：同一 chunk 内两个门口之间的平滑路径缓存（无向；unitSize=0 搜索 + 最小 clearance 注解）。 */
     public static class AbstractEdge {
 
         public int from, to; // 门口 key
@@ -92,9 +76,7 @@ public class RouteData {
         public Ar<Point2> path; // 入口瓦片间的格路径（已经是平滑后的稀疏拐点）
     }
 
-    /**
-     * 每个 chunk 的抽象边缓存 + 边界门口的本侧入口。重建时整体换新对象（读者持有的旧引用保持有效）。
-     */
+    /** 每个 chunk 的抽象边缓存 + 边界门口的本侧入口。重建时整体换新对象（读者持有的旧引用保持有效）。 */
     public static class ChunkNav {
 
         public final int chunkIndex;
@@ -111,9 +93,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 起点/终点到本 chunk 边界门口的连接。
-     */
+    /** 起点/终点到本 chunk 边界门口的连接。 */
     private static class Conn {
 
         int key;
@@ -141,9 +121,7 @@ public class RouteData {
     }
 
     // ==================== 初始化 ====================
-    /**
-     * 初始化全图数据
-     */
+    /** 初始化全图数据 */
     public static void init() {
         World world = WorldData.world;
         W = world.W;
@@ -174,9 +152,7 @@ public class RouteData {
     }
 
     // ==================== 导航更新（写锁；只允许 WorldData 门面调用）====================
-    /**
-     * 动态更新某个方块的状态 自动处理级联腐蚀和局部距离场重算
-     */
+    /** 动态更新某个方块的状态 自动处理级联腐蚀和局部距离场重算 */
     public static void updateBlock(int x, int y, boolean isSolid) {
         updateLock.writeLock().lock();
         try {
@@ -231,10 +207,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 拆建筑清占：获取 (bx,by) 处的建筑，将其占据的所有坐标批量标记为空（通行）。
-     * 调用方（WorldData 门面）必须保证建筑还在 world 里——本方法靠 getBuilding 找它拿占位形状。
-     */
+    /** 拆建筑清占：获取 (bx,by) 处的建筑，将其占据的所有坐标批量标记为空（通行）。 调用方（WorldData 门面）必须保证建筑还在 world 里——本方法靠 getBuilding 找它拿占位形状。 */
     public static void updateBlock(int bx, int by) {
         updateLock.writeLock().lock();
         try {
@@ -309,9 +282,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 放置建筑方块：将建筑类型在 (x,y) 处占据的所有坐标标记为实心。
-     */
+    /** 放置建筑方块：将建筑类型在 (x,y) 处占据的所有坐标标记为实心。 */
     public static void updateBlock(int x, int y, BuildingType block) {
         updateLock.writeLock().lock();
         try {
@@ -398,10 +369,7 @@ public class RouteData {
     }
 
     // ==================== HPA*：脏标记与 chunk 抽象层 ====================
-    /**
-     * 导航图变化后按波及范围标记脏 chunk（含泛洪/腐蚀外扩）。惰性重建：
-     * findPath 触到哪个 chunk 才重算哪个，放置建筑的代价被摊到后续查询里。
-     */
+    /** 导航图变化后按波及范围标记脏 chunk（含泛洪/腐蚀外扩）。惰性重建： findPath 触到哪个 chunk 才重算哪个，放置建筑的代价被摊到后续查询里。 */
     private static void markNavDirty(int minX, int minY, int maxX, int maxY) {
         if (layers == null) {
             return;
@@ -596,9 +564,7 @@ public class RouteData {
         return min;
     }
 
-    /**
-     * 路径代价 = 相邻瓦片 octile 距离之和（与 JPS 的 g 口径一致）。
-     */
+    /** 路径代价 = 相邻瓦片 octile 距离之和（与 JPS 的 g 口径一致）。 */
     private static float pathCost(Ar<Point2> path) {
         float cost = 0f;
         for (int i = 1; i < path.size; i++) {
@@ -610,9 +576,7 @@ public class RouteData {
     }
 
     // ==================== 距离场 ====================
-    /**
-     * 刷新距离场：小图全量重算（精确）；大图在变更范围外扩 {@link #UPDATE_RANGE} 内有界泛洪（近似）。
-     */
+    /** 刷新距离场：小图全量重算（精确）；大图在变更范围外扩 {@link #UPDATE_RANGE} 内有界泛洪（近似）。 */
     private static void refreshClearance(NavLayer layer, int minX, int minY, int maxX, int maxY) {
         if (W * H <= FULL_RECALC_MAX_TILES) {
             calcClearanceFull(layer);
@@ -683,9 +647,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 写锁内单写者，泛洪队列复用。
-     */
+    /** 写锁内单写者，泛洪队列复用。 */
     private static final IntQueue floodQueue = new IntQueue();
 
     private static void checkAndPropagate(
@@ -696,9 +658,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 计算单点的腐蚀状态
-     */
+    /** 计算单点的腐蚀状态 */
     @SuppressWarnings("OverridableMethodCallInConstructor")
     private static boolean calcErosionAt(boolean[] srcMap, int x, int y) {
         int idx = coordToIndex(x, y);
@@ -951,9 +911,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 从单位位置连接到所在 chunk 的全部边界门口。
-     */
+    /** 从单位位置连接到所在 chunk 的全部边界门口。 */
     private static Ar<Conn> connectFrom(NavLayer layer, int x, int y, int cIdx, int unitSize) {
         ChunkNav nav = ensureClean(layer, cIdx);
         Ar<Conn> conns = new Ar<>();
@@ -972,11 +930,7 @@ public class RouteData {
         return conns;
     }
 
-    /**
-     * 拼接一段路径，跳过与前段末尾重复的接缝点：
-     * start/edge/goal 三种段在门口处共享同一块瓦片，不去重的话最终路径会有连续重复点，
-     * 插值/朝向计算时是除零隐患。
-     */
+    /** 拼接一段路径，跳过与前段末尾重复的接缝点： start/edge/goal 三种段在门口处共享同一块瓦片，不去重的话最终路径会有连续重复点， 插值/朝向计算时是除零隐患。 */
     private static void addSeg(Ar<Point2> result, Ar<Point2> seg, boolean reverse) {
         for (int i = 0; i < seg.size; i++) {
             Point2 p = seg.get(reverse ? seg.size - 1 - i : i);
@@ -999,9 +953,7 @@ public class RouteData {
         return null;
     }
 
-    /**
-     * 在 chunk 的边缓存上扩展抽象搜索（minClear 体积注解过滤 + best 剪枝）。
-     */
+    /** 在 chunk 的边缓存上扩展抽象搜索（minClear 体积注解过滤 + best 剪枝）。 */
     private static void expand(
             NavLayer layer,
             Scratch sc,
@@ -1047,9 +999,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 池化获取抽象节点并全量赋值（所有字段覆盖，池内无残留语义），同时登记进 live 待归还。
-     */
+    /** 池化获取抽象节点并全量赋值（所有字段覆盖，池内无残留语义），同时登记进 live 待归还。 */
     private static ANode obtainANode(
             Scratch sc,
             int key,
@@ -1095,9 +1045,7 @@ public class RouteData {
     }
 
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
-    /**
-     * 局部搜索的边界限制（线程局部）。null = 不限。
-     */
+    /** 局部搜索的边界限制（线程局部）。null = 不限。 */
     private static final ThreadLocal<int[]> SEARCH_BOUNDS = new ThreadLocal<>();
 
     /**
@@ -1172,9 +1120,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * JPS: 识别并添加后继节点
-     */
+    /** JPS: 识别并添加后继节点 */
     private static void identifySuccessors(
             NavLayer layer,
             Node current,
@@ -1267,11 +1213,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 从 (startX, startY) 沿正交方向 (dx,dy) 迭代扫描，
-     * 找到跳点则返回其 index，否则返回 -1。
-     * 仅用于对角线跳点检测中的正交分量扫描。
-     */
+    /** 从 (startX, startY) 沿正交方向 (dx,dy) 迭代扫描， 找到跳点则返回其 index，否则返回 -1。 仅用于对角线跳点检测中的正交分量扫描。 */
     private static int scanOrtho(
             NavLayer layer, int startX, int startY, int dx, int dy, int tx, int ty, int unitSize) {
 
@@ -1299,9 +1241,7 @@ public class RouteData {
         }
     }
 
-    /**
-     * 正交扫描中 (nx,ny) 处是否有强制邻居（jump 直线分支与 scanOrtho 共用，消灭三处重复）。
-     */
+    /** 正交扫描中 (nx,ny) 处是否有强制邻居（jump 直线分支与 scanOrtho 共用，消灭三处重复）。 */
     private static boolean orthoForced(
             NavLayer layer, int nx, int ny, int dx, int dy, int unitSize) {
         if (dx != 0) { // 水平
@@ -1315,9 +1255,7 @@ public class RouteData {
                 && isPassable(layer, nx + 1, ny + dy, unitSize));
     }
 
-    /**
-     * JPS: 获取剪枝后的搜索方向
-     */
+    /** JPS: 获取剪枝后的搜索方向 */
     private static int[] getPrunedNeighbors(NavLayer layer, Node node, int unitSize) {
         if (node.parent == null) {
             return new int[]{0, 1, 0, -1, -1, 0, 1, 0, 1, 1, 1, -1, -1, 1, -1, -1};
@@ -1454,10 +1392,7 @@ public class RouteData {
     }
 
     // --- 基础辅助方法 ---
-    /**
-     * 瓦片 (x,y) 对半径 unitSize 的单位是否可通行：clearance 严格大于半径。
-     * sizeMaps 预计算已删除——这一个比较就是当时的全部语义。
-     */
+    /** 瓦片 (x,y) 对半径 unitSize 的单位是否可通行：clearance 严格大于半径。 sizeMaps 预计算已删除——这一个比较就是当时的全部语义。 */
     public static boolean isPassable(NavLayer layer, int x, int y, int unitSize) {
         if (!isValid(x, y)) {
             return false;
@@ -1470,10 +1405,7 @@ public class RouteData {
         return layer.clearanceMap[coordToIndex(x, y)] > unitSize;
     }
 
-    /**
-     * octile 距离：8 方向网格移动的真实长度（对角 √2）。
-     * g 与 h 同口径，启发有方向性，搜索剪枝更强、路径更直。
-     */
+    /** octile 距离：8 方向网格移动的真实长度（对角 √2）。 g 与 h 同口径，启发有方向性，搜索剪枝更强、路径更直。 */
     private static float dist(int x1, int y1, int x2, int y2) {
         int dx = Math.abs(x1 - x2);
         int dy = Math.abs(y1 - y2);
@@ -1500,9 +1432,7 @@ public class RouteData {
         public Node() {
         }
 
-        /**
-         * 从池中取出后设置字段，链式调用
-         */
+        /** 从池中取出后设置字段，链式调用 */
         public Node set(int x, int y, Node parent, float g, float h) {
             this.x = x;
             this.y = y;
@@ -1512,9 +1442,7 @@ public class RouteData {
             return this;
         }
 
-        /**
-         * 归还池时重置
-         */
+        /** 归还池时重置 */
         public void reset() {
             x = 0;
             y = 0;

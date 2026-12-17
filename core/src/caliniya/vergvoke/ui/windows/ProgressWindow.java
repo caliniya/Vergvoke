@@ -39,29 +39,19 @@ import arc.scene.ui.layout.*;
  */
 public class ProgressWindow extends Window {
 
-    /**
-     * 进度值，范围 [0,1]。volatile 保证后台线程写入后渲染线程立即可见。
-     */
+    /** 进度值，范围 [0,1]。volatile 保证后台线程写入后渲染线程立即可见。 */
     private volatile float progress = 0f;
 
-    /**
-     * 进度条上方的描述文字。
-     */
+    /** 进度条上方的描述文字。 */
     private String description;
 
-    /**
-     * 进度条轨道（背景）颜色。
-     */
+    /** 进度条轨道（背景）颜色。 */
     public Color trackColor = Color.valueOf("22242AFF");
 
-    /**
-     * 进度条填充（已完成部分）颜色。
-     */
+    /** 进度条填充（已完成部分）颜色。 */
     public Color fillColor = Color.valueOf("03ECEDFF");
 
-    /**
-     * 进度条高度（宽度随窗口自适应）。
-     */
+    /** 进度条高度（宽度随窗口自适应）。 */
     public float barHeight = 22f;
 
     private Label percentLabel;
@@ -95,30 +85,22 @@ public class ProgressWindow extends Window {
     }
 
     // ==================== 对外接口 ====================
-    /**
-     * 设置进度，自动裁剪到 [0,1]。线程安全，可在任意线程调用。
-     */
+    /** 设置进度，自动裁剪到 [0,1]。线程安全，可在任意线程调用。 */
     public void setProgress(float value) {
         this.progress = Mathf.clamp(value);
     }
 
-    /**
-     * 在当前进度基础上增加一个增量（同样裁剪到 [0,1]）。线程安全。
-     */
+    /** 在当前进度基础上增加一个增量（同样裁剪到 [0,1]）。线程安全。 */
     public void addProgress(float delta) {
         this.progress = Mathf.clamp(this.progress + delta);
     }
 
-    /**
-     * 读取当前进度 [0,1]。
-     */
+    /** 读取当前进度 [0,1]。 */
     public float getProgress() {
         return progress;
     }
 
-    /**
-     * 设置描述文字（需在渲染/主线程调用）。
-     */
+    /** 设置描述文字（需在渲染/主线程调用）。 */
     public void setDescription(String text) {
         this.description = text == null ? "" : text;
         if (descLabel != null) {
@@ -149,9 +131,7 @@ public class ProgressWindow extends Window {
         t.add(percentLabel).right();
     }
 
-    /**
-     * 自绘进度条：一条暗色轨道 + 一条按 progress 铺开的亮色填充。
-     */
+    /** 自绘进度条：一条暗色轨道 + 一条按 progress 铺开的亮色填充。 */
     private class ProgressBar extends Element {
 
         @Override
