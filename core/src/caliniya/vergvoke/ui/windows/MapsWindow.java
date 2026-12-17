@@ -1,13 +1,9 @@
 package caliniya.vergvoke.ui.windows;
 
-import arc.scene.ui.Image;
-import arc.scene.ui.Label;
-import arc.scene.ui.TextField;
-import arc.scene.ui.layout.Table;
-import arc.util.Scaling;
-import arc.util.Log;
-import caliniya.vergvoke.map.Map;
-import caliniya.vergvoke.map.Maps;
+import arc.scene.ui.*;
+import arc.scene.ui.layout.*;
+import arc.util.*;
+import caliniya.vergvoke.map.*;
 import caliniya.vergvoke.ui.Button;
 
 public class MapsWindow extends Window {
@@ -29,21 +25,22 @@ public class MapsWindow extends Window {
         t.add("@sort").left();
 
         Button nameSort = new Button("@name", () -> {
-            // 简单按名称排序示例
-            Maps.maps.sort((a, b) -> a.plainName().compareTo(b.plainName()));
-            reloadMaps();
-        });
+                                 // 简单按名称排序示例
+                                 Maps.maps.sort((a, b) -> a.plainName().compareTo(b.plainName()));
+                                 reloadMaps();
+                             });
         t.add(nameSort).padLeft(8);
 
         Button typeSort = new Button("@type", () -> {
-            Maps.maps.sort((a, b) -> {
-                int type = Boolean.compare(a.custom, b.custom);
-                if (type != 0)
-                    return type;
-                return a.plainName().compareTo(b.plainName());
-            });
-            reloadMaps();
-        });
+                                 Maps.maps.sort((a, b) -> {
+                                     int type = Boolean.compare(a.custom, b.custom);
+                                     if (type != 0) {
+                                         return type;
+                                     }
+                                     return a.plainName().compareTo(b.plainName());
+                                 });
+                                 reloadMaps();
+                             });
         t.add(typeSort).padLeft(4);
 
         // 2. 弹性空间，将后面的内容挤到右边
@@ -51,16 +48,16 @@ public class MapsWindow extends Window {
 
         // 3. 搜索框
         searchField = t.field(null, text -> {
-            searchText = text;
-            reloadMaps();
-        }).width(180).padRight(4).get();
+                          searchText = text;
+                          reloadMaps();
+                      }).width(180).padRight(4).get();
         searchField.setMessageText("@search");
 
         // 4. 刷新按钮
         Button refreshButton = new Button("@refresh", () -> {
-            Maps.load();
-            reloadMaps();
-        });
+                                      Maps.load();
+                                      reloadMaps();
+                                  });
         t.add(refreshButton).padRight(8);
 
         // 设置这一行的高度和内边距，保持美观
@@ -75,7 +72,9 @@ public class MapsWindow extends Window {
         reloadMaps(); // 加载数据
     }
 
-    /** 重新加载地图列表，应用搜索过滤 */
+    /**
+     * 重新加载地图列表，应用搜索过滤
+     */
     public void reloadMaps() {
         mapList.clear(); // 清空列表
 
@@ -105,7 +104,9 @@ public class MapsWindow extends Window {
         }
     }
 
-    /** 创建单个地图项 */
+    /**
+     * 创建单个地图项
+     */
     private void createMapItem(Map map) {
         Table itemContent = new Table();
 

@@ -52,7 +52,9 @@ public class DataWindow extends Window {
         stack.eachRoot(d -> add(t, d, 0, indentStep));
     }
 
-    /** 行内片段：图标 + （非空）文本，同一行共用列宽。 */
+    /**
+     * 行内片段：图标 + （非空）文本，同一行共用列宽。
+     */
     private void entry(Table line, StatData d, float indent) {
         if (d.icon != null) {
             iconCell(line, d, indent);

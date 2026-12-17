@@ -1,11 +1,10 @@
 package caliniya.vergvoke.game;
 
-import arc.struct.ObjectMap;
-import caliniya.vergvoke.base.game.ContentType;
-import arc.struct.Ar;
-import caliniya.vergvoke.base.type.CType;
+import arc.struct.*;
+import caliniya.vergvoke.base.game.*;
+import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.content.*;
-import caliniya.vergvoke.type.type.ItemType;
+import caliniya.vergvoke.type.type.*;
 
 /**
  * 内容注册与管理器。
@@ -16,22 +15,28 @@ import caliniya.vergvoke.type.type.ItemType;
 @SuppressWarnings("unchecked")
 public class Contents {
 
-    /** 内容名称映射表，用于通过名称快速查找内容对象。 */
+    /**
+     * 内容名称映射表，用于通过名称快速查找内容对象。
+     */
     private static final ObjectMap<String, ContentType> contentMap = new ObjectMap<>();
 
-    /** 按类型分类的内容数组，索引对应 {@link CType#ordinal()}。 */
+    /**
+     * 按类型分类的内容数组，索引对应 {@link CType#ordinal()}。
+     */
     private static final Ar<ContentType>[] contentByTypes;
 
     public static ItemType[] items; // 所有已注册物品
 
     // public static IntAr EntitysID;
-
     // public static Ar<boolean> EntitysID;
-
-    /** 已注册的物品类型内容总数。 */
+    /**
+     * 已注册的物品类型内容总数。
+     */
     public static int totalItemCount = 0;
 
-    /** 已注册的液体类型内容总数。 */
+    /**
+     * 已注册的液体类型内容总数。
+     */
     public static int totalLiquidCount = 0;
 
     static {
@@ -42,7 +47,9 @@ public class Contents {
         }
     }
 
-    /** 初始化内容 */
+    /**
+     * 初始化内容
+     */
     public static void load() {
         Items.load();
         Liquids.load();
@@ -73,8 +80,9 @@ public class Contents {
      * @throws RuntimeException 当某类型的内容数量超过 {@link Short#MAX_VALUE} 时抛出
      */
     public static void add(ContentType content) {
-        if (content == null)
+        if (content == null) {
             return;
+        }
 
         contentMap.put(content.internalName, content);
 
@@ -104,9 +112,9 @@ public class Contents {
     /**
      * 通过内部名称获取指定类型的内容对象。
      *
-     * @param <T>          期望的内容类型
+     * @param <T> 期望的内容类型
      * @param internalName 内容的内部名称
-     * @param type         期望的内容类型Class对象
+     * @param type 期望的内容类型Class对象
      * @return 类型匹配的内容对象，不匹配或不存在则返回null
      */
     @SuppressWarnings("unchecked")
@@ -134,21 +142,23 @@ public class Contents {
      * <p>
      * 时间复杂度为 O(1)。(大喜)
      *
-     * @param <T>  返回的内容类型
+     * @param <T> 返回的内容类型
      * @param type 内容类型
-     * @param id   运行时ID (有效范围 >= 1)
+     * @param id 运行时ID (有效范围 >= 1)
      * @return 对应的内容对象，ID无效则返回null
      */
     @SuppressWarnings("unchecked")
     public static <T extends ContentType> T getByID(CType type, int id) {
-        if (id <= 0)
+        if (id <= 0) {
             return null;
+        }
 
         Ar<ContentType> list = contentByTypes[type.ordinal()];
         int index = id - 1;
 
-        if (index >= list.size)
+        if (index >= list.size) {
             return null;
+        }
 
         return (T) list.get(index);
     }

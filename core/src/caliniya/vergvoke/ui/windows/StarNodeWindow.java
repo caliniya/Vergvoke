@@ -1,18 +1,18 @@
 package caliniya.vergvoke.ui.windows;
 
-import arc.Core;
-import arc.scene.ui.layout.Table;
-import arc.util.Align;
+import arc.*;
+import arc.scene.ui.layout.*;
+import arc.util.*;
 import caliniya.vergvoke.campaign.*;
-import caliniya.vergvoke.core.meta.stat.StatStack;
-import caliniya.vergvoke.core.meta.stat.StatType;
-import caliniya.vergvoke.ui.Button;
-import caliniya.vergvoke.world.stars.StarNode;
+import caliniya.vergvoke.core.meta.stat.*;
+import caliniya.vergvoke.ui.*;
+import caliniya.vergvoke.world.stars.*;
 
 /**
  * 星域节点信息窗：宇宙视图点击节点时在屏幕右侧打开的竖窗。
  *
- * <p>展示节点信息和战役关卡入口。
+ * <p>
+ * 展示节点信息和战役关卡入口。
  */
 public class StarNodeWindow extends Window {
 
@@ -51,10 +51,10 @@ public class StarNodeWindow extends Window {
         if (mission != null) {
             boolean available = Campaign.available(stage, mission);
             String state = Campaign.completed(stage, mission) ? "@campaign.completed"
-                    : available ? "@campaign.available" : "@techTree.locked";
+                           : available ? "@campaign.available" : "@techTree.locked";
             t.add(state).left().padTop(6f).row();
             Button enter = new Button(Campaign.hasSave(stage, mission) ? "@campaign.resume" : "@campaign.enter",
-                    () -> Campaign.enter(stage, mission));
+                                      () -> Campaign.enter(stage, mission));
             enter.setDisabled(!available);
             t.add(enter).growX().height(42f).row();
         }
