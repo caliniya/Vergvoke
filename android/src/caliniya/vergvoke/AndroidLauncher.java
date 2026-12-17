@@ -75,7 +75,7 @@ public class AndroidLauncher extends AndroidApplication {
             Log.level = Log.LogLevel.info;
 
             Log.logger
-                    = (level, text) -> {
+            = (level, text) -> {
 
                         if (Log.level != Log.LogLevel.debug) {
                             // 直接进行过滤检查
@@ -100,11 +100,13 @@ public class AndroidLauncher extends AndroidApplication {
                                     + Log.removeColors(text)
                                     + "\n");
                             writer.flush();
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e) {
                             e.printStackTrace();
                         }
                     };
-        } catch (Exception e) {
+        }
+        catch (Exception e) {
             // 只能这么做了
             Log.err(e);
         }
