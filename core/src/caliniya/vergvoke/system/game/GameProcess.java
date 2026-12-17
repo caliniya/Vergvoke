@@ -5,7 +5,6 @@ import caliniya.vergvoke.annotation.Annotations.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.Entity;
 import caliniya.vergvoke.game.*;
-import caliniya.vergvoke.game.data.*;
 
 // 在这里进行主线程游戏内容的更新
 @SystemDef(name = "GameProcess", thread = "main", index = 5)
@@ -21,7 +20,7 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 	/**
 	 * 待销毁实体（伤害结算可能在后台线程登记，真正的销毁只在这里做）。
 	 */
-	public Ar<Entity> freshKilled;
+	public Ar<Entity<?, ?>> freshKilled;
 
 	@Override
 	public GameProcess init() {
@@ -39,7 +38,7 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 		// 这是**唯一的销毁出口**：伤害结算可能在 BulletProcess 线程发生，那里只登记不销毁，
 		// 注销容器 / 回收 ID / 回池一律在这里（主线程）做。
 		Entities.drainDead(freshKilled);
-		for (Entity e : freshKilled) {
+		for (Entity<?, ?> e : freshKilled) {
 			e.kill();
 		}
 		freshKilled.clear();
@@ -53,7 +52,6 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 					}
 					if (u.health <= 0) {
 						deadUnits.add(u);
-						return;
 					} else {
 						u.update(delta);
 						u.canShoot = true;
@@ -80,7 +78,6 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 					}
 					if (b.health <= 0) {
 						deadBuildings.add(b);
-						return;
 					} else {
 						b.update(delta);
 						// 类型级钩子（BuildingType.update，给非炮塔的自有行为留入口）
