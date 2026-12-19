@@ -80,7 +80,7 @@ public class UniverseFragment {
     tags.put("space", "true");
     tags.put("time", String.valueOf(System.currentTimeMillis()));
 
-    WorldIO.save(dir.child(name + ".aess"), Game.starMap, tags);
+    WorldIO.save(dir.child(name + ".vesc"), Game.starMap, tags);
   }
 
   /** 打开星域读档列表 */
@@ -94,7 +94,7 @@ public class UniverseFragment {
 
     boolean any = false;
     for (Fi file : dir.list()) {
-      if (file.extension().equals("aess")) {
+      if (file.extension().equals("vesc")) {
         any = true;
         win.main
             .add(

@@ -22,7 +22,7 @@ import caliniya.vergvoke.base.type.CType;
  *   <li>localizedName —— 本地化名称
  * </ul>
  *
- * <p>约定：节点原始名称 == 它对应地图的内部名（maps/地图名.aes），
+ * <p>约定：节点原始名称 == 它对应地图的内部名（maps/地图名.veac），
  * 节点与地图通过名称关联，见 {@link #mapName()}。
  */
 public class StarNode extends ContentType implements QuadTreeObject {

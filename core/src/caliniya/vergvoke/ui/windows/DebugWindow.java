@@ -120,18 +120,18 @@ public class DebugWindow extends Window {
                     EntityArs.Unit.clear(unit -> unit.reset());
                 });
 
-        register("保存当前地图(space.aevs)", () -> {
+        register("保存当前地图(space.veac)", () -> {
              if (WorldData.world == null) {
                  Log.warn("No world to save");
                  return;
              }
-             DataIO.setSave(Core.settings.getDataDirectory().child("map/space.aevs"), null);
+             DataIO.setSave(Core.settings.getDataDirectory().child("map/space.veac"), null);
          });
 
         register(
-                "重新载入存档(space.aevs)",
+                "重新载入存档(space.veac)",
                 () -> {
-                    Data.load(Core.settings.getDataDirectory().child("map/space.aevs"), null);
+                    Data.load(Core.settings.getDataDirectory().child("map/space.veac"), null);
                 });
 
         register(

@@ -13,7 +13,7 @@ import java.util.concurrent.*;
 
 public class GameIO {
 
-	public static final String MAGIC = "AEVS";
+	public static final String MAGIC = "VEAC";
 	/** v2:CraftComp 序列化改为 @Write(配方组 current + progress),建筑写入布局变化,旧档不兼容 */
 	public static final int SAVE_VERSION = 2;
 

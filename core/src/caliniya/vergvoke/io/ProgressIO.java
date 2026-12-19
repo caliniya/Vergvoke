@@ -8,17 +8,17 @@ import caliniya.vergvoke.game.data.*;
 
 import java.io.*;
 
-/** 进度文件的读写（数据目录/progress.aevp）。 */
+/** 进度文件的读写（数据目录/progress.vepa）。 */
 public class ProgressIO {
 
-	public static final String MAGIC = "AEVP";
+	public static final String MAGIC = "VEPA";
 	public static final int SAVE_VERSION = 7;
 
 	private ProgressIO() {
 	}
 
 	public static Fi file() {
-		return Core.settings.getDataDirectory().child("progress.aevp");
+		return Core.settings.getDataDirectory().child("progress.vepa");
 	}
 
 	/** 保存进度。 */
@@ -30,7 +30,7 @@ public class ProgressIO {
 			w.i(SAVE_VERSION);
 			data.write(w);
 			stream.flush();
-			Fi target = file(), tmp = target.sibling("progress.aevp.tmp");
+			Fi target = file(), tmp = target.sibling("progress.vepa.tmp");
 			tmp.writeBytes(bos.toByteArray());
 			tmp.moveTo(target);
 			return true;

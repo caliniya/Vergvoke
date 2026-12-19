@@ -98,7 +98,7 @@ public class MenuFragment {
                                         tag.put("name", "spaceTest");
                                         tag.put("map", "0000");
                                         DataIO.setSave(
-                                                Core.settings.getDataDirectory().child("map/space.aevs"),
+                                                Core.settings.getDataDirectory().child("map/space.veac"),
                                                 new StringMap(tag));
                                         // UI.Game();s
                                     }));
@@ -110,7 +110,7 @@ public class MenuFragment {
                                     () -> {
                                         Game.team = TeamType.Evoke;
                                         Data.load(
-                                                Core.settings.getDataDirectory().child("map/space.aevs"),
+                                                Core.settings.getDataDirectory().child("map/space.veac"),
                                                 () -> {
                                                 });
                                     }));

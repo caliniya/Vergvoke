@@ -71,7 +71,7 @@ public class Campaign {
     }
 
     private static Fi saveFile(CampaignStage stage, TechNode node) {
-        return Core.settings.getDataDirectory().child("campaign/" + stage.id + "/map/" + node.id + ".aevs");
+        return Core.settings.getDataDirectory().child("campaign/" + stage.id + "/map/" + node.id + ".veac");
     }
 
     public static boolean hasSave(CampaignStage stage, TechNode node) {
@@ -120,7 +120,7 @@ public class Campaign {
     private static Fi mapFile(CampaignStage stage, TechNode node) {
         Fi local = saveFile(stage, node);
         return local.exists() ? local
-                : Core.files.internal("campaign/" + stage.mapFolder + "/map/" + node.map + ".aevs");
+                : Core.files.internal("campaign/" + stage.mapFolder + "/map/" + node.map + ".veac");
     }
 
     private static void load(CampaignStage stage, TechNode node, Fi file) {

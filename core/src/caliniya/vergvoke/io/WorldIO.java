@@ -18,7 +18,7 @@ import java.io.*;
  * <p>文件格式（与 DataIO 风格一致，tags 放在节点数据之前以便快速读元数据）：
  *
  * <pre>
- *   MAGIC("AESS") + VERSION(int) + w/h(float)
+ *   MAGIC("VESC") + VERSION(int) + w/h(float)
  *   tags(short count + [str key, str value]×n)
  *   starCount(int) + [节点: id, x, y, size, name, 邻居数, 邻居id[]]×starCount
  * </pre>
@@ -27,8 +27,8 @@ import java.io.*;
  */
 public class WorldIO {
 
-  /** 星域存档魔法数（与地图存档 "AEVS" 区分开） */
-  public static final String MAGIC = "AESS";
+  /** 星域存档魔法数（与地图存档 "VEAC" 区分开） */
+  public static final String MAGIC = "VESC";
 
   public static final int SAVE_VERSION = 1;
 
