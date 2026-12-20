@@ -9,6 +9,7 @@ import arc.struct.*;
 import arc.util.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
+import caliniya.vergvoke.system.render.*;
 
 /** 全局渲染处理 负责管理游戏相机的缩放、震动效果和边界限制。 宇宙视图下切换至无边界限制的 uniCamera。 */
 public class Render extends caliniya.vergvoke.system.System<Render> {
@@ -172,10 +173,24 @@ public class Render extends caliniya.vergvoke.system.System<Render> {
 			uniCamera.height = Core.graphics.getHeight() * universeZoom;
 		}
 
-		for (caliniya.vergvoke.system.System<?> render : renders) {
-			render.updataSubmit(delta);
+		Core.camera.update();
+		Draw.proj(Core.camera);
+		boolean worldView = CommandData.viewType == CommandData.ViewType.game;
+		// 烘焙会切换帧缓冲与投影，必须在排序提交之前完成。
+		if (worldView) {
+			for (caliniya.vergvoke.system.System<?> render : renders) {
+				if (render instanceof MapRender map && map.enabled) map.prepare();
+			}
 		}
-		Draw.flush();
+		Draw.sort(worldView);
+		try {
+			for (caliniya.vergvoke.system.System<?> render : renders) render.updataSubmit(delta);
+		} finally {
+			Draw.sort(false);
+			Draw.z(0f);
+			Draw.reset();
+			Draw.blend();
+		}
 	}
 
 	/** 限制相机中心点不超过世界地图的物理边界 */

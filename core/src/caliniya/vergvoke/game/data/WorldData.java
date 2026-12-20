@@ -2,6 +2,7 @@ package caliniya.vergvoke.game.data;
 
 import arc.util.pooling.*;
 import caliniya.vergvoke.base.ecs.*;
+import caliniya.vergvoke.base.effect.*;
 import caliniya.vergvoke.base.game.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.game.*;
@@ -25,6 +26,7 @@ public class WorldData {
 	}
 
 	public static void initWorld(int w, int h, boolean space) {
+		Effects.clear();
 		Game.team = TeamType.Evoke;
 
 		EntityArs.Unit.clear();
@@ -142,6 +144,7 @@ public class WorldData {
 	}
 
 	public static void clear() {
+		Effects.clear();
 		EntityArs.Unit.clear(Entity::reset);
 		EntityArs.Building.clear(Entity::remove);
 		if (moveunits != null)

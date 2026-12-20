@@ -5,21 +5,25 @@ import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.geom.*;
 import arc.struct.*;
+import caliniya.vergvoke.base.effect.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.type.*;
-import caliniya.vergvoke.ui.windows.Window;
+import caliniya.vergvoke.ui.windows.*;
 import caliniya.vergvoke.world.building.*;
 
-/**
- * 后处理渲染器：画在所有世界内容之后的顶层叠加内容（指令线、预览轮廓等）。
- * <p>要画的实现类往 {@link PostRender#renders} 注册即可，状态由各自模块维护。
- */
+/** 统一提交特效与叠加内容，实际绘制顺序由图层决定。 */
 public class PostRender extends caliniya.vergvoke.system.System<PostRender> {
 
-	/** 后处理绘制任务（每帧在所有世界渲染后依次执行）。 */
-	public static final Ar<Runnable> renders = new Ar<>();
+	private static final Ar<Task> renders = new Ar<>();
+
+	public static void add(float layer, Runnable draw) {
+		renders.add(new Task(layer, draw));
+	}
+
+	private record Task(float layer, Runnable draw) {
+	}
 
 	private final Vec2 previewPosition = new Vec2();
 
@@ -35,9 +39,16 @@ public class PostRender extends caliniya.vergvoke.system.System<PostRender> {
 
 	@Override
 	public void update(float delta) {
-		for (Runnable r : renders) {
-			r.run();
+		for (Task task : renders) {
+			Draw.reset();
+			Draw.blend();
+			Draw.z(task.layer);
+			task.draw.run();
 		}
+		Effects.draw();
+		Draw.reset();
+		Draw.blend();
+		Draw.z(Layer.plans);
 		drawBuildPlans();
 		Draw.reset();
 	}

@@ -7,6 +7,7 @@ import arc.input.*;
 import arc.math.*;
 import arc.math.geom.*;
 import caliniya.vergvoke.base.ecs.*;
+import caliniya.vergvoke.base.effect.*;
 import caliniya.vergvoke.base.game.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.campaign.*;
@@ -33,8 +34,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 
 	public Input() {
 		Events.on(EventType.GamePause.class, e -> paused = e.pause);
-		// 框选指示挂进前处理渲染（建筑之后单位之前画）
-		PreRender.renders.add(this::drawBoxSel);
+		PostRender.add(Layer.selection, this::drawBoxSel);
 	}
 
 	/** 是否应屏蔽背景输入：暂停中或存在可见的模态窗口。 */

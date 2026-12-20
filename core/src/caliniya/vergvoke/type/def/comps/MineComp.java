@@ -1,6 +1,7 @@
 package caliniya.vergvoke.type.def.comps;
 
 import arc.math.*;
+import caliniya.vergvoke.content.*;
 import arc.util.io.*;
 import caliniya.vergvoke.annotation.Annotations.*;
 import caliniya.vergvoke.game.data.*;
@@ -41,6 +42,7 @@ public class MineComp {
 		int amount = item.addItem(vein.item, (int) mineProgress);
 		mineProgress -= amount;
 		if (item.remaining() == 0) mineProgress = 0f;
+		if (amount > 0) Fx.mine.at((tx + 0.5f) * WorldData.TILE_SIZE, (ty + 0.5f) * WorldData.TILE_SIZE);
 		return amount;
 	}
 

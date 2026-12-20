@@ -56,6 +56,7 @@ public class TurretComp {
 	private void shoot(float angle) {
 		if (bullet != null) {
 			Bullet.create(bullet, self, x, y, angle, 0f, 0f);
+			bullet.shootEffect.at(x, y, angle, bullet.frontColor);
 		}
 	}
 

@@ -3,6 +3,7 @@ package caliniya.vergvoke.system.render;
 import arc.*;
 import arc.graphics.g2d.*;
 import caliniya.vergvoke.base.ecs.*;
+import caliniya.vergvoke.base.effect.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.type.type.*;
 
@@ -30,6 +31,7 @@ public class BlockRender extends caliniya.vergvoke.system.System<BlockRender> {
 			// 剔除检测：如果不在视野内则跳过
 			if (shouldDraw(b.x, b.y, blk.psize)) {
 				// 绘制建筑（走 Entity.draw → BuildingType.draw）
+				Draw.z(Layer.block);
 				b.draw();
 
 /*				// 阵营名（头顶，b.size 是像素边长，上边缘 = 中心 + 半边长）
