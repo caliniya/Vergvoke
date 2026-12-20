@@ -6,6 +6,7 @@ import arc.graphics.g2d.*;
 import arc.math.geom.*;
 import arc.struct.*;
 import caliniya.vergvoke.base.effect.*;
+import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
@@ -46,6 +47,9 @@ public class PostRender extends caliniya.vergvoke.system.System<PostRender> {
 			task.draw.run();
 		}
 		Effects.draw();
+		for (Unit unit : EntityArs.Unit) {
+			if (unit.type != null) unit.type.drawMining(unit);
+		}
 		Draw.reset();
 		Draw.blend();
 		Draw.z(Layer.plans);

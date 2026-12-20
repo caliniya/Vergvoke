@@ -50,6 +50,7 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 					if (u.health <= 0) {
 						deadUnits.add(u);
 					} else {
+						u.mining = false;
 						if (u.ai != null && u.ai.mainThread()) u.ai.update(u, delta);
 						u.update(delta);
 						u.canShoot = true;

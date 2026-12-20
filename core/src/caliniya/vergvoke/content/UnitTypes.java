@@ -12,14 +12,16 @@ public class UnitTypes {
     public static MineUAV miner;
 
     public static void load() {
-        miner = new MineUAV("MineUAV-1") {{
-            size = 24f;
-            speedt = 4f;
-            itemCap = 50;
-            perception = 256f;
-            mineSpeed = 2f;
-            mineRange = 64f;
-        }};
+        miner = new MineUAV("MineUAV-1") {
+            {
+                size = 24f;
+                speedt = 4f;
+                itemCap = 50;
+                perception = 256f;
+                mineSpeed = 2f;
+                mineRange = 320f;
+            }
+        };
         test
         = new UnitType("testunit") {
             {

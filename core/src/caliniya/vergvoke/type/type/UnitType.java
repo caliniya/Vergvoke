@@ -10,6 +10,7 @@ import arc.util.*;
 import arc.util.pooling.*;
 import caliniya.vergvoke.base.api.*;
 import caliniya.vergvoke.base.ecs.*;
+import caliniya.vergvoke.base.effect.*;
 import caliniya.vergvoke.base.game.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.content.*;
@@ -52,6 +53,9 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
     // 所有物品共用的总载荷
     public int itemCap = 200;
     public float mineSpeed, mineRange = 3f * WorldData.TILE_SIZE;
+    public boolean drawMineBeam = true;
+    public float mineBeamWidth = 6f, mineBeamLayer = Layer.effectHigh;
+    public Color mineColor = Color.valueOf("a8e4ff");
     public float liquidCap;
     public float powerCap;
 
@@ -178,6 +182,8 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         u.mineSpeed = mineSpeed;
         u.mineRange = mineRange;
         u.mineProgress = 0f;
+        u.mining = false;
+        u.mineTime = 0f;
         u.mineItem = null;
         u.mineX = u.mineY = -1;
         u.targetX = x;
@@ -259,6 +265,20 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
             }
         }
         Draw.color();
+    }
+
+    /** 独立提交光束，单位不在视野内时仍可看见矿点一端。 */
+    public void drawMining(Unit u) {
+        if (!drawMineBeam || !u.mining || u.health <= 0f || mineBeamWidth <= 0f || WorldData.world == null
+                || !WorldData.world.isValidCoord(u.mineX, u.mineY)) return;
+        float tx = (u.mineX + 0.5f) * WorldData.TILE_SIZE, ty = (u.mineY + 0.5f) * WorldData.TILE_SIZE;
+        float angle = Angles.angle(u.x, u.y, tx, ty);
+        float offset = Math.min(u.size * 0.35f, Mathf.dst(u.x, u.y, tx, ty) * 0.5f);
+        float z = Draw.z();
+        Draw.z(mineBeamLayer);
+        Fx.mineBeam(u.x + Angles.trnsx(angle, offset), u.y + Angles.trnsy(angle, offset),
+                tx, ty, u.mineTime, mineBeamWidth, mineColor);
+        Draw.z(z);
     }
 
     /**

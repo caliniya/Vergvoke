@@ -9,7 +9,7 @@ public final class Layer {
 			selection = 30f,
 			effectLow = 35f,
 			groundUnit = 40f,
-			effectMedium = 35f,
+			effectMedium = 45f,
 			bullet = 50f,
 			flyingUnit = 60f,
 			effectHigh = 70f,
