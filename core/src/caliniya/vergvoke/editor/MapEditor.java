@@ -116,7 +116,7 @@ public class MapEditor {
             case ENVBlock -> {
                 ENVBlock b = erase ? null : (ENVBlock) content;
                 if (w.getENVBlock(x, y) == b) return;
-                if (!erase && w.hasBuilding(x, y)) {
+                if (!erase && b.solid && w.hasBuilding(x, y)) {
                     status = text("conflict.environmentBuilding");
                     return;
                 }

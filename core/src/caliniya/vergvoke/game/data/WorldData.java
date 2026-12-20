@@ -137,7 +137,7 @@ public class WorldData {
 						removeBuilding(existing);
 					}
 					world.registerTile(tx, ty, b);
-					RouteData.updateBlock(tx, ty, blk.solid);
+					RouteData.updateBlock(tx, ty, world.isSolid(tx, ty));
 				});
 	}
 
