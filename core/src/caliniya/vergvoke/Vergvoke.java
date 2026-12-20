@@ -12,6 +12,7 @@ import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.game.*;
+import caliniya.vergvoke.editor.*;
 import caliniya.vergvoke.system.input.*;
 import caliniya.vergvoke.system.input.Input;
 import caliniya.vergvoke.system.render.*;
@@ -89,18 +90,23 @@ public class Vergvoke extends ApplicationCore {
 		} else {
 			Draw.proj(camera);
 
-			platformInput.update(delta);
+			if (MapEditor.it.active) {
+				MapEditor.it.update();
+				MapEditor.it.renderer.draw();
+			} else {
+				platformInput.update(delta);
 
-			Game.update(delta);
+				Game.update(delta);
 
-			// 渲染只在游戏内驱动：主菜单/加载阶段 starMap 尚未就绪，相机 clamp 会空指针
-			if (Game.inGame) Render.it.updataSubmit(delta);
-			camera.update();
+				// 渲染只在游戏内驱动：主菜单/加载阶段 starMap 尚未就绪，相机 clamp 会空指针
+				if (Game.inGame) Render.it.updataSubmit(delta);
+				camera.update();
+			}
 		}
 		scene.act();
 		scene.draw();
 
-		if (DebugRender.it != null) {
+		if (DebugRender.it != null && !MapEditor.it.active) {
 			Draw.proj(UI.camera);
 			DebugRender.it.updataSubmit(delta);
 		}
@@ -128,6 +134,7 @@ public class Vergvoke extends ApplicationCore {
 		super.resize(width, height);
 		scene.resize(width, height);
 		camera.resize(width, height);
+		if (MapEditor.it.active) MapEditor.it.resize();
 	}
 
 	@Override

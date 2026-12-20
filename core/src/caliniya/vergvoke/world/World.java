@@ -127,7 +127,7 @@ public class World {
 
     // --- 环境方块 & 地板 (保持不变) ---
     public void setENVBlock(int x, int y, ENVBlock block) {
-        if (!isValidCoord(x, y)) {
+        if (!isValidCoord(x, y) || block != null && hasBuilding(x, y)) {
             return;
         }
         int id = (block == null) ? 0 : block.id;

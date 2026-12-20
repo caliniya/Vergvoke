@@ -2,6 +2,7 @@ package caliniya.vergvoke.io;
 
 import arc.*;
 import arc.files.*;
+import arc.func.*;
 import arc.struct.*;
 import arc.util.*;
 import arc.util.io.*;
@@ -45,8 +46,12 @@ public class DataIO {
 
 	/** 在调用线程快照建造计划，再交给 IO 线程写档。 */
 	public static void copy(@Nullable StringMap tags) {
+		copy(saveTarget, tags, null);
+	}
+
+	/** 完成回调在主线程执行，err 为 null 表示写盘成功。 */
+	public static void copy(Fi file, @Nullable StringMap tags, Cons<Throwable> done) {
 		World world = WorldData.world;
-		Fi file = saveTarget;
 		StringMap meta = tags == null ? new StringMap() : new StringMap(tags);
 		meta.put("space", String.valueOf(world.space));
 
@@ -60,7 +65,17 @@ public class DataIO {
 				}
 			}
 		}
-		submitIo(() -> write(file, world, meta, plans));
+		submitIo(() -> {
+			Throwable error = null;
+			try {
+				write(file, world, meta, plans);
+			} catch (Throwable err) {
+				error = err;
+				Log.err("Save failed", err);
+			}
+			Throwable result = error;
+			if (done != null) Core.app.post(() -> done.get(result));
+		});
 	}
 
 	/** 头部 → 调色板 → 瓦片 → 实体 → 建造计划。 */
@@ -169,7 +184,10 @@ public class DataIO {
 		byte[] bytes = bos.toByteArray();
 		data = bytes;
 		copyed = true;
-		if (file != null) GameIO.write(file, bytes);
+		if (file != null) {
+			file.writeBytes(bytes);
+			Log.info("Save success - @", file.absolutePath());
+		}
 	}
 
 	// 调用此方法来实现保存
@@ -192,6 +210,11 @@ public class DataIO {
 	}
 
 	public static void load(byte[] bytes, StarMap stars, Runnable onEnter, Runnable onFail) {
+		load(bytes, stars, onEnter, onFail, true);
+	}
+
+	/** 编辑器只恢复数据，不启动模拟、后台系统或游戏界面。 */
+	public static void load(byte[] bytes, StarMap stars, Runnable onEnter, Runnable onFail, boolean enterGame) {
 		if (bytes == null) {
 			if (onFail != null) onFail.run();
 			return;
@@ -211,6 +234,9 @@ public class DataIO {
 			}
 			int width = r.i();
 			int height = r.i();
+			if (width <= 0 || height <= 0 || (long) width * height > 4_194_304L) {
+				throw new IOException("Invalid map dimensions");
+			}
 
 			StringMap tags = new StringMap();
 			int tagCount = r.s();
@@ -222,6 +248,10 @@ public class DataIO {
 			Game.inGame = false;
 			Events.fire(EventType.events.ThreadedStop);
 			Campaign.leaveMission();
+			if (!enterGame && WorldData.world != null) {
+				WorldData.clear();
+				Entities.clearIDs();
+			}
 			WorldData.initWorld(width, height, isSpace);
 			submitIo(
 					() -> {
@@ -232,7 +262,7 @@ public class DataIO {
 						} catch (RuntimeException e) {
 							Log.err("Restore failed", e);
 							Core.app.post(() -> {
-								UI.Menu();
+								if (enterGame) UI.Menu();
 								if (onFail != null) onFail.run();
 							});
 							return;
@@ -243,8 +273,10 @@ public class DataIO {
 									for (SavedPlan p : plans) {
 										p.team.data().plan.plans.add(new BuildPlan.Plan(p.x, p.y, p.type));
 									}
-									Data.loadSystems();
-									Data.enter(stars);
+									if (enterGame) {
+										Data.loadSystems();
+										Data.enter(stars);
+									}
 									// 相机对准第一个恢复的单位，否则用户面对空地图找不到部队
 									if (!EntityArs.Unit.isEmpty()) {
 										Unit u0 = EntityArs.Unit.array.get(0);

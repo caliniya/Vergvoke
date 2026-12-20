@@ -90,6 +90,7 @@
 **其它**
 | 包 | 内容 |
 |----|------|
+| editor | `MapEditor`（编辑状态与地图操作）、`EditorView`（独立编辑界面）、`EditorInput`（画布输入）、`EditorRenderer`（可见瓦片渲染）；主菜单进入，复用 .veac 格式，编辑期间停止游戏模拟 |
 | content | 内容注册:`Items`/`Liquids`/`Floors`/`ENVBlocks`/`Blocks`/`UnitTypes`/`Enhancements`/`Stars`/`Techs`/`Maps` |
 | campaign | `TechTree`/`TechNode`/`Campaign`(科技树) |
 | io | `GameIO`(存档调度)、`DataIO`(世界读写)、`WorldIO`(星域读写)、`ProgressIO`、`DataPaths`(数据目录) |
@@ -104,3 +105,9 @@
 - **组件与实体是生成物**:`base.ecs` 由 `annotation` 模块在编译期生成,源码里没有;改动走 `type.def` 下的 `@Component`/`@Entity`。
 - **帧序**:`Systems.updateAll` = `e.sync()`(热量/能量/能力)→ 组件系统(按 index)→ `e.update()`。入口 `Vergvoke.update` → `Game.update`,仅 `Game.inGame && !focusPaused` 时跑。
 - **销毁只在主线程**:后台线程(BulletProcess/RouteSystem)判死只能 `Entities.markDead` 登记,由 `GameProcess` 统一销毁。
+
+## 编辑器占位与移动
+
+- 地板独立；环境块和建筑互斥，建筑按旋转后的全部占位格检查。
+- `UnitType.flying` 默认 false；`capability` 默认 0，对应 `RouteData` 的跨越层（0–2），不再按单位体积自动获得跨越能力。
+- 地面单位放置与寻路共用体积和跨越层判定；编辑器反向放置障碍也检查现有地面单位，失败会回退。空军忽略地面障碍，直达移动目标。

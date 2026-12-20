@@ -207,11 +207,10 @@ public class RouteData {
         }
     }
 
-    /** 拆建筑清占：获取 (bx,by) 处的建筑，将其占据的所有坐标批量标记为空（通行）。 调用方（WorldData 门面）必须保证建筑还在 world 里——本方法靠 getBuilding 找它拿占位形状。 */
-    public static void updateBlock(int bx, int by) {
+    /** 建筑注销后按真实占位刷新，不依赖锚点格是否属于建筑。 */
+    public static void updateBlock(Building build) {
         updateLock.writeLock().lock();
         try {
-            Building build = WorldData.world.getBuilding(bx, by);
             if (build == null) {
                 return;
             }
@@ -225,8 +224,9 @@ public class RouteData {
                             return;
                         }
                         int idx = coordToIndex(tx, ty);
-                        if (layers[0].baseSolidMap[idx]) {
-                            layers[0].baseSolidMap[idx] = false;
+                        boolean solid = WorldData.world.isSolid(tx, ty);
+                        if (layers[0].baseSolidMap[idx] != solid) {
+                            layers[0].baseSolidMap[idx] = solid;
                             anyCleared[0] = true;
                             if (tx < bbox[0]) {
                                 bbox[0] = tx;
@@ -743,6 +743,16 @@ public class RouteData {
     }
 
     // ==================== 查询（读锁）====================
+    /** 使用指定跨越层检查单位占位。 */
+    public static boolean canPass(int x, int y, int unitSize, int capability) {
+        updateLock.readLock().lock();
+        try {
+            return layers != null && isPassable(layers[Mathf.clamp(capability, 0, MAX_CAPABILITY)], x, y, unitSize);
+        } finally {
+            updateLock.readLock().unlock();
+        }
+    }
+
     /**
      * 世界坐标 → 就近可通行瓦片的世界中心坐标。
      * 点击点可通行则原样返回；否则从点击瓦片向外环形搜索最近可达瓦片（搜索半径上限 8 格）。
@@ -750,9 +760,13 @@ public class RouteData {
      * @return 命中的可达点世界坐标（瓦片中心），找不到返回 null
      */
     public static Vec2 nearestPassable(float wx, float wy, int unitSize) {
+        return nearestPassable(wx, wy, unitSize, Mathf.clamp(unitSize - 1, 0, MAX_CAPABILITY));
+    }
+
+    public static Vec2 nearestPassable(float wx, float wy, int unitSize, int capability) {
         int tx = (int) (wx / WorldData.TILE_SIZE);
         int ty = (int) (wy / WorldData.TILE_SIZE);
-        int cap = Mathf.clamp(unitSize - 1, 0, MAX_CAPABILITY);
+        int cap = Mathf.clamp(capability, 0, MAX_CAPABILITY);
         NavLayer layer = layers[cap];
 
         if (isPassable(layer, tx, ty, unitSize)) {

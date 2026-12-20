@@ -62,6 +62,7 @@ public class WorldData {
 
 	/** 放置建筑 */
 	public static Building placeBuilding(BuildingType block, int tx, int ty, int angle, TeamType team) {
+		if (!block.canPlace(tx, ty, angle)) return null;
 		Building b = block.create(team, tx, ty, angle);
 		placeTiles(b);
 		// 容器注册：渲染/更新/索敌全走 EntityArs.Building，漏了建筑就会"消失"
@@ -76,20 +77,13 @@ public class WorldData {
 		EntityArs.Building.add(b);
 	}
 
-	/**
-	 * 移除建筑
-	 *
-	 * <p>
-	 * 导航清占必须在瓦片注销前：{@code RouteData.updateBlock(bx,by)} 靠 world.getBuilding 找建筑。
-	 */
+	/** 注销全部占位后按世界状态刷新导航。 */
 	public static void removeBuilding(Building b) {
 		if (b == null || b.type == null)
 			return; // type == null = 已回池（reset 置空的标志）
-		if (world != null && b.type.solid) {
-			RouteData.updateBlock(b.tx, b.ty);
-		}
 		if (world != null) {
 			world.unregisterTiles(b);
+			RouteData.updateBlock(b);
 		}
 		EntityArs.Building.remove(b);
 		b.id = Entities.freeID(b.id);
@@ -106,7 +100,7 @@ public class WorldData {
 		if (world == null)
 			return;
 		world.setENVBlock(x, y, block);
-		RouteData.updateBlock(x, y, block != null && block.solid);
+		RouteData.updateBlock(x, y, world.isSolid(x, y));
 	}
 
 

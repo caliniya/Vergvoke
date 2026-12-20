@@ -10,6 +10,7 @@ import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.io.*;
+import caliniya.vergvoke.editor.*;
 import caliniya.vergvoke.ui.*;
 
 public class MenuFragment {
@@ -44,6 +45,9 @@ public class MenuFragment {
                             new Button(
                                     "@mapList",
                                     UI::Maps));
+                    menu.row();
+
+                    menu.add(new Button("@editor.title", MapEditor.it::enter));
                     menu.row();
 
                     menu.add(

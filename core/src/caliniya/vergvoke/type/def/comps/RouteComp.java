@@ -36,9 +36,13 @@ public class RouteComp {
 	/** 正在走的路径节点下标 */
 	public int pathIndex = 0;
 
+	/** 类型初始化的移动属性，不随存档变化。 */
+	public boolean flying;
+	public int capability;
+
 	/**
 	 * 导航占用（格，保留小数）：@Import 借 Entity 基类字段（UnitType.create 灌入）。
-	 * 寻路时向上取整作 unitSize；选层（capability）由 RouteData 按 unitSize-1 自动推导。
+	 * 寻路时向上取整作 unitSize；跨越能力独立选择导航层。
 	 */
 	@Import
 	public float sizet;
@@ -88,8 +92,11 @@ public class RouteComp {
 		int ty = (int) (targetY / WorldData.TILE_SIZE);
 
 		// 如果已经在同一个格子，或者需要寻路
-		if (sx != tx || sy != ty) {
-			path = RouteData.findPath(sx, sy, tx, ty, Mathf.ceil(sizet));
+		if (flying) {
+			if (path == null) path = new Ar<>();
+			else path.clear();
+		} else if (sx != tx || sy != ty) {
+			path = RouteData.findPath(sx, sy, tx, ty, Mathf.ceil(sizet), capability);
 
 			if (path == null) {
 				stopMoving();

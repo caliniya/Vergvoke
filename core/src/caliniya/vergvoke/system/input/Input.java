@@ -38,7 +38,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 
 	/** 是否应屏蔽背景输入：暂停中或存在可见的模态窗口。 */
 	protected boolean blocked() {
-		return paused || Window.hasModal();
+		return paused || caliniya.vergvoke.editor.MapEditor.it.active || Window.hasModal();
 	}
 
 	/** 每帧由主循环驱动（键盘平移等平台自有逻辑在子类覆盖）。 */
@@ -257,7 +257,11 @@ public abstract class Input implements InputProcessor, GestureListener {
 		for (Unit u : CommandData.checkedUnits) {
 			if (u == null || u.health <= 0)
 				continue;
-			Vec2 dst = RouteData.nearestPassable(wx, wy, Mathf.ceil(u.sizet));
+			Vec2 dst = u.flying ? null : RouteData.nearestPassable(wx, wy, Mathf.ceil(u.sizet), u.capability);
+			if (u.flying) {
+				if (!WorldData.world.isValidCoord(Mathf.floor(wx / WorldData.TILE_SIZE), Mathf.floor(wy / WorldData.TILE_SIZE))) continue;
+				dst = new Vec2(wx, wy);
+			}
 			if (dst == null)
 				continue;
 

@@ -3,6 +3,7 @@ package caliniya.vergvoke.type.type;
 import arc.*;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
+import arc.math.*;
 import arc.math.geom.*;
 import arc.struct.*;
 import arc.util.*;
@@ -42,6 +43,12 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
     /** 导航占用（格，保留小数）：hitbox（无则 size）的最大边 ÷ TILE_SIZE，load() 里算。导航时向上取整。 */
     public float sizet = 2f;
 
+    /** 空军不受地面障碍限制。 */
+    public boolean flying;
+
+    /** 跨越能力，0 为普通地面单位，对应导航层。 */
+    public int capability;
+
     // 单位的容量，使用通用的模块规则
     public int itemCap = 200;
     public float liquidCap;
@@ -70,6 +77,12 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 
     public UnitType(String name) {
         super(name, CType.Unit);
+    }
+
+    /** 编辑与导航采用相同的体积和跨越层判定。 */
+    public boolean canPlace(int x, int y) {
+        return WorldData.world != null && WorldData.world.isValidCoord(x, y)
+                && (flying || RouteData.canPass(x, y, Mathf.ceil(sizet), capability));
     }
 
     @Override
@@ -157,6 +170,8 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         u.speedt = speedt;
         u.speed = speed;
         u.sizet = sizet;
+        u.flying = flying;
+        u.capability = Mathf.clamp(capability, 0, RouteData.MAX_CAPABILITY);
         // AI 原型拷贝：对象池复用也每次重赋（上个实例可能还挂在旧计划上，不能串）
         u.ai = ai != null ? ai.copy() : null;
         // 物品模块：reset 会置空 item，这里重建并塞初始 100 Ge（建造消耗由 BuildAI 扣）

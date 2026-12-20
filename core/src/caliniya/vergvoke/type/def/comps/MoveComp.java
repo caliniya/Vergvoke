@@ -45,6 +45,10 @@ public class MoveComp {
     @Save(index = 2)
     public float y;
 
+    /** 保留地图中单位的初始朝向。 */
+    @Save(index = 3)
+    public float rotation;
+
     /** 以下借 {@link RouteComp} 的导航字段（@Updata 体里读它们，实体里只有一份） */
     @Import
     public boolean pathed;
