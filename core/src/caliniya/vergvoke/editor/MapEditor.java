@@ -117,14 +117,14 @@ public class MapEditor {
                 ENVBlock b = erase ? null : (ENVBlock) content;
                 if (w.getENVBlock(x, y) == b) return;
                 if (!erase && w.hasBuilding(x, y)) {
-                    status = "Environment blocks and buildings cannot overlap.";
+                    status = text("conflict.environmentBuilding");
                     return;
                 }
                 ENVBlock old = w.getENVBlock(x, y);
                 WorldData.setEnvBlock(x, y, b);
                 if (!erase && !unitsFit(x, y, x, y)) {
                     WorldData.setEnvBlock(x, y, old);
-                    status = "Placement would overlap a ground unit.";
+                    status = text("conflict.groundUnit");
                     return;
                 }
             }
@@ -137,7 +137,7 @@ public class MapEditor {
                     BuildingType b = (BuildingType) content;
                     Building placed = WorldData.placeBuilding(b, x, y, angle, team);
                     if (placed == null) {
-                        status = "Building footprint is occupied or outside the map.";
+                        status = text("conflict.buildingFootprint");
                         return;
                     }
                     int minX = x, minY = y, maxX = x + b.size - 1, maxY = y + b.size - 1;
@@ -151,7 +151,7 @@ public class MapEditor {
                     }
                     if (!unitsFit(minX, minY, maxX, maxY)) {
                         placed.remove();
-                        status = "Placement would overlap a ground unit.";
+                        status = text("conflict.groundUnit");
                         return;
                     }
                 }
@@ -173,7 +173,7 @@ public class MapEditor {
                 } else {
                     UnitType type = (UnitType) content;
                     if (!type.canPlace(x, y)) {
-                        status = "Unit cannot stand here with its size and crossing capability.";
+                        status = text("conflict.unitPlacement");
                         return;
                     }
                     for (Unit u : EntityArs.Unit) {
