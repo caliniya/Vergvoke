@@ -7,14 +7,17 @@ import caliniya.vergvoke.type.type.*;
 import caliniya.vergvoke.type.type.BuildingType.BlockCategory;
 import caliniya.vergvoke.world.blocks.defence.*;
 import caliniya.vergvoke.world.blocks.production.*;
+import caliniya.vergvoke.world.blocks.function.*;
 
 public class Blocks {
 
 	public static BuildingType TestBlock;
 	public static Turret testTurret;
 	public static Factory factory;
+	public static Container container;
 
 	public static void load() {
+		container = new Container("container");
 		TestBlock =
 				new BuildingType("test-building") {
 					{

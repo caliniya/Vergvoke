@@ -254,6 +254,27 @@ public class MapEditor {
         });
     }
 
+    /** 直接将当前编辑结果交给游戏，不写入地图文件。 */
+    public void play() {
+        if (!active || busy || view.modal != null) return;
+        busy = true;
+        try {
+            Data.loadSystems();
+            Core.camera.position.set(camera.position);
+            active = false;
+            Data.enter();
+        } catch (Throwable err) {
+            Log.err("Editor play failed", err);
+            Game.inGame = false;
+            Events.fire(EventType.events.ThreadedStop);
+            active = true;
+            view.build();
+            status = text("playFailed");
+        } finally {
+            busy = false;
+        }
+    }
+
     public void leave() {
         if (busy) return;
         view.confirm(() -> {

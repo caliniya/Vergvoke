@@ -1,9 +1,11 @@
 package caliniya.vergvoke.ui.windows;
 
+import arc.*;
 import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.util.*;
 import caliniya.vergvoke.map.*;
+import caliniya.vergvoke.core.*;
 import caliniya.vergvoke.ui.Button;
 
 public class MapsWindow extends Window {
@@ -11,6 +13,9 @@ public class MapsWindow extends Window {
     private Table mapList;
     private TextField searchField;
     private String searchText = "";
+    private Map selected;
+    private boolean loading;
+    private String status = "";
 
     // 构造函数：通过 super 设置窗口标题
     public MapsWindow() {
@@ -25,6 +30,7 @@ public class MapsWindow extends Window {
         t.add("@sort").left();
 
         Button nameSort = new Button("@name", () -> {
+                                 if (loading) return;
                                  // 简单按名称排序示例
                                  Maps.maps.sort((a, b) -> a.plainName().compareTo(b.plainName()));
                                  reloadMaps();
@@ -32,6 +38,7 @@ public class MapsWindow extends Window {
         t.add(nameSort).padLeft(8);
 
         Button typeSort = new Button("@type", () -> {
+                                 if (loading) return;
                                  Maps.maps.sort((a, b) -> {
                                      int type = Boolean.compare(a.custom, b.custom);
                                      if (type != 0) {
@@ -48,13 +55,17 @@ public class MapsWindow extends Window {
 
         // 3. 搜索框
         searchField = t.field(null, text -> {
+                          if (loading) return;
                           searchText = text;
                           reloadMaps();
                       }).width(180).padRight(4).get();
         searchField.setMessageText("@search");
+        searchField.setText(searchText);
+        searchField.update(() -> searchField.setDisabled(loading));
 
         // 4. 刷新按钮
         Button refreshButton = new Button("@refresh", () -> {
+                                      if (loading) return;
                                       Maps.load();
                                       reloadMaps();
                                   });
@@ -72,11 +83,37 @@ public class MapsWindow extends Window {
         reloadMaps(); // 加载数据
     }
 
+    @Override
+    public void low(Table t) {
+        t.label(() -> status.isEmpty()
+                ? selected == null ? Core.bundle.get("map.select") : selected.name()
+                : status).growX().wrap().left().pad(8);
+        Button play = new Button("@map.play", () -> {
+            if (loading || selected == null) return;
+            loading = true;
+            status = Core.bundle.get("map.loading");
+            Data.load(selected.file, null, () -> {
+                loading = false;
+                status = "";
+                remove();
+            }, () -> {
+                loading = false;
+                status = Core.bundle.get("map.loadFailed");
+                build();
+            });
+        });
+        play.update(() -> play.setDisabled(loading || selected == null));
+        t.add(play).height(42).pad(4);
+    }
+
     /** 重新加载地图列表，应用搜索过滤 */
     public void reloadMaps() {
+        if (mapList == null) return;
         mapList.clear(); // 清空列表
 
         int count = 0;
+        Map previous = selected;
+        selected = null;
 
         for (Map map : Maps.maps) {
             // 搜索过滤逻辑
@@ -87,6 +124,7 @@ public class MapsWindow extends Window {
                 continue;
             }
 
+            if (previous != null && previous.file.equals(map.file)) selected = map;
             createMapItem(map);
             mapList.row(); // 每个地图项换行
             count++;
@@ -162,13 +200,18 @@ public class MapsWindow extends Window {
         Button mapButton = new Button("", () -> onMapSelected(map));
         mapButton.clearChildren();
         mapButton.add(itemContent).grow();
+        mapButton.update(() -> {
+            mapButton.setChecked(selected == map);
+            mapButton.setDisabled(loading);
+        });
 
         // 添加到列表
         mapList.add(mapButton).growX().pad(4);
     }
 
     private void onMapSelected(Map map) {
-        Log.info("Selected map: " + map.name());
-        // 处理选择逻辑
+        if (loading) return;
+        selected = map;
+        status = "";
     }
 }

@@ -100,6 +100,14 @@ public class ItemModule extends Module {
 		return (item == null || item.isEmpty()) ? 0 : addItem(item.type, item.amount);
 	}
 
+	/** 主线程转移物品，只扣除目标实际接收的数量。 */
+	public int transfer(ItemModule target, ItemType type, int amount) {
+		if (target == null || target == this || amount <= 0) return 0;
+		int moved = target.addItem(type, Math.min(amount, getAmount(type)));
+		removeItem(type, moved);
+		return moved;
+	}
+
 	/**
 	 * 尝试移除物品。
 	 *

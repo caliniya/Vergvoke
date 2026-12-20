@@ -61,6 +61,9 @@ public class EditorView {
               bar.add(new Button("@editor.open", () -> confirm(this::open)));
               bar.add(new Button("@editor.save", this::save));
               bar.add(new Button("@editor.saveAs", this::saveAs));
+              Button play = new Button("@map.play", editor::play);
+              play.update(() -> play.setDisabled(editor.busy || modal != null));
+              bar.add(play);
               bar.label(() -> editor.tags.get("name", "Untitled") + (editor.dirty ? " *" : "")).growX().left().padLeft(8);
               bar.add(new Button("@editor.back", editor::leave));
           }).growX();

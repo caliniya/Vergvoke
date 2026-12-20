@@ -17,6 +17,7 @@ import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.system.render.*;
 import caliniya.vergvoke.ui.windows.*;
 import caliniya.vergvoke.world.stars.*;
+import caliniya.vergvoke.world.blocks.function.*;
 
 /**
  * 输入基类：实现平台无关的具体操作（移动相机 / 缩放等），平台子类在各手势、按键事件中接入这些操作。
@@ -70,6 +71,17 @@ public abstract class Input implements InputProcessor, GestureListener {
 		StarNode star = stage.stars.pickNode(worldX, worldY, 48f);
 		if (star == null || stage.mission(star) == null) return false;
 		UI.universe.showNode(star);
+		return true;
+	}
+
+	/** 双击友方仓库打开库存，不拦截建造放置操作。 */
+	protected boolean tapContainer(float x, float y, int count, KeyCode button) {
+		if (count < 2 || button != KeyCode.mouseLeft || blocked() || !Game.inGame || WorldData.world == null
+				|| CommandData.viewType != CommandData.ViewType.game || CommandData.mode == CommandData.Mode.Build) return false;
+		tranPos(x, y);
+		Building b = WorldData.world.getBuilding(Mathf.floor(worldX / WorldData.TILE_SIZE), Mathf.floor(worldY / WorldData.TILE_SIZE));
+		if (b == null || b.team != Game.team || !(b.type instanceof Container c) || !c.available(b)) return false;
+		UI.openEntityWindow(b);
 		return true;
 	}
 

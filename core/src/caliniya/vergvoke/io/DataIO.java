@@ -281,6 +281,8 @@ public class DataIO {
 									if (!EntityArs.Unit.isEmpty()) {
 										Unit u0 = EntityArs.Unit.array.get(0);
 										Core.camera.position.set(u0.x, u0.y);
+									} else {
+										Core.camera.position.set(width * WorldData.TILE_SIZE / 2f, height * WorldData.TILE_SIZE / 2f);
 									}
 									if (onEnter != null) {
 										onEnter.run();
