@@ -72,8 +72,8 @@ public class MapChunk implements Disposable {
                 }
 
                 ENVBlock block = WorldData.world.getENVBlock(x, y);
-                if (block != null && block.region != null) {
-                    Draw.rect(block.region, localDrawX, localDrawY, MapRender.TILE_SIZE, MapRender.TILE_SIZE);
+                if (block != null) {
+                    block.draw(x, y, localDrawX, localDrawY);
                 }
             }
         }

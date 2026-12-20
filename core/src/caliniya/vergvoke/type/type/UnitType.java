@@ -49,7 +49,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
     /** 跨越能力，0 为普通地面单位，对应导航层。 */
     public int capability;
 
-    // 单位的容量，使用通用的模块规则
+    // 所有物品共用的总载荷
     public int itemCap = 200;
     public float liquidCap;
     public float powerCap;

@@ -163,8 +163,9 @@ public class DebugWindow extends Window {
                     caliniya.vergvoke.type.def.craft.recipe.Recipe r
                                                                    = b.stack == null ? null : b.stack.current();
                     Log.info(
-                            "[库存] Ge=@/@, 进度=@/@, 配方=@/@",
+                            "[库存] Ge=@, 总载荷=@/@, 进度=@/@, 配方=@/@",
                             b.item.getAmount(Items.Ge),
+                            b.item.total(),
                             b.item.capacity,
                             b.stack == null ? 0f : b.stack.progress,
                             r == null ? 0f : r.time,

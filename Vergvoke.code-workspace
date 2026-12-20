@@ -22,9 +22,6 @@
         "terminal.integrated.env.windows": {
             "GRADLE_OPTS": "-Dfile.encoding=UTF-8"
         },
-        "jdk.notebook.projects.mapping": {
-            "d:\\project\\Vergvoke\\test.ijnb": "D:/project/Vergvoke/arc/arc-core"
-        },
         "chat.tools.terminal.autoApprove": {
             "/^\\.\\\\gradlew\\.bat :core:compileJava --console=plain$/": {
                 "approve": true,

@@ -42,7 +42,7 @@ public class EditorRenderer {
                     Draw.rect(f.region, (x + 0.5f) * ts, (y + 0.5f) * ts, ts, ts);
                 }
                 if (b != null) {
-                    Draw.rect(b.region, (x + 0.5f) * ts, (y + 0.5f) * ts, ts, ts);
+                    b.draw(x, y, (x + 0.5f) * ts, (y + 0.5f) * ts);
                 }
             }
         }

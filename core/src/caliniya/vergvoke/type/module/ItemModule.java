@@ -8,7 +8,7 @@ import caliniya.vergvoke.type.type.*;
 /** 物品存储模块，管理物品存储、容量及过滤规则。  */
 public class ItemModule extends Module {
 
-	/** 每种物品的存储上限 */
+	/** 所有物品共用的总数量上限。 */
 	public int capacity = 100;
 
 	/** 存储数组，索引=物品ID，值=当前数量 */
@@ -20,7 +20,7 @@ public class ItemModule extends Module {
 	/**
 	 * 构造指定容量的物品模块。
 	 *
-	 * @param capacity 每种物品的存储上限
+	 * @param capacity 所有物品共用的总数量上限
 	 */
 	public ItemModule(int capacity) {
 		this.capacity = capacity;
@@ -60,6 +60,18 @@ public class ItemModule extends Module {
 		return type != null && type.id < items.length && (filter == null || filter[type.id]);
 	}
 
+	/** 当前总载荷；直接统计，兼容库存数组的外部修改。 */
+	public int total() {
+		long total = 0;
+		for (int amount : items) total += amount;
+		return (int) Math.min(total, Integer.MAX_VALUE);
+	}
+
+	/** 超载库存仍保留物品，但不再接收新物品。 */
+	public int remaining() {
+		return Math.max(0, capacity - total());
+	}
+
 	/**
 	 * 尝试添加物品。
 	 *
@@ -70,7 +82,7 @@ public class ItemModule extends Module {
 	 */
 	public int addItem(ItemType type, int amount) {
 		if (!accepts(type) || amount <= 0) return 0;
-		int space = capacity - items[type.id];
+		int space = remaining();
 		if (space <= 0) return 0;
 		int added = Math.min(amount, space);
 		items[type.id] += added;

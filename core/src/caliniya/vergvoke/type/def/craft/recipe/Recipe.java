@@ -41,9 +41,31 @@ public class Recipe {
 	public boolean canCraft() {
 		for (Consumer<?, ?> c : consumers) {
 			if (!c.canCons()) return false;
+			if (c instanceof ItemConsumer ic) {
+				long needed = 0;
+				for (Consumer<?, ?> other : consumers) {
+					if (other instanceof ItemConsumer item && item.module == ic.module && item.cons != null && item.cons.type == ic.cons.type) {
+						needed += item.cons.amount;
+					}
+				}
+				if (needed > ic.module.getAmount(ic.cons.type)) return false;
+			}
 		}
 		for (Outputer<?, ?> o : outputers) {
-			if (!o.canOutput()) return false;
+			if (o instanceof ItemOutputer io) {
+				if (io.module == null || io.output == null || io.output.isEmpty() || !io.module.accepts(io.output.type)) return false;
+				long load = io.module.total();
+				for (Consumer<?, ?> c : consumers) {
+					if (c instanceof ItemConsumer ic && ic.module == io.module) load -= ic.cons.amount;
+				}
+				for (Outputer<?, ?> other : outputers) {
+					if (other instanceof ItemOutputer item && item.module == io.module) {
+						if (item.output == null || item.output.isEmpty()) return false;
+						load += item.output.amount;
+					}
+				}
+				if (load > io.module.capacity) return false;
+			} else if (!o.canOutput()) return false;
 		}
 		return true;
 	}

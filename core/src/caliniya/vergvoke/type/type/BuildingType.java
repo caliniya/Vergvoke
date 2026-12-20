@@ -48,7 +48,7 @@ public class BuildingType extends ContentType
 	/** 血上限。 */
 	public float health = 100;
 
-	/** 物品容量，0 = 不能存。 */
+	/** 所有物品共用的总容量，0 = 不能存。 */
 	public int capacity = 100;
 
 	/** 允许存入的物品白名单，默认全部物品。 */
@@ -215,8 +215,6 @@ public class BuildingType extends ContentType
 	public Entity<?, ?> create(TeamType team, float x, float y) {
 		throw new UnsupportedOperationException("建筑按 tx/ty/angle 放置，走 create(team, tx, ty, angle)");
 	}
-
-	// --- 类型级钩子（EntityType）---
 
 	/** 类型级每帧钩子：给非炮塔建筑的自身行为留入口，默认空。子类覆写这个，不用碰 Entity 重载。 */
 	public void update(Building b, float dt) {

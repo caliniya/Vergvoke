@@ -23,7 +23,7 @@ public class ItemOutputer extends Outputer<ItemOutputer, ItemModule> {
 	public boolean canOutput() {
 		return module != null && output != null && !output.isEmpty()
 				&& module.accepts(output.type)
-				&& module.capacity - module.getAmount(output.type) >= output.amount;
+				&& module.remaining() >= output.amount;
 	}
 
 	@Override
