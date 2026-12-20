@@ -18,6 +18,7 @@ public enum Stat {
     energyMax("energyMax", StatType.general),
     energyRegen("energyRegen", StatType.general, StatUnit.perSecond),
     perception("perception", StatType.general, StatUnit.blocks),
+    itemCapacity("itemCapacity", StatType.general, StatUnit.items),
     // 防护
     armorMax("armorMax", StatType.protect),
     armorValue("armorValue", StatType.protect),

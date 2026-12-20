@@ -121,6 +121,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         stat.add(Stat.energyMax, energyMax);
         stat.add(Stat.energyRegen, energyRegen);
         stat.add(Stat.perception, Math.max(0f, perception));
+        stat.add(Stat.itemCapacity, Math.max(0, itemCap));
         // 防护
         stat.add(Stat.armorMax, armorMax);
         stat.add(Stat.armorValue, armorValue);
