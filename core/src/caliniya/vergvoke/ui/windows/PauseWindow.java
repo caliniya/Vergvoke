@@ -56,6 +56,11 @@ public class PauseWindow extends Window {
 			}
 		}
 		t.add(new Button("战斗测试", () -> testCombat())).size(120f, 50f).left().top();
+		t.row();
+		t.add(new Button("@pause.mainMenu", () -> {
+			remove();
+			Data.leave();
+		})).height(50f).minWidth(120f).left().top();
 	}
 
 	/** 战斗系统测试（验证 Step1/2 的伤害结算），结果打印到日志。 预期值基于：护甲强度 30，满盾 500（最大强度 2），护盾按容量比例减伤。 */

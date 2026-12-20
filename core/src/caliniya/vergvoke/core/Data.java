@@ -18,6 +18,19 @@ public class Data {
 
     private static boolean loading;
 
+    /** 停止当前游戏并返回主菜单。 */
+    public static void leave() {
+        Game.inGame = false;
+        Events.fire(EventType.events.ThreadedStop);
+        Campaign.leaveMission();
+        if (WorldData.world != null) WorldData.clear();
+        Entities.clearIDs();
+        CommandData.init();
+        Teams.init();
+        Game.starMap = null;
+        UI.Menu();
+    }
+
     // 从指定文件加载整个地图，使用异步
     // 这一步仅加载所有数据，理论上讲 不应该影响任何游戏界面
     public static void load(Fi file) {

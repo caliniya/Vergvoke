@@ -4,12 +4,22 @@ import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.type.ability.*;
 import caliniya.vergvoke.type.ai.*;
 import caliniya.vergvoke.type.type.*;
+import caliniya.vergvoke.type.type.unit.*;
 
 public class UnitTypes {
 
     public static UnitType test, test2;
+    public static MineUAV miner;
 
     public static void load() {
+        miner = new MineUAV("MineUAV-1") {{
+            size = 24f;
+            speedt = 4f;
+            itemCap = 50;
+            perception = 256f;
+            mineSpeed = 2f;
+            mineRange = 64f;
+        }};
         test
         = new UnitType("testunit") {
             {

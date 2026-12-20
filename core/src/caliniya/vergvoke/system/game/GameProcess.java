@@ -38,6 +38,7 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 			e.kill();
 		}
 		freshKilled.clear();
+		Teams.update();
 
 		// 读锁遍历执行逻辑（update 只更新位置字段，不写四叉树，避免读锁内写锁死锁）
 		Ar<Unit> moved = new Ar<>();
@@ -49,6 +50,7 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 					if (u.health <= 0) {
 						deadUnits.add(u);
 					} else {
+						if (u.ai != null && u.ai.mainThread()) u.ai.update(u, delta);
 						u.update(delta);
 						u.canShoot = true;
 						u.updateWeapons(delta);

@@ -2,10 +2,12 @@ package caliniya.vergvoke.game.data;
 
 import arc.func.*;
 import arc.math.*;
+import arc.struct.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.world.building.*;
+import caliniya.vergvoke.type.type.*;
 
 /** 简而言之就是阵营数据以及相关的工具 */
 public class TeamData {
@@ -13,6 +15,14 @@ public class TeamData {
 	public TeamType team;
 
 	public BuildPlan plan;
+	/** 已完工仓库及其总库存，每帧由 Teams 更新。 */
+	public final Ar<Building> storage = new Ar<>();
+	public final ObjectIntMap<ItemType> stored = new ObjectIntMap<>();
+	public long storageCapacity, storageUsed;
+
+	public int stored(ItemType item) {
+		return stored.get(item, 0);
+	}
 
 	public TeamData(TeamType team) {
 		this.team = team;

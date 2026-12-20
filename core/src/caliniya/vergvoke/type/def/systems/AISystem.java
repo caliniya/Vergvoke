@@ -32,7 +32,7 @@ public class AISystem extends System<AISystem> {
 			if (u.type == null || u.health <= 0f) {
 				return;
 			}
-			if (u.ai != null) {
+			if (u.ai != null && !u.ai.mainThread()) {
 				u.ai.update(u, delta);
 			}
 		});

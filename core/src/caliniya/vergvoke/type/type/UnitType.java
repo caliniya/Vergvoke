@@ -51,6 +51,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 
     // 所有物品共用的总载荷
     public int itemCap = 200;
+    public float mineSpeed, mineRange = 3f * WorldData.TILE_SIZE;
     public float liquidCap;
     public float powerCap;
 
@@ -172,6 +173,19 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
         u.sizet = sizet;
         u.flying = flying;
         u.capability = Mathf.clamp(capability, 0, RouteData.MAX_CAPABILITY);
+        u.perception = perception;
+        u.perceptiont = perceptiont;
+        u.mineSpeed = mineSpeed;
+        u.mineRange = mineRange;
+        u.mineProgress = 0f;
+        u.mineItem = null;
+        u.mineX = u.mineY = -1;
+        u.targetX = x;
+        u.targetY = y;
+        u.speedX = u.speedY = 0f;
+        u.path = null;
+        u.pathIndex = 0;
+        u.pathed = false;
         // AI 原型拷贝：对象池复用也每次重赋（上个实例可能还挂在旧计划上，不能串）
         u.ai = ai != null ? ai.copy() : null;
         // 物品模块：reset 会置空 item，这里重建并塞初始 100 Ge（建造消耗由 BuildAI 扣）
