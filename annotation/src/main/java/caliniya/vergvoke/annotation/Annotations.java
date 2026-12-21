@@ -143,6 +143,6 @@ public class Annotations {
 	/** 声明一个可由 AI 注册表和对象池管理的 AI 类型。 */
 	@Retention(RetentionPolicy.SOURCE)
 	@Target({ElementType.TYPE})
-	public @interface AI {
+    public @interface AITyoe {
 	}
 }

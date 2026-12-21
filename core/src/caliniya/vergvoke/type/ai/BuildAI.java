@@ -2,7 +2,7 @@ package caliniya.vergvoke.type.ai;
 
 import caliniya.vergvoke.base.ecs.*;
 
-@caliniya.vergvoke.annotation.Annotations.AI
+@caliniya.vergvoke.annotation.Annotations.AITyoe
 public class BuildAI extends AI {
 
 	//public boolean

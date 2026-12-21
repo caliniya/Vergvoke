@@ -11,10 +11,10 @@ import javax.lang.model.*;
 import javax.lang.model.element.*;
 import java.util.*;
 
-/** 为每个 {@link AI} 类型生成一个无状态原型单例。 */
+/** 为每个 {@link AITyoe} 类型生成一个无状态原型单例。 */
 @AnnoProc
 @SupportedSourceVersion(SourceVersion.RELEASE_17)
-@SupportedAnnotationTypes("caliniya.vergvoke.annotation.Annotations.AI")
+@SupportedAnnotationTypes("caliniya.vergvoke.annotation.Annotations.AITyoe")
 public class AIProcessor extends Processor {
 
 	private static final String GEN_PKG = "caliniya.vergvoke.base.auto";
@@ -27,14 +27,14 @@ public class AIProcessor extends Processor {
 	@Override
 	protected void process() throws Exception {
 		List<AType> types = new ArrayList<>();
-		for (AType type : types(AI.class)) {
+		for (AType type : types(AITyoe.class)) {
 			if (type.isInterface() || type.isAbstract() || !type.isSubtypeOf("caliniya.vergvoke.type.ai.AI")) {
-				error("@AI must annotate a concrete AI subclass", type);
+				error("@AITyoe must annotate a concrete AI subclass", type);
 				continue;
 			}
 			if (!type.constructors().contains(c -> c.e.getModifiers().contains(Modifier.PUBLIC)
 					&& c.e.getParameters().isEmpty())) {
-				error("@AI type must have a public no-argument constructor", type);
+				error("@AITyoe type must have a public no-argument constructor", type);
 				continue;
 			}
 			types.add(type);
@@ -43,7 +43,7 @@ public class AIProcessor extends Processor {
 
 		TypeSpec.Builder result = TypeSpec.classBuilder("AIs")
 				.addModifiers(Modifier.PUBLIC, Modifier.FINAL)
-				.addJavadoc("由 @AI 自动生成的 AI 原型单例注册表。\n")
+				.addJavadoc("由 @AITyoe 自动生成的 AI 原型单例注册表。\n")
 				.addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build());
 		for (AType type : types) {
 			ClassName name = ClassName.get(type.packageName(), type.simpleName());

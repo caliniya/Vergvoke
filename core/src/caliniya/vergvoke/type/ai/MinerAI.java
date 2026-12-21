@@ -2,8 +2,9 @@ package caliniya.vergvoke.type.ai;
 
 import arc.math.*;
 import arc.math.geom.*;
+import caliniya.vergvoke.annotation.Annotations.*;
 import caliniya.vergvoke.base.ecs.*;
-import caliniya.vergvoke.base.game.*;
+import caliniya.vergvoke.base.game.Entity;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.type.*;
@@ -12,7 +13,7 @@ import caliniya.vergvoke.world.blocks.function.*;
 import caliniya.vergvoke.world.enverment.*;
 
 /** 避敌 → 选择低库存矿物 → 采矿 → 运回友军仓库。 */
-@caliniya.vergvoke.annotation.Annotations.AI
+@AITyoe
 public class MinerAI extends AI {
 
 	public int oreX = -1, oreY = -1;
@@ -109,19 +110,20 @@ public class MinerAI extends AI {
 		int stock = Integer.MAX_VALUE;
 		float distance = Float.MAX_VALUE;
 		World w = WorldData.world;
-		for (int y = 0; y < w.H; y++) for (int x = 0; x < w.W; x++) {
-			if (!oreValid(u, x, y)) continue;
-			Vein vein = (Vein) w.getENVBlock(x, y);
-			int count = team.stored(vein.item);
-			float d = Mathf.dst2(u.x, u.y, (x + 0.5f) * WorldData.TILE_SIZE, (y + 0.5f) * WorldData.TILE_SIZE);
-			if (count > stock || count == stock && d >= distance || !accepts(team, vein.item)) continue;
-			if (!u.flying && RouteData.nearestPassable((x + 0.5f) * WorldData.TILE_SIZE,
-					(y + 0.5f) * WorldData.TILE_SIZE, Mathf.ceil(u.sizet), u.capability) == null) continue;
-			stock = count;
-			distance = d;
-			oreX = x;
-			oreY = y;
-		}
+		for (int y = 0; y < w.H; y++)
+			for (int x = 0; x < w.W; x++) {
+				if (!oreValid(u, x, y)) continue;
+				Vein vein = (Vein) w.getENVBlock(x, y);
+				int count = team.stored(vein.item);
+				float d = Mathf.dst2(u.x, u.y, (x + 0.5f) * WorldData.TILE_SIZE, (y + 0.5f) * WorldData.TILE_SIZE);
+				if (count > stock || count == stock && d >= distance || !accepts(team, vein.item)) continue;
+				if (!u.flying && RouteData.nearestPassable((x + 0.5f) * WorldData.TILE_SIZE,
+						(y + 0.5f) * WorldData.TILE_SIZE, Mathf.ceil(u.sizet), u.capability) == null) continue;
+				stock = count;
+				distance = d;
+				oreX = x;
+				oreY = y;
+			}
 	}
 
 	private void unload(Unit u, TeamData team) {
@@ -160,7 +162,10 @@ public class MinerAI extends AI {
 				Mathf.clamp(y, edge, w.H * WorldData.TILE_SIZE - edge));
 		if (!u.flying) {
 			Vec2 p = RouteData.nearestPassable(dst.x, dst.y, Mathf.ceil(u.sizet), u.capability);
-			if (p == null) { stop(u); return; }
+			if (p == null) {
+				stop(u);
+				return;
+			}
 			dst.set(p);
 		}
 		synchronized (WorldData.moveunits) {
