@@ -10,6 +10,11 @@ import caliniya.vergvoke.core.meta.stat.*;
 import caliniya.vergvoke.core.meta.ui.*;
 import caliniya.vergvoke.type.*;
 import caliniya.vergvoke.type.ability.*;
+import caliniya.vergvoke.type.module.*;
+import caliniya.vergvoke.base.ecs.*;
+import caliniya.vergvoke.game.*;
+import caliniya.vergvoke.game.data.*;
+import caliniya.vergvoke.world.blocks.function.*;
 import caliniya.vergvoke.ui.*;
 import caliniya.vergvoke.ui.Button;
 
@@ -117,7 +122,52 @@ public class EntityWindow extends Window {
             t.add(row).growX().left().row();
         }
 
+        addInventory(t);
+
         enhancementCount = entity.enhancements.size;
+    }
+
+    private void addInventory(Table t) {
+        ItemModule inventory = entity instanceof Unit u ? u.item
+                : entity instanceof Building b ? b.item : null;
+        if (inventory == null) return;
+        t.add().height(8f).row();
+        t.add(Core.bundle.format("container.load", inventory.total(), inventory.capacity))
+                .left().colspan(4).row();
+        boolean any = false;
+        for (var item : Contents.items) {
+            int amount = inventory.getAmount(item);
+            if (amount <= 0) continue;
+            any = true;
+            if (item.icon != null) t.image(item.icon).size(28f).get().setScaling(Scaling.fit);
+            else t.add().size(28f);
+            t.add(item.localizedName + ": " + amount).growX().left();
+            t.add(new Button("@container.deposit", () -> transfer(item, true))).height(32f);
+            t.add(new Button("@container.withdraw", () -> transfer(item, false))).height(32f).row();
+        }
+        if (!any) t.add("@container.empty").left().colspan(4).row();
+    }
+
+    private void transfer(caliniya.vergvoke.type.type.ItemType item, boolean deposit) {
+        Unit actor = entity instanceof Unit u ? u : firstCheckedUnit();
+        if (actor == null) return;
+        Building building;
+        if (entity instanceof Building selected && selected.type instanceof Container) {
+            building = selected;
+        } else {
+            building = Container.find(actor, item, deposit, actor.buildRange);
+        }
+        if (building == null || !(building.type instanceof Container container)) return;
+        if (deposit) container.deposit(building, actor, item, Integer.MAX_VALUE);
+        else container.withdraw(building, actor, item, Integer.MAX_VALUE);
+        main(main);
+    }
+
+    private Unit firstCheckedUnit() {
+        for (Unit u : CommandData.checkedUnits) {
+            if (u != null && u.team == Game.team) return u;
+        }
+        return null;
     }
 
     @Override

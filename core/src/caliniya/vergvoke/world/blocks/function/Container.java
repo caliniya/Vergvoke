@@ -36,7 +36,7 @@ public class Container extends BuildingType {
 	public boolean canTransfer(Building b, Unit u) {
 		return available(b) && u != null && u.type != null && u.health > 0f && u.item != null
 				&& u.team != null && u.team == b.team && EntityArs.Unit.getByID(u.id) == u
-				&& dist2(b, u.x, u.y) <= Mathf.sqr(transferRange + u.hitboxSize() / 2f);
+				&& dist2(b, u.x, u.y) <= Mathf.sqr(u.buildRange + u.hitboxSize() / 2f);
 	}
 
 	/** 单位卸货到仓库，返回实际转移数量。 */

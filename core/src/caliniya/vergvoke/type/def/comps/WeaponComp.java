@@ -37,7 +37,9 @@ public class WeaponComp {
             }
             float wx = w.owner.x + w.type.x;
             float wy = w.owner.y + w.type.y;
-            if (w.rotate) {
+            if (w.commandTarget) {
+                continue;
+            } else if (w.rotate) {
                 // 与 WeaponType.findTarget 一致：射程算到目标边缘（见 Entity.dst2Surface）
                 if (w.target == null
                         || w.target.health <= 0

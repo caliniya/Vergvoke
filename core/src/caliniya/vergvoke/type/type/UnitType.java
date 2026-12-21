@@ -503,7 +503,8 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		}
 
 		EntityArs.Unit.remove(u);
-        if (u.currentTask != null) AITaskPool.free(u.currentTask);
+		if (u.currentTask instanceof FireTask fire) fire.clearCommand(u);
+		if (u.currentTask != null) AITaskPool.free(u.currentTask);
 		if (u.pendingTask != null) AITaskPool.free(u.pendingTask);
 		u.currentTask = null;
 		u.pendingTask = null;

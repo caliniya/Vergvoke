@@ -125,8 +125,7 @@ public class UI {
 	}
 
 	public static void openEntityWindow(Entity<?, ?> entity) {
-		if (entity instanceof Building b && b.type instanceof Container) new ContainerWindow(b).build();
-		else new EntityWindow(entity).build();
+		new EntityWindow(entity).build();
 	}
 
 	/** 调试显示器是否开启（渲染层叠加导航可视化时用）。 */

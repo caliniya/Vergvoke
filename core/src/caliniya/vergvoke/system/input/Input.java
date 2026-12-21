@@ -74,14 +74,23 @@ public abstract class Input implements InputProcessor, GestureListener {
 		return true;
 	}
 
-	/** 双击友方仓库打开库存，不拦截建造放置操作。 */
+	/** 双击友方单位或建筑打开实体控制窗口，不拦截建造放置操作。 */
 	protected boolean tapContainer(float x, float y, int count, KeyCode button) {
 		if (count < 2 || button != KeyCode.mouseLeft || blocked() || !Game.inGame || WorldData.world == null
 				|| CommandData.viewType != CommandData.ViewType.game || CommandData.mode == CommandData.Mode.Build) return false;
 		tranPos(x, y);
-		Building b = WorldData.world.getBuilding(Mathf.floor(worldX / WorldData.TILE_SIZE), Mathf.floor(worldY / WorldData.TILE_SIZE));
-		if (b == null || b.team != Game.team || !(b.type instanceof Container c) || !c.available(b)) return false;
-		UI.openEntityWindow(b);
+		int tx = Mathf.floor(worldX / WorldData.TILE_SIZE), ty = Mathf.floor(worldY / WorldData.TILE_SIZE);
+		Building b = WorldData.world.getBuilding(tx, ty);
+		if (b != null && b.team == Game.team && b.health > 0f) {
+			UI.openEntityWindow(b);
+			return true;
+		}
+		final Unit[] picked = {null};
+		EntityArs.Unit.intersect(worldX - 1f, worldY - 1f, 2f, 2f, u -> {
+			if (picked[0] == null && u.team == Game.team && u.health > 0f) picked[0] = u;
+		});
+		if (picked[0] == null) return false;
+		UI.openEntityWindow(picked[0]);
 		return true;
 	}
 

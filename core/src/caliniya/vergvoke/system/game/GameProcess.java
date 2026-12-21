@@ -55,12 +55,14 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 						// 新目标就绪后立即放弃当前目标并切换。
 						AITask next = u.pollTask();
 						if (next != null) {
+							if (u.currentTask instanceof FireTask fire) fire.clearCommand(u);
 							if (u.currentTask != null) AITaskPool.free(u.currentTask);
 							u.currentTask = next;
 						}
 						if (u.currentTask != null) {
 							u.currentTask.run(u, delta);
 							if (u.currentTask.finished) {
+								if (u.currentTask instanceof FireTask fire) fire.clearCommand(u);
 								AITaskPool.free(u.currentTask);
 								u.currentTask = null;
 							}
