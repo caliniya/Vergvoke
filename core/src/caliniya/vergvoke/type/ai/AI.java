@@ -1,8 +1,9 @@
 package caliniya.vergvoke.type.ai;
 
 import caliniya.vergvoke.base.ecs.*;
+import arc.util.pooling.Pool.Poolable;
 
-public abstract class AI {
+public abstract class AI implements Poolable {
 
 	/// 玩家是否已给该单位下过指令（主线程置位；置了就不自动认领建造计划——玩家指令优先）
 	public boolean ordered;
@@ -17,4 +18,9 @@ public abstract class AI {
 
 	/// 类型原型 → 运行实例（UnitType.create 用；原型本身保持无状态）
 	public abstract AI copy();
+
+	@Override
+	public void reset() {
+		ordered = false;
+	}
 }

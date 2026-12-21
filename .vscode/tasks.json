@@ -1,114 +1,114 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "type": "gradle",
-            "id": "d:\\project\\Vergvokedesktop:builddesktop",
-            "script": "desktop:build",
-            "description": "Assembles and tests this project.",
-            "group": "build",
-            "project": "desktop",
-            "buildFile": "D:\\project\\Vergvoke\\desktop\\build.gradle",
-            "rootProject": "Vergvoke",
-            "projectFolder": "d:\\project\\Vergvoke",
-            "workspaceFolder": "d:\\project\\Vergvoke",
-            "args": "",
-            "javaDebug": false,
-            "problemMatcher": [
-                "$gradle"
-            ],
-            "label": "gradle: desktop:build"
-        },
-        {
-            "type": "gradle",
-            "id": "d:\\project\\Vergvokedesktop:assembledesktop",
-            "script": "desktop:assemble",
-            "description": "Assembles the outputs of this project.",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "project": "desktop",
-            "buildFile": "D:\\project\\Vergvoke\\desktop\\build.gradle",
-            "rootProject": "Vergvoke",
-            "projectFolder": "d:\\project\\Vergvoke",
-            "workspaceFolder": "d:\\project\\Vergvoke",
-            "args": "",
-            "javaDebug": false,
-            "problemMatcher": [
-                "$gradle"
-            ],
-            "label": "gradle: desktop:assemble"
-        },
-        {
-            "label": "工具: packer",
-            "type": "process",
-            "command": "./gradlew",
-            "windows": {
-                "command": ".\\gradlew.bat"
-            },
-            "args": [
-                ":tools:AssetsPack",
-                "--console=plain"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "工具: 执行矢量转换",
-            "type": "process",
-            "command": "./gradlew",
-            "windows": {
-                "command": ".\\gradlew.bat"
-            },
-            "args": [
-                ":tools:AiconGen",
-                "--console=plain"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "编译：仅 Arc",
-            "type": "process",
-            "command": "./gradlew",
-            "windows": {
-                "command": ".\\gradlew.bat"
-            },
-            "args": [
-                "-p",
-                "arc",
-                "compileJava",
-                "--console=plain"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "group": "build",
-            "problemMatcher": []
-        },
-        {
-            "label": "编译: 工作区",
-            "type": "process",
-            "command": "./gradlew",
-            "windows": {
-                "command": ".\\gradlew.bat"
-            },
-            "args": [
-                ":desktop:compileJava",
-                ":android:compileDebugJavaWithJavac",
-                ":tools:compileJava",
-                "--console=plain"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "group": "build",
-            "problemMatcher": []
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "gradle",
+      "id": "d:\\project\\Vergvokedesktop:builddesktop",
+      "script": "desktop:build",
+      "description": "Assembles and tests this project.",
+      "group": "build",
+      "project": "desktop",
+      "buildFile": "D:\\project\\Vergvoke\\desktop\\build.gradle",
+      "rootProject": "Vergvoke",
+      "projectFolder": "d:\\project\\Vergvoke",
+      "workspaceFolder": "d:\\project\\Vergvoke",
+      "args": "",
+      "javaDebug": false,
+      "problemMatcher": [
+        "$gradle"
+      ],
+      "label": "gradle: desktop:build"
+    },
+    {
+      "type": "gradle",
+      "id": "d:\\project\\Vergvokedesktop:assembledesktop",
+      "script": "desktop:assemble",
+      "description": "Assembles the outputs of this project.",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "project": "desktop",
+      "buildFile": "D:\\project\\Vergvoke\\desktop\\build.gradle",
+      "rootProject": "Vergvoke",
+      "projectFolder": "d:\\project\\Vergvoke",
+      "workspaceFolder": "d:\\project\\Vergvoke",
+      "args": "",
+      "javaDebug": false,
+      "problemMatcher": [
+        "$gradle"
+      ],
+      "label": "gradle: desktop:assemble"
+    },
+    {
+      "label": "工具: 纹理图集",
+      "type": "process",
+      "command": "./gradlew",
+      "windows": {
+        "command": ".\\gradlew.bat"
+      },
+      "args": [
+        ":tools:AssetsPack",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "工具: 执行矢量转换",
+      "type": "process",
+      "command": "./gradlew",
+      "windows": {
+        "command": ".\\gradlew.bat"
+      },
+      "args": [
+        ":tools:AiconGen",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "编译：仅 Arc",
+      "type": "process",
+      "command": "./gradlew",
+      "windows": {
+        "command": ".\\gradlew.bat"
+      },
+      "args": [
+        "-p",
+        "arc",
+        "compileJava",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "编译: 工作区",
+      "type": "process",
+      "command": "./gradlew",
+      "windows": {
+        "command": ".\\gradlew.bat"
+      },
+      "args": [
+        ":desktop:compileJava",
+        ":android:compileDebugJavaWithJavac",
+        ":tools:compileJava",
+        "--console=plain"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
 }

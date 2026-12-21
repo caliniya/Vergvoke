@@ -2,11 +2,10 @@ package caliniya.vergvoke.type.ai;
 
 import caliniya.vergvoke.base.ecs.*;
 
+@caliniya.vergvoke.annotation.Annotations.AI
 public class BuildAI extends AI {
 
 	//public boolean
-
-
 	@Override
 	public void update(Unit u, float dt) {
 	}

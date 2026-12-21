@@ -1,7 +1,7 @@
 package caliniya.vergvoke.type.def.comps;
 
-import caliniya.vergvoke.annotation.Annotations.*;
-import caliniya.vergvoke.type.ai.*;
+import caliniya.vergvoke.annotation.Annotations.Component;
+import caliniya.vergvoke.type.ai.AI;
 
 /// AI 控制组件：持有本实体的 AI 实例（null = 无 AI）；驱动归 AISystem（ai 线程），本组件无 @Updata
 @Component(name = "AI", index = 10)
