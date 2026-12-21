@@ -158,6 +158,11 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 
 		// Entity<?> 的 type 是捕获类型，这里经 raw 写入本类型
 		u.type = this;
+		u.data.clear();
+		u.entities.clear();
+		u.abilities.clear();
+		u.enhancements.clear();
+		u.updatableEnhancements.clear();
 		u.maxHealth = health;
 		u.health = health;
 		u.armorMax = armorMax;

@@ -127,6 +127,11 @@ public class BuildingType extends ContentType
 
 		Building b = Pools.obtain(Building.class, Building::new);
 		b.type = this;
+		b.data.clear();
+		b.entities.clear();
+		b.abilities.clear();
+		b.enhancements.clear();
+		b.updatableEnhancements.clear();
 
 		// BlockComp：占位
 		b.tx = tx;
