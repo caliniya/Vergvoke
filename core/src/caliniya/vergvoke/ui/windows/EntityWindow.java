@@ -36,14 +36,28 @@ public class EntityWindow extends Window {
     }
 
     private int enhancementCount = -1;
+    private int inventorySignature = Integer.MIN_VALUE;
 
     private void checkStructure() {
         if (entity == null || entity.type == null) {
             return;
         }
-        if (entity.enhancements.size != enhancementCount) {
+        int signature = inventorySignature();
+        if (entity.enhancements.size != enhancementCount || signature != inventorySignature) {
+            inventorySignature = signature;
             main(main);
         }
+    }
+
+    private int inventorySignature() {
+        ItemModule module = entity instanceof Unit u ? u.item
+                : entity instanceof Building b ? b.item : null;
+        if (module == null) return 0;
+        int result = module.total();
+        for (var item : Contents.items) {
+            if (module.getAmount(item) > 0) result = result * 31 + item.id;
+        }
+        return result;
     }
 
     @Override
@@ -131,19 +145,23 @@ public class EntityWindow extends Window {
         ItemModule inventory = entity instanceof Unit u ? u.item
                 : entity instanceof Building b ? b.item : null;
         if (inventory == null) return;
-        t.add().height(8f).row();
-        t.add(Core.bundle.format("container.load", inventory.total(), inventory.capacity))
-                .left().colspan(4).row();
+        t.add().height(10f).row();
+        t.image(Styles.divider, Pal.light).height(2f).growX().colspan(4).row();
+        t.label(() -> Core.bundle.format("container.load", inventory.total(), inventory.capacity))
+                .left().colspan(4).padTop(4f).padBottom(4f).row();
         boolean any = false;
         for (var item : Contents.items) {
             int amount = inventory.getAmount(item);
             if (amount <= 0) continue;
             any = true;
-            if (item.icon != null) t.image(item.icon).size(28f).get().setScaling(Scaling.fit);
-            else t.add().size(28f);
-            t.add(item.localizedName + ": " + amount).growX().left();
-            t.add(new Button("@container.deposit", () -> transfer(item, true))).height(32f);
-            t.add(new Button("@container.withdraw", () -> transfer(item, false))).height(32f).row();
+            Table row = new Table();
+            row.left();
+            if (item.icon != null) row.image(item.icon).size(28f).get().setScaling(Scaling.fit);
+            else row.add().size(28f);
+            row.label(() -> item.localizedName + ": " + inventory.getAmount(item)).growX().left().padLeft(6f);
+            row.add(new Button("@container.deposit", () -> transfer(item, true))).height(32f).padLeft(6f);
+            row.add(new Button("@container.withdraw", () -> transfer(item, false))).height(32f).padLeft(4f);
+            t.add(row).growX().left().colspan(4).padBottom(2f).row();
         }
         if (!any) t.add("@container.empty").left().colspan(4).row();
     }

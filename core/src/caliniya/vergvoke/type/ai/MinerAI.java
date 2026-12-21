@@ -14,7 +14,7 @@ import caliniya.vergvoke.world.blocks.function.*;
 import caliniya.vergvoke.world.enverment.*;
 
 /** 避敌 → 选择低库存矿物 → 采矿 → 运回友军仓库。 */
-@AITyoe
+@AIType
 public class MinerAI extends AI {
 
 	public int oreX = -1, oreY = -1;
