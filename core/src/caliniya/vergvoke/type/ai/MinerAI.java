@@ -8,6 +8,7 @@ import caliniya.vergvoke.base.game.Entity;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.type.*;
+import caliniya.vergvoke.type.ai.task.*;
 import caliniya.vergvoke.world.*;
 import caliniya.vergvoke.world.blocks.function.*;
 import caliniya.vergvoke.world.enverment.*;
@@ -78,7 +79,11 @@ public class MinerAI extends AI {
 		float x = (oreX + 0.5f) * WorldData.TILE_SIZE, y = (oreY + 0.5f) * WorldData.TILE_SIZE;
 		if (Mathf.dst2(u.x, u.y, x, y) <= u.mineRange * u.mineRange) {
 			stop(u);
-			u.tryMine(oreX, oreY, dt);
+			if (u.currentTask instanceof MoveTask task) task.finish();
+			if (!(u.currentTask instanceof MineTask) && !(u.pendingTask instanceof MineTask)) {
+				MineTask task = AITaskPool.obtain(MineTask.class).setTarget(oreX, oreY);
+				u.submitTask(task.ready());
+			}
 		} else move(u, x, y);
 	}
 
@@ -168,14 +173,17 @@ public class MinerAI extends AI {
 			}
 			dst.set(p);
 		}
-		synchronized (WorldData.moveunits) {
-			if (Mathf.dst2(u.targetX, u.targetY, dst.x, dst.y) < 1f && WorldData.moveunits.array.contains(u)) return;
-			u.targetX = dst.x;
-			u.targetY = dst.y;
-			u.path = null;
-			u.pathed = false;
-			if (!WorldData.moveunits.array.contains(u)) WorldData.moveunits.add(u);
-		}
+		if (sameMoveTarget(u, dst.x, dst.y)) return;
+		MoveTask task = AITaskPool.obtain(MoveTask.class)
+				.setTarget(dst.x, dst.y, Angles.angle(u.x, u.y, dst.x, dst.y));
+		u.submitTask(task.ready());
+	}
+
+	private boolean sameMoveTarget(Unit u, float x, float y) {
+		if (u.pendingTask instanceof MoveTask task
+				&& Mathf.dst2(task.targetX, task.targetY, x, y) < 1f) return true;
+		return u.currentTask instanceof MoveTask task
+				&& Mathf.dst2(task.targetX, task.targetY, x, y) < 1f;
 	}
 
 	private void stop(Unit u) {

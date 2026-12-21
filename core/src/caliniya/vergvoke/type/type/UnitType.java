@@ -22,6 +22,7 @@ import caliniya.vergvoke.type.*;
 import caliniya.vergvoke.type.ability.*;
 import caliniya.vergvoke.type.ai.*;
 import caliniya.vergvoke.type.module.*;
+import caliniya.vergvoke.type.ai.task.*;
 import caliniya.vergvoke.ui.*;
 
 @SuppressWarnings({"unused"})
@@ -502,6 +503,10 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		}
 
 		EntityArs.Unit.remove(u);
+        if (u.currentTask != null) AITaskPool.free(u.currentTask);
+		if (u.pendingTask != null) AITaskPool.free(u.pendingTask);
+		u.currentTask = null;
+		u.pendingTask = null;
 		AIPool.free(u.ai);
 		u.ai = null;
 		u.id = Entities.freeID(u.id);

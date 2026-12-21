@@ -5,6 +5,7 @@ import caliniya.vergvoke.annotation.Annotations.*;
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.Entity;
 import caliniya.vergvoke.game.*;
+import caliniya.vergvoke.type.ai.task.*;
 
 // 在这里进行主线程游戏内容的更新
 @SystemDef(name = "GameProcess", thread = "main", index = 5)
@@ -51,6 +52,19 @@ public class GameProcess extends caliniya.vergvoke.system.System<GameProcess> {
 						deadUnits.add(u);
 					} else {
 						u.mining = false;
+						// 新目标就绪后立即放弃当前目标并切换。
+						AITask next = u.pollTask();
+						if (next != null) {
+							if (u.currentTask != null) AITaskPool.free(u.currentTask);
+							u.currentTask = next;
+						}
+						if (u.currentTask != null) {
+							u.currentTask.run(u, delta);
+							if (u.currentTask.finished) {
+								AITaskPool.free(u.currentTask);
+								u.currentTask = null;
+							}
+						}
 						if (u.ai != null && u.ai.mainThread()) u.ai.update(u, delta);
 						u.update(delta);
 						u.canShoot = true;
