@@ -1,4 +1,4 @@
-package caliniya.vergvoke.world.blocks.function;
+package caliniya.vergvoke.type.type.block.function;
 
 import arc.*;
 import arc.graphics.g2d.*;
@@ -10,6 +10,7 @@ import caliniya.vergvoke.type.type.*;
 
 /** 独立仓库；存取由主线程结算，查询不会预占库存。 */
 public class Container extends BuildingType {
+
 	public float transferRange = WorldData.TILE_SIZE;
 
 	public Container(String name) {
@@ -51,13 +52,19 @@ public class Container extends BuildingType {
 
 	/** 查找范围内可卸货或取货的最近友军仓库；到达后仍需复核并结算。 */
 	public static Building find(Unit u, ItemType type, boolean deposit, float range) {
-		if (u == null || u.type == null || u.health <= 0f || u.team == null || u.item == null || type == null || range < 0f) return null;
+		if (u == null || u.type == null || u.health <= 0f || u.team == null || u.item == null || type == null || range < 0f) {
+			return null;
+		}
 		Building[] best = {null};
 		float[] distance = {range * range};
 		EntityArs.Building.each(b -> {
-			if (!(b.type instanceof Container c) || !c.available(b) || b.team != u.team) return;
+			if (!(b.type instanceof Container c) || !c.available(b) || b.team != u.team) {
+				return;
+			}
 			ItemModule src = deposit ? u.item : b.item, dst = deposit ? b.item : u.item;
-			if (src.getAmount(type) <= 0 || !dst.accepts(type) || dst.remaining() <= 0) return;
+			if (src.getAmount(type) <= 0 || !dst.accepts(type) || dst.remaining() <= 0) {
+				return;
+			}
 			float d = dist2(b, u.x, u.y);
 			if (d <= distance[0]) {
 				best[0] = b;

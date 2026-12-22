@@ -7,10 +7,10 @@ import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.Entity;
 import caliniya.vergvoke.game.*;
 import caliniya.vergvoke.game.data.*;
-import caliniya.vergvoke.type.type.*;
 import caliniya.vergvoke.type.ai.task.*;
+import caliniya.vergvoke.type.type.*;
+import caliniya.vergvoke.type.type.block.function.*;
 import caliniya.vergvoke.world.*;
-import caliniya.vergvoke.world.blocks.function.*;
 import caliniya.vergvoke.world.enverment.*;
 
 /** 避敌 → 选择低库存矿物 → 采矿 → 运回友军仓库。 */
@@ -32,7 +32,9 @@ public class MinerAI extends AI {
 	@Override
 	public void update(Unit u, float dt) {
 		World world = WorldData.world;
-		if (ordered || world == null || u.type == null || u.health <= 0f || u.team == null || u.item == null) return;
+		if (ordered || world == null || u.type == null || u.health <= 0f || u.team == null || u.item == null) {
+			return;
+		}
 		float radius = Math.max(0f, u.perception);
 		flee.setZero();
 		fallback.setZero();
@@ -44,8 +46,12 @@ public class MinerAI extends AI {
 		if (enemies > 0) {
 			retreating = true;
 			u.mineProgress = 0f;
-			if (flee.len2() < 0.0001f) flee.set(fallback);
-			if (flee.isZero()) flee.set(1f, 0f);
+			if (flee.len2() < 0.0001f) {
+				flee.set(fallback);
+			}
+			if (flee.isZero()) {
+				flee.set(1f, 0f);
+			}
 			flee.setLength(radius).add(u.x, u.y);
 			move(u, flee.x, flee.y);
 			return;
@@ -56,15 +62,21 @@ public class MinerAI extends AI {
 			scan = 0f;
 		}
 		TeamData team = u.team.data();
-		if (team == null || u.mineSpeed <= 0f) return;
-		if (u.item.remaining() <= 0) unloading = true;
+		if (team == null || u.mineSpeed <= 0f) {
+			return;
+		}
+		if (u.item.remaining() <= 0) {
+			unloading = true;
+		}
 		if (unloading) {
 			u.mineProgress = 0f;
 			unload(u, team);
 			return;
 		}
 		scan -= dt;
-		if (!oreValid(u, oreX, oreY)) oreX = oreY = -1;
+		if (!oreValid(u, oreX, oreY)) {
+			oreX = oreY = -1;
+		}
 		if (scan <= 0f) {
 			scan = 60f;
 			choose(u, team);
@@ -73,26 +85,36 @@ public class MinerAI extends AI {
 			if (u.item.total() > 0) {
 				unloading = true;
 				unload(u, team);
-			} else stop(u);
+			} else {
+				stop(u);
+			}
 			return;
 		}
 		float x = (oreX + 0.5f) * WorldData.TILE_SIZE, y = (oreY + 0.5f) * WorldData.TILE_SIZE;
 		if (Mathf.dst2(u.x, u.y, x, y) <= u.mineRange * u.mineRange) {
 			stop(u);
-			if (u.currentTask instanceof MoveTask task) task.finish();
+			if (u.currentTask instanceof MoveTask task) {
+				task.finish();
+			}
 			if (!(u.currentTask instanceof MineTask) && !(u.pendingTask instanceof MineTask)) {
 				MineTask task = AITaskPool.obtain(MineTask.class).setTarget(oreX, oreY);
 				u.submitTask(task.ready());
 			}
-		} else move(u, x, y);
+		} else {
+			move(u, x, y);
+		}
 	}
 
 	private void danger(Unit u, Entity<?, ?> e, float radius) {
 		if (e.type == null || e.health <= 0f || e.team == null || e.team == u.team
-				|| Mathf.dst2(u.x, u.y, e.x, e.y) > radius * radius) return;
+				|| Mathf.dst2(u.x, u.y, e.x, e.y) > radius * radius) {
+			return;
+		}
 		float angle = Angles.angle(e.x, e.y, u.x, u.y);
 		float x = Mathf.cosDeg(angle), y = Mathf.sinDeg(angle);
-		if (enemies++ == 0) fallback.set(x, y);
+		if (enemies++ == 0) {
+			fallback.set(x, y);
+		}
 		flee.add(x, y);
 	}
 
@@ -105,7 +127,9 @@ public class MinerAI extends AI {
 	private boolean accepts(TeamData team, ItemType item) {
 		for (Building b : team.storage) {
 			if (b.team == team.team && b.type instanceof Container c && c.available(b)
-					&& b.item.accepts(item) && b.item.remaining() > 0) return true;
+					&& b.item.accepts(item) && b.item.remaining() > 0) {
+				return true;
+			}
 		}
 		return false;
 	}
@@ -115,29 +139,40 @@ public class MinerAI extends AI {
 		int stock = Integer.MAX_VALUE;
 		float distance = Float.MAX_VALUE;
 		World w = WorldData.world;
-		for (int y = 0; y < w.H; y++)
+		for (int y = 0; y < w.H; y++) {
 			for (int x = 0; x < w.W; x++) {
-				if (!oreValid(u, x, y)) continue;
+				if (!oreValid(u, x, y)) {
+					continue;
+				}
 				Vein vein = (Vein) w.getENVBlock(x, y);
 				int count = team.stored(vein.item);
 				float d = Mathf.dst2(u.x, u.y, (x + 0.5f) * WorldData.TILE_SIZE, (y + 0.5f) * WorldData.TILE_SIZE);
-				if (count > stock || count == stock && d >= distance || !accepts(team, vein.item)) continue;
+				if (count > stock || count == stock && d >= distance || !accepts(team, vein.item)) {
+					continue;
+				}
 				if (!u.flying && RouteData.nearestPassable((x + 0.5f) * WorldData.TILE_SIZE,
-						(y + 0.5f) * WorldData.TILE_SIZE, Mathf.ceil(u.sizet), u.capability) == null) continue;
+						(y + 0.5f) * WorldData.TILE_SIZE, Mathf.ceil(u.sizet), u.capability) == null) {
+					continue;
+				}
 				stock = count;
 				distance = d;
 				oreX = x;
 				oreY = y;
 			}
+		}
 	}
 
 	private void unload(Unit u, TeamData team) {
 		Building best = null;
 		float distance = Float.MAX_VALUE;
 		for (var item : Contents.items) {
-			if (u.item.getAmount(item) <= 0) continue;
+			if (u.item.getAmount(item) <= 0) {
+				continue;
+			}
 			Building b = Container.find(u, item, true, Float.MAX_VALUE);
-			if (b == null) continue;
+			if (b == null) {
+				continue;
+			}
 			Container c = (Container) b.type;
 			if (c.canTransfer(b, u)) {
 				int moved = c.deposit(b, u, item, Integer.MAX_VALUE);
@@ -157,7 +192,9 @@ public class MinerAI extends AI {
 			stop(u);
 		} else if (best != null) {
 			move(u, best.x, best.y);
-		} else stop(u);
+		} else {
+			stop(u);
+		}
 	}
 
 	private void move(Unit u, float x, float y) {
@@ -173,7 +210,9 @@ public class MinerAI extends AI {
 			}
 			dst.set(p);
 		}
-		if (sameMoveTarget(u, dst.x, dst.y)) return;
+		if (sameMoveTarget(u, dst.x, dst.y)) {
+			return;
+		}
 		MoveTask task = AITaskPool.obtain(MoveTask.class)
 				.setTarget(dst.x, dst.y, Angles.angle(u.x, u.y, dst.x, dst.y));
 		u.submitTask(task.ready());
@@ -181,7 +220,9 @@ public class MinerAI extends AI {
 
 	private boolean sameMoveTarget(Unit u, float x, float y) {
 		if (u.pendingTask instanceof MoveTask task
-				&& Mathf.dst2(task.targetX, task.targetY, x, y) < 1f) return true;
+				&& Mathf.dst2(task.targetX, task.targetY, x, y) < 1f) {
+			return true;
+		}
 		return u.currentTask instanceof MoveTask task
 				&& Mathf.dst2(task.targetX, task.targetY, x, y) < 1f;
 	}

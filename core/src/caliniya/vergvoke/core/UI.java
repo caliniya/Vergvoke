@@ -5,12 +5,10 @@ import arc.graphics.g2d.*;
 import arc.scene.ui.layout.*;
 import arc.util.viewport.*;
 import caliniya.vergvoke.base.game.*;
-import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.core.meta.stat.*;
 import caliniya.vergvoke.map.*;
 import caliniya.vergvoke.ui.fragment.*;
 import caliniya.vergvoke.ui.windows.*;
-import caliniya.vergvoke.world.blocks.function.*;
 
 import static arc.Core.*;
 

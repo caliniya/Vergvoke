@@ -1,4 +1,4 @@
-package caliniya.vergvoke.world.blocks.defence;
+package caliniya.vergvoke.type.type.block.defence;
 
 import arc.*;
 import arc.graphics.g2d.*;

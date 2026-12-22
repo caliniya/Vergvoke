@@ -4,10 +4,10 @@ import caliniya.vergvoke.type.*;
 import caliniya.vergvoke.type.def.craft.output.*;
 import caliniya.vergvoke.type.def.craft.recipe.*;
 import caliniya.vergvoke.type.type.*;
-import caliniya.vergvoke.world.blocks.defence.*;
-import caliniya.vergvoke.world.blocks.function.*;
-import caliniya.vergvoke.world.blocks.mine.*;
-import caliniya.vergvoke.world.blocks.production.*;
+import caliniya.vergvoke.type.type.block.defence.*;
+import caliniya.vergvoke.type.type.block.function.*;
+import caliniya.vergvoke.type.type.block.mine.*;
+import caliniya.vergvoke.type.type.block.production.*;
 
 public class Blocks {
 

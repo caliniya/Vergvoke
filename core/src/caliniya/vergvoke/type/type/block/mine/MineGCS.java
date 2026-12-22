@@ -1,11 +1,10 @@
-package caliniya.vergvoke.world.blocks.mine;
+package caliniya.vergvoke.type.type.block.mine;
 
 import caliniya.vergvoke.base.ecs.*;
 import caliniya.vergvoke.base.game.*;
 import caliniya.vergvoke.base.type.*;
 import caliniya.vergvoke.type.type.*;
 import caliniya.vergvoke.type.type.unit.*;
-
 
 /// 采矿无人机基站(GCS表示地面站的意思)
 public class MineGCS extends BuildingType {
@@ -31,7 +30,9 @@ public class MineGCS extends BuildingType {
 		if ((id = b.data.getInt(1, 0)) != 0) {
 			Unit u = EntityArs.Unit.getByID(id);
 			/// 一般来说不可能是null
-			if (u == null) return;
+			if (u == null) {
+				return;
+			}
 			if (!b.entities.contains(entity -> entity.id == id)) {
 				b.entities.add(u);
 			}
@@ -55,7 +56,9 @@ public class MineGCS extends BuildingType {
 		if (entity instanceof Building b) {
 			for (int i = b.entities.size - 1; i >= 0; i--) {
 				Entity<?, ?> child = b.entities.get(i);
-				if (child != null && child.type != null) child.remove();
+				if (child != null && child.type != null) {
+					child.remove();
+				}
 			}
 			b.entities.clear();
 		}

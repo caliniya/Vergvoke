@@ -18,11 +18,12 @@ import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.system.render.*;
 import caliniya.vergvoke.ui.windows.*;
 import caliniya.vergvoke.world.stars.*;
-import caliniya.vergvoke.world.blocks.function.*;
 
 /**
  * 输入基类：实现平台无关的具体操作（移动相机 / 缩放等），平台子类在各手势、按键事件中接入这些操作。
- * <p>视图分流统一走 {@link CommandData#viewType}；暂停（GamePause）或界面存在模态窗口时（{@link Window#hasModal()}）不响应相机类操作。
+ * <p>
+ * 视图分流统一走
+ * {@link CommandData#viewType}；暂停（GamePause）或界面存在模态窗口时（{@link Window#hasModal()}）不响应相机类操作。
  */
 public abstract class Input implements InputProcessor, GestureListener {
 
@@ -52,9 +53,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 			Vec2 temp = Core.camera.unproject(x, y);
 			worldX = temp.x;
 			worldY = temp.y;
-		} else if (
-				CommandData.viewType == CommandData.ViewType.uni
-		) {
+		} else if (CommandData.viewType == CommandData.ViewType.uni) {
 			Vec2 temp = Render.uniCamera.unproject(x, y);
 			worldX = temp.x;
 			worldY = temp.y;
@@ -69,7 +68,9 @@ public abstract class Input implements InputProcessor, GestureListener {
 		}
 		tranPos(x, y);
 		StarNode star = stage.stars.pickNode(worldX, worldY, 48f);
-		if (star == null || stage.mission(star) == null) return false;
+		if (star == null || stage.mission(star) == null) {
+			return false;
+		}
 		UI.universe.showNode(star);
 		return true;
 	}
@@ -77,7 +78,9 @@ public abstract class Input implements InputProcessor, GestureListener {
 	/** 双击友方单位或建筑打开实体控制窗口，不拦截建造放置操作。 */
 	protected boolean tapContainer(float x, float y, int count, KeyCode button) {
 		if (count < 2 || button != KeyCode.mouseLeft || blocked() || !Game.inGame || WorldData.world == null
-				|| CommandData.viewType != CommandData.ViewType.game || CommandData.mode == CommandData.Mode.Build) return false;
+				|| CommandData.viewType != CommandData.ViewType.game || CommandData.mode == CommandData.Mode.Build) {
+			return false;
+		}
 		tranPos(x, y);
 		int tx = Mathf.floor(worldX / WorldData.TILE_SIZE), ty = Mathf.floor(worldY / WorldData.TILE_SIZE);
 		Building b = WorldData.world.getBuilding(tx, ty);
@@ -87,9 +90,13 @@ public abstract class Input implements InputProcessor, GestureListener {
 		}
 		final Unit[] picked = {null};
 		EntityArs.Unit.intersect(worldX - 1f, worldY - 1f, 2f, 2f, u -> {
-			if (picked[0] == null && u.team == Game.team && u.health > 0f) picked[0] = u;
+			if (picked[0] == null && u.team == Game.team && u.health > 0f) {
+				picked[0] = u;
+			}
 		});
-		if (picked[0] == null) return false;
+		if (picked[0] == null) {
+			return false;
+		}
 		UI.openEntityWindow(picked[0]);
 		return true;
 	}
@@ -97,25 +104,30 @@ public abstract class Input implements InputProcessor, GestureListener {
 	/** 添加或取消当前阵营的待建造项，不操作已放置的建筑。 */
 	protected boolean editBuildPlan(float x, float y, boolean cancel) {
 		if (blocked() || !Game.inGame || WorldData.world == null || CommandData.viewType != CommandData.ViewType.game
-				|| CommandData.mode == CommandData.Mode.Command)
+				|| CommandData.mode == CommandData.Mode.Command) {
 			return false;
+		}
 		if (!cancel && (CommandData.mode != CommandData.Mode.Build || CommandData.buildMode != CommandData.BuildMode.Build
-				|| CommandData.buildBlock == null))
+				|| CommandData.buildBlock == null)) {
 			return false;
+		}
 
 		TeamData team = Teams.get(Game.team);
-		if (team == null)
+		if (team == null) {
 			return false;
+		}
 		tranPos(x, y);
 		int tx = (int) Math.floor(worldX / WorldData.TILE_SIZE);
 		int ty = (int) Math.floor(worldY / WorldData.TILE_SIZE);
-		if (!WorldData.world.isValidCoord(tx, ty))
+		if (!WorldData.world.isValidCoord(tx, ty)) {
 			return false;
+		}
 
 		if (cancel) {
 			var plan = team.plan.planAt(tx, ty);
-			if (plan == null)
+			if (plan == null) {
 				return false;
+			}
 			team.plan.remove(plan);
 		} else {
 			team.plan.add(tx, ty, CommandData.buildBlock);
@@ -127,9 +139,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 	public void moveCamera(float x, float y) {
 		if (CommandData.viewType == CommandData.ViewType.game) {
 			Core.camera.position.add(x, y);
-		} else if (
-				CommandData.viewType == CommandData.ViewType.uni
-		) {
+		} else if (CommandData.viewType == CommandData.ViewType.uni) {
 			Render.uniCamera.position.add(x, y);
 		}
 	}
@@ -138,23 +148,20 @@ public abstract class Input implements InputProcessor, GestureListener {
 	public void wheelZoom(float amountY) {
 		if (CommandData.viewType == CommandData.ViewType.game) {
 			Render.zoom(amountY * 0.1f * Render.currentZoom);
-		} else if (
-				CommandData.viewType == CommandData.ViewType.uni
-		) {
+		} else if (CommandData.viewType == CommandData.ViewType.uni) {
 			Render.zoomUniverse(amountY * 0.1f * Render.universeZoom);
 		}
 	}
 
 	/** 捏合缩放（移动端双指）：按两指距离比例缩放当前视图相机。 */
 	public void pinchZoom(float initialDistance, float distance) {
-		if (initialDistance == 0)
+		if (initialDistance == 0) {
 			return;
+		}
 		float ratio = initialDistance / distance;
 		if (CommandData.viewType == CommandData.ViewType.game) {
 			Render.setZoom(pinchSnapshot * ratio);
-		} else if (
-				CommandData.viewType == CommandData.ViewType.uni
-		) {
+		} else if (CommandData.viewType == CommandData.ViewType.uni) {
 			Render.setUniverseZoom(pinchSnapshot * ratio);
 		}
 	}
@@ -163,7 +170,6 @@ public abstract class Input implements InputProcessor, GestureListener {
 	protected float pinchSnapshot = 1f;
 
 	// ===== 框选状态（子类手势维护，绘制/结算共用）=====
-
 	/// 是否正在框选拖拽
 	public boolean boxDragging;
 
@@ -180,9 +186,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 	protected Vec2 selEndWorld() {
 		if (CommandData.viewType == CommandData.ViewType.game) {
 			return Core.camera.unproject(selEndX, selEndY);
-		} else if (
-				CommandData.viewType == CommandData.ViewType.uni
-		) {
+		} else if (CommandData.viewType == CommandData.ViewType.uni) {
 			return Render.uniCamera.unproject(selEndX, selEndY);
 		}
 		return Vec2.ZERO;
@@ -193,9 +197,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 	public boolean touchDown(float x, float y, int pointer, KeyCode button) {
 		if (CommandData.viewType == CommandData.ViewType.game) {
 			pinchSnapshot = Render.currentZoom;
-		} else if (
-				CommandData.viewType == CommandData.ViewType.uni
-		) {
+		} else if (CommandData.viewType == CommandData.ViewType.uni) {
 			pinchSnapshot = Render.universeZoom;
 		}
 		return false;
@@ -261,10 +263,14 @@ public abstract class Input implements InputProcessor, GestureListener {
 
 	// ===== 下令（平台无关操作，指挥模式下生效）=====
 
-	/** 按当前指挥状态（{@link CommandData#commandMode}）对选中单位下发指令。 Move → 就近可达点寻路移动；Stop → 原地停下；None → 不执行。 */
+	/**
+	 * 按当前指挥状态（{@link CommandData#commandMode}）对选中单位下发指令。 Move → 就近可达点寻路移动；Stop
+	 * → 原地停下；None → 不执行。
+	 */
 	protected void issueCommand(float wx, float wy) {
-		if (CommandData.checkedUnits.isEmpty())
+		if (CommandData.checkedUnits.isEmpty()) {
 			return;
+		}
 
 		if (CommandData.commandMode == CommandData.CommandMode.Move) {
 			moveUnits(wx, wy);
@@ -276,15 +282,19 @@ public abstract class Input implements InputProcessor, GestureListener {
 	/** 下达移动指令：目标点取就近可达瓦片中心，无选中单位或不可达（8 格内无空位）不下发。 */
 	protected void moveUnits(float wx, float wy) {
 		for (Unit u : CommandData.checkedUnits) {
-			if (u == null || u.health <= 0)
+			if (u == null || u.health <= 0) {
 				continue;
+			}
 			Vec2 dst = u.flying ? null : RouteData.nearestPassable(wx, wy, Mathf.ceil(u.sizet), u.capability);
 			if (u.flying) {
-				if (!WorldData.world.isValidCoord(Mathf.floor(wx / WorldData.TILE_SIZE), Mathf.floor(wy / WorldData.TILE_SIZE))) continue;
+				if (!WorldData.world.isValidCoord(Mathf.floor(wx / WorldData.TILE_SIZE), Mathf.floor(wy / WorldData.TILE_SIZE))) {
+					continue;
+				}
 				dst = new Vec2(wx, wy);
 			}
-			if (dst == null)
+			if (dst == null) {
 				continue;
+			}
 
 			// 直接改字段：RouteSystem 每帧重算，pathed=false 触发重新寻路
 			synchronized (WorldData.moveunits) {
@@ -303,8 +313,9 @@ public abstract class Input implements InputProcessor, GestureListener {
 	protected void stopUnits() {
 		synchronized (WorldData.moveunits) {
 			for (Unit u : CommandData.checkedUnits) {
-				if (u == null || u.health <= 0)
+				if (u == null || u.health <= 0) {
 					continue;
+				}
 				u.speedX = 0;
 				u.speedY = 0;
 				u.targetX = u.x;
@@ -318,8 +329,9 @@ public abstract class Input implements InputProcessor, GestureListener {
 
 	/** 框选指示（前处理渲染回调）：拖拽中画选择矩形。 */
 	public void drawBoxSel() {
-		if (!boxDragging)
+		if (!boxDragging) {
 			return;
+		}
 		Vec2 end = selEndWorld();
 		float minX = Math.min(boxX1, end.x), maxX = Math.max(boxX1, end.x);
 		float minY = Math.min(boxY1, end.y), maxY = Math.max(boxY1, end.y);

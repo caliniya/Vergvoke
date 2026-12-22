@@ -1,12 +1,10 @@
-package caliniya.vergvoke.world.blocks.production;
+package caliniya.vergvoke.type.type.block.production;
 
-import arc.struct.Ar;
-
-import caliniya.vergvoke.base.ecs.Building;
-import caliniya.vergvoke.base.type.TeamType;
-import caliniya.vergvoke.type.def.craft.recipe.Recipe;
-import caliniya.vergvoke.type.def.craft.recipe.RecipeStack;
-import caliniya.vergvoke.type.type.BuildingType;
+import arc.struct.*;
+import caliniya.vergvoke.base.ecs.*;
+import caliniya.vergvoke.base.type.*;
+import caliniya.vergvoke.type.def.craft.recipe.*;
+import caliniya.vergvoke.type.type.*;
 
 /** 工厂:生产建筑配置载体(行为在 {@code CraftComp}),建筑从配方组里选一条工作。 */
 public class Factory extends BuildingType {
