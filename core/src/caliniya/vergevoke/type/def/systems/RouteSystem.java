@@ -1,19 +1,14 @@
 package caliniya.vergevoke.type.def.systems;
 
-import arc.struct.Ar;
-
+import arc.struct.*;
 import caliniya.vergevoke.annotation.Annotations.*;
-import caliniya.vergevoke.base.ecs.Unit;
-import caliniya.vergevoke.game.data.WorldData;
+import caliniya.vergevoke.base.ecs.*;
+import caliniya.vergevoke.game.data.*;
 import caliniya.vergevoke.system.System;
 
 /**
- * 导航系统：nav 线程上的薄调度层——快照 moveunits，逐单位调用组件的导航更新 （算路径、给速度向量；逻辑本体在
- * {@code RouteComp} 的 @Updata 里）。
  *
- * <p>
- * 实例由生成的 {@code Systems.startThreads()} 创建并起独立线程（60TPS）； 到达 / 不可达后把实体摘出
- * moveunits（组件源码里拿不到实体引用，只能在这里摘）。
+ * 在后台并行的专用导航线程
  */
 @ThreadDef(name = "route")
 @SystemDef(name = "RouteSystem", thread = "route", index = 1)

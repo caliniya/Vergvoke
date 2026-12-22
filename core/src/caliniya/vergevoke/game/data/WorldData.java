@@ -67,7 +67,6 @@ public class WorldData {
 		if (!block.canPlace(tx, ty, angle)) return null;
 		Building b = block.create(team, tx, ty, angle);
 		placeTiles(b);
-		// 容器注册：渲染/更新/索敌全走 EntityArs.Building，漏了建筑就会"消失"
 		EntityArs.Building.add(b);
 		return b;
 	}
