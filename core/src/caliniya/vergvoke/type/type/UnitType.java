@@ -21,8 +21,8 @@ import caliniya.vergvoke.game.data.*;
 import caliniya.vergvoke.type.*;
 import caliniya.vergvoke.type.ability.*;
 import caliniya.vergvoke.type.ai.*;
-import caliniya.vergvoke.type.module.*;
 import caliniya.vergvoke.type.ai.task.*;
+import caliniya.vergvoke.type.module.*;
 import caliniya.vergvoke.ui.*;
 
 @SuppressWarnings({"unused"})
@@ -199,9 +199,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		u.path = null;
 		u.pathIndex = 0;
 		u.pathed = false;
-		// AI 原型拷贝：对象池复用也每次重赋（上个实例可能还挂在旧计划上，不能串）
 		u.ai = AIPool.obtain(ai);
-		// 物品模块：reset 会置空 item，这里重建并塞初始 100 Ge（建造消耗由 BuildAI 扣）
 		if (u.item == null && itemCap > 0) {
 			u.item = new ItemModule(itemCap);
 			u.item.addItem(Items.Ge, 100);
@@ -210,10 +208,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		u.x = x;
 		u.y = y;
 		u.id = Entities.assignID();
-		// 运行时状态：对象池复用时不托底的话，上一个单位的残留会串到新单位身上
-		// （这些字段在 StateComp 里只有声明初始化，而复用是不跑构造的）
 		u.isSelected = false;
-		// 单位级索敌半径默认取武器最大射程（无武器回落默认 400f）
 		float maxRange = 0f;
 		for (WeaponType wt : weapons) {
 			maxRange = Math.max(maxRange, wt.range);

@@ -1,10 +1,8 @@
 package caliniya.vergvoke.type.def.comps;
 
-import arc.util.io.Reads;
-import arc.util.io.Writes;
-
+import arc.util.io.*;
 import caliniya.vergvoke.annotation.Annotations.*;
-import caliniya.vergvoke.base.type.TeamType;
+import caliniya.vergvoke.base.type.*;
 
 @Component(name = "State", index = 1, proc = "main")
 public class StateComp {
@@ -16,16 +14,21 @@ public class StateComp {
 	@Import
 	public TeamType team;
 
+	@Import
+	public int id;
+
 	/** 组件里有 @Save 字段就不能再用 @Write/@Read，所以选中位 + 阵营一起走方法式序列化。 */
 	@Write
 	public void write(Writes w) {
 		w.bool(isSelected);
+		w.i(id);
 		w.b((byte) (team == null ? -1 : team.ordinal()));
 	}
 
 	@Read
 	public void read(Reads r) {
 		isSelected = r.bool();
+		id = r.i();
 		int ord = r.b();
 		TeamType[] values = TeamType.values();
 		team = (ord >= 0 && ord < values.length) ? values[ord] : null;

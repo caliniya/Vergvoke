@@ -53,7 +53,7 @@ public interface EntityType {
 
 	void draw(Entity<?, ?> entity);
 
-	public default void kill(Entity<?, ?> entity) {
+	default void kill(Entity<?, ?> entity) {
 		entity.remove();
 	}
 

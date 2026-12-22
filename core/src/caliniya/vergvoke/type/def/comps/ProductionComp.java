@@ -1,38 +1,43 @@
 package caliniya.vergvoke.type.def.comps;
 
-import caliniya.vergvoke.annotation.Annotations.Component;
-import caliniya.vergvoke.annotation.Annotations.Updata;
-import caliniya.vergvoke.base.api.EntityType;
+import caliniya.vergvoke.annotation.Annotations.*;
+import caliniya.vergvoke.base.api.*;
 import caliniya.vergvoke.base.game.Entity;
-import caliniya.vergvoke.base.type.TeamType;
+import caliniya.vergvoke.base.type.*;
 
 /** 通用内部生产进度。数量上限、绑定关系和产物特化数据由实体类型自行管理。 */
 @Component(name = "Production", index = 13, proc = "main")
 public class ProductionComp {
-    /** 要生产的实体类型；null 表示当前没有生产目标。 */
-    public EntityType product;
-    /** 生产速度，单位为实体/秒。 */
-    public float productionSpeed;
-    /** 当前生产进度，单位为实体数量。 */
-    public float productionProgress;
+	/** 要生产的实体类型；null 表示当前没有生产目标。 */
+	public EntityType product;
+	/** 生产速度，单位为实体/秒。 */
+	public float productionSpeed;
+	/** 当前生产周期进度，达到 1 时立即完成并生成实体。 */
+	public float productionProgress;
+	/// 当前是否可以生产,为真时会一直尝试生产
+	public boolean canProduction;
 
-    @Updata
-    public void update(float delta) {
-        if (product != null && productionSpeed > 0f) {
-            productionProgress += productionSpeed * delta / 60f;
-        }
-    }
+	@Import
+	public float x;
 
-    /** 取出一个已完成的生产额度。 */
-    public boolean consume() {
-        if (productionProgress < 1f) return false;
-        productionProgress -= 1f;
-        return true;
-    }
+	@Import
+	public float y;
 
-    /** 消耗一个完整生产额度并创建目标实体；绑定和数量限制由调用方负责。 */
-    public Entity<?, ?> produce(TeamType team, float x, float y) {
-        if (product == null || !consume()) return null;
-        return product.create(team, x, y);
-    }
+	@Import
+	public TeamType team;
+
+	@Import
+	public EntityData data;
+
+
+	@Updata
+	public void update(float delta) {
+		if (product == null) return;
+		if (canProduction) {
+			productionProgress = Math.min(1f, productionProgress + productionSpeed * delta / 60f);
+		} else if (productionProgress >= 1f) {
+			Entity<?, ?> entity = product.create(team, x, y);
+			data.setInt(1, entity.id);
+		}
+	}
 }
