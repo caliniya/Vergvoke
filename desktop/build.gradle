@@ -3,7 +3,7 @@ sourceSets.main.java.srcDirs = [ "src/" ]
 sourceSets.main.java.srcDir "$buildDir/generated/sources/annotationProcessor/java/main"
 sourceSets.main.resources.srcDirs = ["../assets"]
 
-project.ext.mainClassName = "caliniya.vergvoke.DesktopLauncher"
+project.ext.mainClassName = "caliniya.vergevoke.DesktopLauncher"
 project.ext.assetsDir = new File("../assets")
 
 import org.gradle.internal.os.OperatingSystem
@@ -35,7 +35,7 @@ tasks.register('DEV', JavaExec) {
     // 强制 JVM 以 UTF-8 输出，避免 Windows 控制台中文乱码
     jvmArgs += ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-Dconsole.encoding=UTF-8"]
     // 开发时数据目录固定到 build/run-data（发布包才用 <程序目录>/data）
-    jvmArgs += ["-Dvergvoke.datadir=${buildDir}/run-data".toString()]
+    jvmArgs += ["-DVergevoke.datadir=${buildDir}/run-data".toString()]
         if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
         // Required to run on macOS
         jvmArgs += "-XstartOnFirstThread"

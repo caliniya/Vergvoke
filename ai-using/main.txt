@@ -24,9 +24,9 @@
 
 尽可能遵守note中的要求
 
-## 包结构 (core/src/caliniya/vergvoke)
+## 包结构 (core/src/caliniya/vergevoke)
 
-根目录:`Vergvoke`(ApplicationCore 入口)、`Init`(基础系统初始化)。
+根目录:`Vergevoke`(ApplicationCore 入口)、`Init`(基础系统初始化)。
 
 **base/ —— 基础设施**
 | 包 | 内容 |
@@ -104,7 +104,7 @@
 ## 三个要点
 
 - **组件与实体是生成物**:`base.ecs` 由 `annotation` 模块在编译期生成,源码里没有;改动走 `type.def` 下的 `@Component`/`@Entity`。
-- **帧序**:`Systems.updateAll` = `e.sync()`(热量/能量/能力)→ 组件系统(按 index)→ `e.update()`。入口 `Vergvoke.update` → `Game.update`,仅 `Game.inGame && !focusPaused` 时跑。
+- **帧序**:`Systems.updateAll` = `e.sync()`(热量/能量/能力)→ 组件系统(按 index)→ `e.update()`。入口 `Vergevoke.update` → `Game.update`,仅 `Game.inGame && !focusPaused` 时跑。
 - **销毁只在主线程**:后台线程(BulletProcess/RouteSystem)判死只能 `Entities.markDead` 登记,由 `GameProcess` 统一销毁。
 
 ## 编辑器占位与移动

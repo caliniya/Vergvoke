@@ -36,4 +36,4 @@ jobs:
       uses: softprops/action-gh-release@v2
       if: startsWith(github.ref, 'refs/tags/')
       with:
-        files: android/build/outputs/apk/debug/android-debug.apk,android-old/build/outputs/apk/debug/android-old-debug.apk,desktop/build/output/Vergvoke-1.0.jar
+        files: android/build/outputs/apk/debug/android-debug.apk,android-old/build/outputs/apk/debug/android-old-debug.apk,desktop/build/output/Vergevoke-1.0.jar

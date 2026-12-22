@@ -1,21 +1,21 @@
 {
-    // 使用 IntelliSense 了解相关属性。 
-    // 悬停以查看现有属性的描述。
-    // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "jdk",
-            "request": "launch",
-            "name": "启动",
-            "mainClass": "caliniya.vergvoke.DesktopLauncher",
-            "args": null,
-            "cwd": "${workspaceFolder}",
-            "vmArgs": [
-                "-Dsun.stdout.encoding=UTF-8",
-                "-Dvergvoke.datadir=${workspaceFolder}/desktop/build/run-data"
-            ],
-            "console": "internalConsole"
-        },
-    ]
+  // 使用 IntelliSense 了解相关属性。
+  // 悬停以查看现有属性的描述。
+  // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "jdk",
+      "request": "launch",
+      "name": "启动",
+      "mainClass": "caliniya.vergevoke.DesktopLauncher",
+      "args": null,
+      "cwd": "${workspaceFolder}",
+      "vmArgs": [
+        "-Dsun.stdout.encoding=UTF-8",
+        "-DVergevoke.datadir=${workspaceFolder}/desktop/build/run-data"
+      ],
+      "console": "internalConsole"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-# Vergvoke (also know as "十一舰队)
+# Vergevoke (also know as "十一舰队)
 
 A real-time strategy and automation game built with Arc (yes, it's Anuken's Arc).(really?)
 

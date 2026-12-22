@@ -3,15 +3,15 @@
   "tasks": [
     {
       "type": "gradle",
-      "id": "d:\\project\\Vergvokedesktop:builddesktop",
+      "id": "d:\\project\\Vergevokedesktop:builddesktop",
       "script": "desktop:build",
       "description": "Assembles and tests this project.",
       "group": "build",
       "project": "desktop",
-      "buildFile": "D:\\project\\Vergvoke\\desktop\\build.gradle",
-      "rootProject": "Vergvoke",
-      "projectFolder": "d:\\project\\Vergvoke",
-      "workspaceFolder": "d:\\project\\Vergvoke",
+      "buildFile": "D:\\project\\Vergevoke\\desktop\\build.gradle",
+      "rootProject": "Vergevoke",
+      "projectFolder": "d:\\project\\Vergevoke",
+      "workspaceFolder": "d:\\project\\Vergevoke",
       "args": "",
       "javaDebug": false,
       "problemMatcher": [
@@ -21,7 +21,7 @@
     },
     {
       "type": "gradle",
-      "id": "d:\\project\\Vergvokedesktop:assembledesktop",
+      "id": "d:\\project\\Vergevokedesktop:assembledesktop",
       "script": "desktop:assemble",
       "description": "Assembles the outputs of this project.",
       "group": {
@@ -29,10 +29,10 @@
         "isDefault": true
       },
       "project": "desktop",
-      "buildFile": "D:\\project\\Vergvoke\\desktop\\build.gradle",
-      "rootProject": "Vergvoke",
-      "projectFolder": "d:\\project\\Vergvoke",
-      "workspaceFolder": "d:\\project\\Vergvoke",
+      "buildFile": "D:\\project\\Vergevoke\\desktop\\build.gradle",
+      "rootProject": "Vergevoke",
+      "projectFolder": "d:\\project\\Vergevoke",
+      "workspaceFolder": "d:\\project\\Vergevoke",
       "args": "",
       "javaDebug": false,
       "problemMatcher": [

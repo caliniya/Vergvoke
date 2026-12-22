@@ -1,0 +1,140 @@
+package caliniya.vergevoke.io;
+
+import arc.*;
+import arc.files.*;
+import arc.func.*;
+import arc.struct.*;
+import arc.util.*;
+import arc.util.io.*;
+import caliniya.vergevoke.map.*;
+
+import java.io.*;
+import java.util.concurrent.*;
+
+public class GameIO {
+
+	public static final String MAGIC = "VEAC";
+	/** v2:CraftComp 序列化改为 @Write(配方组 current + progress),建筑写入布局变化,旧档不兼容 */
+	public static final int SAVE_VERSION = 2;
+
+	private static final BlockingQueue<Runnable> ioQueue = new LinkedBlockingQueue<>();
+	private static volatile Thread ioThread;
+
+	/** 确保后台 IO 线程已启动（线程安全，懒加载）。 */
+	private static void ensureIoThread() {
+		if (ioThread != null) {
+			return;
+		}
+		synchronized (GameIO.class) {
+			if (ioThread != null) {
+				return;
+			}
+			Thread t = new Thread(
+					() -> {
+						while (true) {
+							Runnable task;
+							try {
+								task = ioQueue.take(); // 队列空时阻塞等待
+							} catch (InterruptedException e) {
+								Thread.currentThread().interrupt();
+								break; // 被中断则退出线程
+							}
+							try {
+								task.run();
+							} catch (Throwable err) {
+								Log.err("IO task failed", err);
+							}
+						}
+					},
+					"Vergevoke-IO");
+			t.setDaemon(true);
+			t.start();
+			ioThread = t;
+		}
+	}
+
+	/** 把一个任务丢进后台 IO 线程执行。 */
+	public static void submitIo(Runnable task) {
+		ensureIoThread();
+		ioQueue.add(task);
+	}
+
+	// ==================== 元数据读取 ====================
+
+	/** 快速读取存档头，返回 Map 元数据对象（不加载游戏数据） */
+	public static Map readMeta(Fi file) {
+		try (DataInputStream stream = new DataInputStream(file.read())) {
+			Reads r = new Reads(stream);
+			String magic = new String(r.b(4));
+			if (!magic.equals(MAGIC)) {
+				return null;
+			}
+			int ver = r.i();
+			int w = r.i();
+			int h = r.i();
+			StringMap tags = new StringMap();
+			int tagCount = r.s();
+			for (int i = 0; i < tagCount; i++) {
+				tags.put(r.str(), r.str());
+			}
+			return new Map(file, w, h, tags, true);
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	public static void save(Fi file) {
+		save(file, null);
+	}
+
+	/**
+	 * 将DataIO的数据写入磁盘
+	 *
+	 * <p>
+	 * 指定文件路径
+	 */
+	public static void save(Fi file, Cons<byte[]> con) {
+		if (!DataIO.copyed) return;
+		byte[] bytes = DataIO.data;
+		submitIo(() -> {
+			write(file, bytes);
+			if (con != null) Core.app.post(() -> con.get(bytes));
+		});
+	}
+
+	/** 在 IO 线程直接落盘，后续读档不会抢在写入前。 */
+	static void write(Fi file, byte[] bytes) {
+		try {
+			file.writeBytes(bytes);
+			Log.info("Save success - @", file.absolutePath());
+		} catch (Throwable e) {
+			Log.err("Save failed", e);
+		}
+	}
+
+	public static void load(Fi file) {
+		load(file, null);
+	}
+
+	// 从指定文件将数据加载到内存
+	public static void load(Fi file, Cons<byte[]> onData) {
+		submitIo(
+				() -> {
+					byte[] bytes;
+					try {
+						bytes = file.readBytes();
+						DataIO.data = bytes;
+						DataIO.loaded = true;
+					} catch (Throwable e) {
+						Log.err("Load read failed", e);
+						DataIO.data = null;
+						DataIO.loaded = false;
+						if (onData != null) Core.app.post(() -> onData.get(null));
+						return;
+					}
+					if (onData != null) {
+						Core.app.post(() -> onData.get(bytes));
+					}
+				});
+	}
+}

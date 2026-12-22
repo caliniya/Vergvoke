@@ -20,7 +20,7 @@ allprojects {
 
     version = '1.0'
     ext {
-        appName = "Vergvoke"
+        appName = "Vergevoke"
         versionCode = 1
         version = '1.0'
     }

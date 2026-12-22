@@ -20,7 +20,7 @@ repositories{
 }
 
 android {
-    namespace "caliniya.vergvoke"
+    namespace "caliniya.vergevoke"
     buildToolsVersion "34.0.0"
     compileSdkVersion 34
     sourceSets {
@@ -39,7 +39,7 @@ android {
     }
     defaultConfig {
         multiDexEnabled false
-        applicationId "caliniya.vergvoke.old"
+        applicationId "caliniya.vergevoke.old"
         minSdkVersion 14
         targetSdkVersion 34
         versionCode rootProject.ext.versionCode
@@ -117,7 +117,7 @@ tasks.register('run', Exec) {
     }
 
     def adb = path + "/platform-tools/adb"
-    commandLine "$adb", 'shell', 'am', 'start', '-n', 'caliniya.vergvoke/caliniya.vergvoke.AndroidLauncher'
+    commandLine "$adb", 'shell', 'am', 'start', '-n', 'caliniya.vergevoke.old/caliniya.vergevoke.AndroidLauncher'
 }
 
 // 在 minifyDebugWithR8 任务之前检查
