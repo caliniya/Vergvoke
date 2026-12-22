@@ -55,6 +55,10 @@
 |----|------|
 | type | `Weapon`(武器实例)、`Bullet`(子弹实例)、`Item`(物品栈)、`Enhancement`(强化模组实例) |
 | type.type | 类型载体:`UnitType`/`BuildingType`/`ItemType`/`LiquidType`/`BulletType`/`WeaponType` |
+| type.type.block.defence | `Turret`(炮塔建筑类型) |
+| type.type.block.function | `Container`(独立仓库) |
+| type.type.block.mine | `MineGCS`(采矿无人机基站) |
+| type.type.block.production | `Factory`(生产建筑类型) |
 | type.ability | `Ability` 基类 + `HeatAbility`/`ShieldAbility`/`ShieldFieldAbility` |
 | type.ability.api | `Shield`/`ForceField`(能力接口) |
 | type.enhance | `EnhancementType`(强化模组类型) |
@@ -73,9 +77,6 @@
 | 包 | 内容 |
 |----|------|
 | world | `World`(瓦片/区块/建筑索引)、`Floor`(地板)、`ENVBlock`(环境方块) |
-| world.blocks | (无直接类) |
-| world.blocks.defence | `Turret`(炮塔建筑类型) |
-| world.blocks.production | `Factory`(生产建筑类型) |
 | world.stars | `StarMap`/`StarNode`/`StarRoad`/`Universe`(星域与宇宙视图) |
 
 **system/ —— 系统与驱动**
