@@ -62,8 +62,6 @@ android {
 
 dependencies{
         implementation project(":core")
-        coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
-        
         // Arc Android 特定模块
         implementation "com.github.caliniya.Arc:backend-android:$arcVersion"
         natives "com.github.caliniya.Arc:natives-android:$arcVersion"
