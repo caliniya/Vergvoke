@@ -88,18 +88,9 @@ public class MinerAI extends AI {
 			}
 			return;
 		}
-		float x = (oreX + 0.5f) * WorldData.TILE_SIZE, y = (oreY + 0.5f) * WorldData.TILE_SIZE;
-		if (Mathf.dst2(u.x, u.y, x, y) <= u.mineRange * u.mineRange) {
-			stop(u);
-			if (u.currentTask instanceof MoveTask task) {
-				task.finish();
-			}
-			if (!(u.currentTask instanceof MineTask) && !(u.pendingTask instanceof MineTask)) {
-				MineTask task = AITaskPool.obtain(MineTask.class).setTarget(oreX, oreY);
-				u.submitTask(task.ready());
-			}
-		} else {
-			move(u, x, y);
+		if (!(u.currentTask instanceof MineTask) && !(u.pendingTask instanceof MineTask)) {
+			MineTask task = AITaskPool.obtain(MineTask.class).setTarget(oreX, oreY, true);
+			u.submitTask(task.ready());
 		}
 	}
 
