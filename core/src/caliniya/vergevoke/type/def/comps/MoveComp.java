@@ -1,6 +1,7 @@
 package caliniya.vergevoke.type.def.comps;
 
 import arc.math.geom.*;
+import arc.math.Angles;
 import caliniya.vergevoke.annotation.Annotations.*;
 import arc.struct.*;
 
@@ -37,6 +38,9 @@ public class MoveComp {
 
 	/** 位置变了、需要把新坐标写回空间索引（外部系统处理完自己清掉） */
 	public boolean velocityDirty = true;
+
+	/** 旋转速度（度/帧），由单位类型复制。 */
+	public float rotationSpeed = 1f;
 
 	/** 当前坐标（与 Entity 基类同名字段，处理器去重后实体用基类那一份；@Save 用于存档恢复位置） */
 	@Save(index = 1)
@@ -89,6 +93,9 @@ public class MoveComp {
 		}
 
 		moving = x != ox || y != oy;
+		if (moving) {
+			rotation = Angles.moveToward(rotation, angle, rotationSpeed * delta);
+		}
 
 		// 移动过的单位在这里标脏（与初始化无关的运行时语义），GameProcess 才会把新坐标写回四叉树——
 		// 否则移动过的单位永远选不中（选中/索敌都走四叉树 intersect）

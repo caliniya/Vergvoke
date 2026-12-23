@@ -132,7 +132,6 @@ public abstract class Entity<T extends ContentType & EntityType, E extends Entit
 	}
 
 	public abstract void update(float delta);
-
 	public void draw() {
 		if (type == null) {
 			return;

@@ -1,9 +1,9 @@
 package caliniya.vergevoke.type.ai.task;
 
-import arc.math.Angles;
 import arc.math.Mathf;
 import caliniya.vergevoke.base.ecs.Unit;
 import caliniya.vergevoke.game.data.WorldData;
+import caliniya.vergevoke.game.data.UnitMovement;
 
 /** 通过导航移动到目标点，并在到达后转向指定角度。 */
 public class MoveTask extends AITask {
@@ -36,26 +36,13 @@ public class MoveTask extends AITask {
 			unit.y = targetY;
 			unit.speedX = 0f;
 			unit.speedY = 0f;
-
-			float rotationSpeed = unit.type == null ? 1f : unit.type.rotationSpeed;
-			unit.rotation = Angles.moveToward(unit.rotation, targetRotation, rotationSpeed * delta);
-			if (Angles.angleDist(unit.rotation, targetRotation) <= 0.5f) {
-				unit.rotation = targetRotation;
-				removeFromRoute(unit);
-				finish();
-			}
+			removeFromRoute(unit);
+			finish();
 		}
 	}
 
 	private void submitRoute(Unit unit) {
-		synchronized (WorldData.moveunits) {
-			unit.targetX = targetX;
-			unit.targetY = targetY;
-			unit.path = null;
-			unit.pathIndex = 0;
-			unit.pathed = false;
-			if (!WorldData.moveunits.array.contains(unit)) WorldData.moveunits.add(unit);
-		}
+		UnitMovement.move(unit, targetX, targetY);
 	}
 
 	private void removeFromRoute(Unit unit) {

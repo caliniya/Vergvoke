@@ -3,6 +3,7 @@ package caliniya.vergevoke.type.ai.task;
 import caliniya.vergevoke.base.ecs.Unit;
 import caliniya.vergevoke.game.data.RouteData;
 import caliniya.vergevoke.game.data.WorldData;
+import caliniya.vergevoke.game.data.UnitMovement;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import caliniya.vergevoke.world.World;
@@ -80,14 +81,7 @@ public class MineTask extends AITask {
 				&& (unit.path != null || unit.pathed || Mathf.dst2(unit.x, unit.y, moveTarget.x, moveTarget.y) > 4f)) {
 			return true;
 		}
-		synchronized (WorldData.moveunits) {
-			unit.targetX = moveTarget.x;
-			unit.targetY = moveTarget.y;
-			unit.path = null;
-			unit.pathIndex = 0;
-			unit.pathed = false;
-			if (!WorldData.moveunits.array.contains(unit)) WorldData.moveunits.add(unit);
-		}
+		UnitMovement.move(unit, moveTarget.x, moveTarget.y);
 		return true;
 	}
 

@@ -1,9 +1,9 @@
 package caliniya.vergevoke.type.ai.task;
 
-import arc.math.Angles;
 import caliniya.vergevoke.base.ecs.Unit;
 import caliniya.vergevoke.type.Weapon;
 import caliniya.vergevoke.game.data.WorldData;
+import caliniya.vergevoke.game.data.UnitMovement;
 import arc.math.Mathf;
 
 /** 命令单位所有武器持续瞄准并射击指定坐标，可选地同时移动到目标点。 */
@@ -46,31 +46,19 @@ public class FireTask extends AITask {
 		}
 		if (!move) return;
 		if (!routeSubmitted && !moveComplete) {
-			synchronized (WorldData.moveunits) {
-				unit.targetX = moveX;
-				unit.targetY = moveY;
-				unit.path = null;
-				unit.pathIndex = 0;
-				unit.pathed = false;
-				if (!WorldData.moveunits.array.contains(unit)) WorldData.moveunits.add(unit);
-			}
+			UnitMovement.move(unit, moveX, moveY);
 			routeSubmitted = true;
 		}
 		if (!moveComplete && Mathf.dst2(unit.x, unit.y, moveX, moveY) <= moveArriveRange * moveArriveRange) {
 			unit.x = moveX;
 			unit.y = moveY;
-			unit.rotation = Angles.moveToward(unit.rotation, moveRotation,
-					(unit.type == null ? 1f : unit.type.rotationSpeed) * delta);
-			if (Angles.angleDist(unit.rotation, moveRotation) <= 0.5f) {
-				unit.rotation = moveRotation;
-				synchronized (WorldData.moveunits) {
-					WorldData.moveunits.remove(unit);
-					unit.speedX = unit.speedY = 0f;
-					unit.path = null;
-					unit.pathed = false;
-				}
-				moveComplete = true;
+			synchronized (WorldData.moveunits) {
+				WorldData.moveunits.remove(unit);
+				unit.speedX = unit.speedY = 0f;
+				unit.path = null;
+				unit.pathed = false;
 			}
+			moveComplete = true;
 		}
 	}
 

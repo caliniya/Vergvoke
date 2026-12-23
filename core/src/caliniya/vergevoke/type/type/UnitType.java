@@ -181,6 +181,7 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		u.size = size;
 		u.speedt = speedt;
 		u.speed = speed;
+		u.rotationSpeed = rotationSpeed;
 		u.sizet = sizet;
 		u.flying = flying;
 		u.capability = Mathf.clamp(capability, 0, RouteData.MAX_CAPABILITY);

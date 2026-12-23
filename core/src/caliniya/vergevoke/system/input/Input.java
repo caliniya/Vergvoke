@@ -296,16 +296,7 @@ public abstract class Input implements InputProcessor, GestureListener {
 				continue;
 			}
 
-			// 直接改字段：RouteSystem 每帧重算，pathed=false 触发重新寻路
-			synchronized (WorldData.moveunits) {
-				u.targetX = dst.x;
-				u.targetY = dst.y;
-				u.pathed = false;
-				u.path = null;
-				if (!WorldData.moveunits.array.contains(u)) {
-					WorldData.moveunits.add(u);
-				}
-			}
+			UnitMovement.move(u, dst.x, dst.y);
 		}
 	}
 
