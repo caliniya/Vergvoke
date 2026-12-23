@@ -13,7 +13,6 @@ import caliniya.vergevoke.type.type.block.function.*;
 import caliniya.vergevoke.world.*;
 import caliniya.vergevoke.world.enverment.*;
 
-/** 避敌 → 选择低库存矿物 → 采矿 → 运回友军仓库。 */
 @AIType
 public class MinerAI extends AI {
 
@@ -35,13 +34,12 @@ public class MinerAI extends AI {
 		if (ordered || world == null || u.type == null || u.health <= 0f || u.team == null || u.item == null) {
 			return;
 		}
-		float radius = Math.max(0f, u.perception);
 		flee.setZero();
 		fallback.setZero();
 		enemies = 0;
-		if (u.flying && radius > 0f) {
-			EntityArs.Unit.intersect(u.x - radius, u.y - radius, radius * 2f, radius * 2f, e -> danger(u, e, radius));
-			EntityArs.Building.intersect(u.x - radius, u.y - radius, radius * 2f, radius * 2f, e -> danger(u, e, radius));
+		if (u.perception > 0f) {
+			EntityArs.Unit.intersect(u.x - u.perception, u.y - u.perception, u.perception * 2f, u.perception * 2f, e -> danger(u, e, u.perception));
+			EntityArs.Building.intersect(u.x - u.perception, u.y - u.perception, u.perception * 2f, u.perception * 2f, e -> danger(u, e, u.perception));
 		}
 		if (enemies > 0) {
 			retreating = true;
@@ -52,7 +50,7 @@ public class MinerAI extends AI {
 			if (flee.isZero()) {
 				flee.set(1f, 0f);
 			}
-			flee.setLength(radius).add(u.x, u.y);
+			flee.setLength(u.perception).add(u.x, u.y);
 			move(u, flee.x, flee.y);
 			return;
 		}

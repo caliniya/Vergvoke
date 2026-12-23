@@ -1,9 +1,8 @@
 package caliniya.vergevoke.type.ai.task;
 
-import arc.struct.ObjectMap;
-import arc.util.pooling.Pool;
+import arc.struct.*;
+import arc.util.pooling.*;
 
-/** 统一的 AI 任务对象池，按任务运行时类型保存对象池。 */
 public final class AITaskPool {
 	private static final ObjectMap<Class<?>, Pool<?>> pools = new ObjectMap<>();
 

@@ -1,4 +1,4 @@
 package caliniya.vergevoke.type.ai.task;
 
-public class DepositTask {
+public class DepositTask extends AITask {
 }
