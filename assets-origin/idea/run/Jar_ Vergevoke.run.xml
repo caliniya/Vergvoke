@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-    <configuration default="false" name="运行: 桌面端" type="JarApplication">
+    <configuration default="false" name="Jar: Vergevoke" type="JarApplication">
         <option name="JAR_PATH" value="$PROJECT_DIR$/desktop/build/output/Vergevoke-1.0.jar"/>
         <option name="VM_PARAMETERS" value="-Dsun.stdout.encoding=UTF-8, -DVergevoke.datadir=desktop/build/run-data"/>
         <option name="WORKING_DIRECTORY" value="D:\project\Vergevoke"/>
