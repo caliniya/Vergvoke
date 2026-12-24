@@ -249,7 +249,13 @@ public class EntityAr<T extends QuadTreeObject> implements Iterable<T> {
 
 	/** 矩形范围查询，通过回调消费每个命中的实体。  <pre>{@code group.intersect(x, y, w, h, entity -> { // 处理每个命中的 entity }); }</pre> */
 	public void intersect(float x, float y, float w, float h, Cons<T> out) {
-		intersect(x, y, w, h, e -> true, out);
+		readLock.lock();
+		try {
+			if (array.isEmpty()) return;
+			tree.intersect(x, y, w, h, out);
+		} finally {
+			readLock.unlock();
+		}
 	}
 
 	/** 矩形范围查询 + 过滤:只把命中且满足谓词的实体交给 out。 */

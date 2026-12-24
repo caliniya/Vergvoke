@@ -766,13 +766,21 @@ public class RouteData {
 	}
 
 	public static Vec2 nearestPassable(float wx, float wy, int unitSize, int capability) {
+		Vec2 out = new Vec2();
+		return nearestPassable(wx, wy, unitSize, capability, out) ? out : null;
+	}
+
+	/** 将就近可通行点写入 out，避免高频查询创建 Vec2。 */
+	public static boolean nearestPassable(float wx, float wy, int unitSize, int capability, Vec2 out) {
+		if (out == null) return false;
 		int tx = (int) (wx / WorldData.TILE_SIZE);
 		int ty = (int) (wy / WorldData.TILE_SIZE);
 		int cap = Mathf.clamp(capability, 0, MAX_CAPABILITY);
 		NavLayer layer = layers[cap];
 
 		if (isPassable(layer, tx, ty, unitSize)) {
-			return new Vec2(tx * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f, ty * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f);
+			out.set(tx * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f, ty * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f);
+			return true;
 		}
 
 		// 环形搜索：半径 1..8，第一圈命中即返回（最近）
@@ -799,10 +807,11 @@ public class RouteData {
 				}
 			}
 			if (bx >= 0) {
-				return new Vec2(bx * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f, by * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f);
+				out.set(bx * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f, by * WorldData.TILE_SIZE + WorldData.TILE_SIZE / 2f);
+				return true;
 			}
 		}
-		return null;
+		return false;
 	}
 
 	/**

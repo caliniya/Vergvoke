@@ -18,6 +18,8 @@ public class GameProcess extends caliniya.vergevoke.system.System<GameProcess> {
 	public Ar<Building> deadBuildings;
 	/** 待销毁实体（伤害结算可能在后台线程登记，真正的销毁只在这里做）。 */
 	public Ar<Entity<?, ?>> freshKilled;
+	/** 位置变化的单位列表，跨帧复用，避免每帧分配数组。 */
+	private final Ar<Unit> moved = new Ar<>(false, 64);
 
 	@Override
 	public GameProcess init() {
@@ -42,7 +44,7 @@ public class GameProcess extends caliniya.vergevoke.system.System<GameProcess> {
 		Teams.update();
 
 		// 读锁遍历执行逻辑（update 只更新位置字段，不写四叉树，避免读锁内写锁死锁）
-		Ar<Unit> moved = new Ar<>();
+		moved.clear();
 		EntityArs.Unit.each(
 				u -> {
 					if (u == null) {

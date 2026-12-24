@@ -46,7 +46,8 @@ public class Teams {
 			data.storage.add(b);
 			data.storageCapacity += b.item.capacity;
 			data.storageUsed += b.item.total();
-			for (var item : Contents.items) {
+			for (int i = 0; i < Contents.items.length; i++) {
+				var item = Contents.items[i];
 				int count = b.item.getAmount(item);
 				if (count > 0) {
 					data.stored.put(item, (int) Math.min(Integer.MAX_VALUE, (long) data.stored(item) + count));

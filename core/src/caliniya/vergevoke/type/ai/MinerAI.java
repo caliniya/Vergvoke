@@ -1,5 +1,6 @@
 package caliniya.vergevoke.type.ai;
 
+import arc.func.*;
 import arc.math.*;
 import arc.math.geom.*;
 import caliniya.vergevoke.annotation.Annotations.*;
@@ -22,6 +23,10 @@ public class MinerAI extends AI {
 	private final Vec2 flee = new Vec2(), fallback = new Vec2();
 	private int enemies;
 	private final Vec2 dst = new Vec2();
+	private Unit scanUnit;
+	private float scanRadius;
+	private final Cons<Unit> dangerUnitConsumer = this::dangerUnit;
+	private final Cons<Building> dangerBuildingConsumer = this::dangerBuilding;
 
 	@Override
 	public boolean mainThread() {
@@ -38,8 +43,10 @@ public class MinerAI extends AI {
 		fallback.setZero();
 		enemies = 0;
 		if (u.perception > 0f) {
-			EntityArs.Unit.intersect(u.x - u.perception, u.y - u.perception, u.perception * 2f, u.perception * 2f, e -> danger(u, e, u.perception));
-			EntityArs.Building.intersect(u.x - u.perception, u.y - u.perception, u.perception * 2f, u.perception * 2f, e -> danger(u, e, u.perception));
+			scanUnit = u;
+			scanRadius = u.perception;
+			EntityArs.Unit.intersect(u.x - u.perception, u.y - u.perception, u.perception * 2f, u.perception * 2f, dangerUnitConsumer);
+			EntityArs.Building.intersect(u.x - u.perception, u.y - u.perception, u.perception * 2f, u.perception * 2f, dangerBuildingConsumer);
 		}
 		if (enemies > 0) {
 			retreating = true;
@@ -94,7 +101,17 @@ public class MinerAI extends AI {
 		}
 	}
 
-	private void danger(Unit u, Entity<?, ?> e, float radius) {
+	private void dangerUnit(Unit e) {
+		danger(e);
+	}
+
+	private void dangerBuilding(Building e) {
+		danger(e);
+	}
+
+	private void danger(Entity<?, ?> e) {
+		Unit u = scanUnit;
+		float radius = scanRadius;
 		if (e.type == null || e.health <= 0f || e.team == null || e.team == u.team
 				|| Mathf.dst2(u.x, u.y, e.x, e.y) > radius * radius) {
 			return;
@@ -154,7 +171,8 @@ public class MinerAI extends AI {
 	private void unload(Unit u, TeamData team) {
 		Building best = null;
 		float distance = Float.MAX_VALUE;
-		for (var item : Contents.items) {
+		for (int i = 0; i < Contents.items.length; i++) {
+			var item = Contents.items[i];
 			if (u.item.getAmount(item) <= 0) {
 				continue;
 			}
@@ -192,12 +210,10 @@ public class MinerAI extends AI {
 		dst.set(Mathf.clamp(x, edge, w.W * WorldData.TILE_SIZE - edge),
 				Mathf.clamp(y, edge, w.H * WorldData.TILE_SIZE - edge));
 		if (!u.flying) {
-			Vec2 p = RouteData.nearestPassable(dst.x, dst.y, Mathf.ceil(u.sizet), u.capability);
-			if (p == null) {
+			if (!RouteData.nearestPassable(dst.x, dst.y, Mathf.ceil(u.sizet), u.capability, dst)) {
 				stop(u);
 				return;
 			}
-			dst.set(p);
 		}
 		if (sameMoveTarget(u, dst.x, dst.y)) {
 			return;

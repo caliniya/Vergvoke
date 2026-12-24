@@ -1,13 +1,11 @@
 package caliniya.vergevoke.type.ai.task;
 
-import caliniya.vergevoke.base.ecs.Unit;
-import caliniya.vergevoke.game.data.RouteData;
-import caliniya.vergevoke.game.data.WorldData;
-import caliniya.vergevoke.game.data.UnitMovement;
-import arc.math.Mathf;
-import arc.math.geom.Vec2;
-import caliniya.vergevoke.world.World;
-import caliniya.vergevoke.world.enverment.Vein;
+import arc.math.*;
+import arc.math.geom.*;
+import caliniya.vergevoke.base.ecs.*;
+import caliniya.vergevoke.game.data.*;
+import caliniya.vergevoke.world.*;
+import caliniya.vergevoke.world.enverment.*;
 
 /** 在指定矿格持续采矿，直到矿格失效或单位载荷已满。 */
 public class MineTask extends AITask {
@@ -73,9 +71,8 @@ public class MineTask extends AITask {
 		moveTarget.x = Mathf.clamp(moveTarget.x, edge, world.W * WorldData.TILE_SIZE - edge);
 		moveTarget.y = Mathf.clamp(moveTarget.y, edge, world.H * WorldData.TILE_SIZE - edge);
 		if (!unit.flying) {
-			Vec2 passable = RouteData.nearestPassable(moveTarget.x, moveTarget.y, Mathf.ceil(unit.sizet), unit.capability);
-			if (passable == null) return false;
-			moveTarget.set(passable);
+			if (!RouteData.nearestPassable(moveTarget.x, moveTarget.y, Mathf.ceil(unit.sizet), unit.capability, moveTarget))
+				return false;
 		}
 		if (Mathf.dst2(unit.targetX, unit.targetY, moveTarget.x, moveTarget.y) < 1f
 				&& (unit.path != null || unit.pathed || Mathf.dst2(unit.x, unit.y, moveTarget.x, moveTarget.y) > 4f)) {

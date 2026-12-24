@@ -3,9 +3,9 @@ package caliniya.vergevoke.type.def.comps;
 import arc.func.*;
 import arc.math.*;
 import caliniya.vergevoke.annotation.Annotations.*;
+import caliniya.vergevoke.base.ecs.*;
 import caliniya.vergevoke.base.game.Entity;
 import caliniya.vergevoke.base.type.*;
-import caliniya.vergevoke.game.*;
 
 /** 索敌组件：持有并维护单位级战斗目标。update 随主线程实体更新驱动。 */
 @Component(index = 4, name = "target")
@@ -27,6 +27,12 @@ public class TargetComp {
 
 	/** 目标过滤器，null 表示不过滤。 */
 	public Boolf<Entity<?, ?>> filter;
+	private float queryX, queryY, queryRadius2;
+	private TeamType queryTeam;
+	private Entity<?, ?> queryResult;
+	private float queryMinDst2;
+	private final Cons<Unit> unitQuery = this::checkUnit;
+	private final Cons<Building> buildingQuery = this::checkBuilding;
 
 	@Import
 	public float x;
@@ -65,12 +71,33 @@ public class TargetComp {
 		if (team == null) {
 			return;
 		}
-		target = null;
-		if (filter != null) {
-			// 用适配 lambda 中转，避免 filter 的泛型实参（Entity<?,?>）与方法签名里的裸 Entity 不匹配
-			Entities.closestEnemy(team, x, y, range, e -> filter.get(e), true, e -> target = e);
-		} else {
-			target = Entities.closestEnemy(team, x, y, range, true);
+		queryX = x;
+		queryY = y;
+		queryTeam = team;
+		queryRadius2 = range * range;
+		queryMinDst2 = queryRadius2;
+		queryResult = null;
+		float r = Math.max(0f, range);
+		EntityArs.Unit.intersect(x - r, y - r, r * 2f, r * 2f, unitQuery);
+		EntityArs.Building.intersect(x - r, y - r, r * 2f, r * 2f, buildingQuery);
+		target = queryResult;
+	}
+
+	private void checkUnit(Unit entity) {
+		check(entity);
+	}
+
+	private void checkBuilding(Building entity) {
+		check(entity);
+	}
+
+	private void check(Entity<?, ?> entity) {
+		if (entity == null || entity.team == queryTeam || entity.health <= 0f
+				|| (filter != null && !filter.get(entity))) return;
+		float distance = entity.dst2Surface(queryX, queryY);
+		if (distance <= queryRadius2 && distance < queryMinDst2) {
+			queryMinDst2 = distance;
+			queryResult = entity;
 		}
 	}
 
