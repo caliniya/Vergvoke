@@ -210,13 +210,6 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 		u.y = y;
 		u.id = Entities.assignID();
 		u.isSelected = false;
-		float maxRange = 0f;
-		for (WeaponType wt : weapons) {
-			maxRange = Math.max(maxRange, wt.range);
-		}
-		if (maxRange > 0f) {
-			u.range = maxRange;
-		}
 		if (weapons != null) {
 			if (u.weapons == null) {
 				u.weapons = new Ar<>();
@@ -418,11 +411,15 @@ public class UnitType extends ContentType implements EntityType, DrawType<Unit>,
 			Lines.line(u.targetX - s, u.targetY - s, u.targetX + s, u.targetY + s);
 			Lines.line(u.targetX - s, u.targetY + s, u.targetX + s, u.targetY - s);
 		}
-		// 战斗目标（TargetComp）
-		if (u.target != null) {
-			Draw.color(Color.scarlet);
-			Lines.line(u.x, u.y, u.target.x, u.target.y);
-			Lines.circle(u.target.x, u.target.y, 6f);
+		// 战斗目标（每把武器各自锁定）
+		if (u.weapons != null) {
+			for (Weapon w : u.weapons) {
+				if (w != null && w.target != null) {
+					Draw.color(Color.scarlet);
+					Lines.line(w.wx, w.wy, w.target.x, w.target.y);
+					Lines.circle(w.target.x, w.target.y, 6f);
+				}
+			}
 		}
 		if (u.path != null && !u.path.isEmpty()) {
 			Draw.color(Color.cyan);

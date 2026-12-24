@@ -188,18 +188,14 @@ public class BulletProcess extends caliniya.vergevoke.system.System<BulletProces
 				b -> {
 					if (toRemove.contains(b))
 						return; // 已拦截/已过期
-					Entities.closestEnemy(
-							b.team,
-							b.x,
-							b.y,
-							b.type.size,
-							e -> {
-								// 命中即扣血；若血量归零，applyDamage 会把 e 登记进 Entities 的
-								// 待死队列，由主线程 GameProcess 统一销毁（后台线程不能碰池子）
-								b.type.hit(b, e);
-								if (!toRemove.contains(b))
-									toRemove.add(b);
-							});
+					Entity<?, ?> e = Entities.closestEnemy(b.team, b.x, b.y, b.type.size);
+					if (e != null) {
+						// 命中即扣血；若血量归零，applyDamage 会把 e 登记进 Entities 的
+						// 待死队列，由主线程 GameProcess 统一销毁（后台线程不能碰池子）
+						b.type.hit(b, e);
+						if (!toRemove.contains(b))
+							toRemove.add(b);
+					}
 				});
 
 		// 批量删除：先从 EntityAr 注销 + 回收 ID（暂不归还对象池，

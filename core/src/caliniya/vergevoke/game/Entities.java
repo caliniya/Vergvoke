@@ -155,34 +155,37 @@ public class Entities {
 		return byEdge ? e.dst2Surface(x, y) <= r2 : Mathf.dst2(x, y, e.x, e.y) <= r2;
 	}
 
+	/** 最近的敌人查询暂存（ThreadLocal：主线程与子弹线程都会调用）。 */
+	private static final ThreadLocal<ClosestSearch> closestSearch = ThreadLocal.withInitial(ClosestSearch::new);
+
+	private static Entity<?, ?> searchClosest(
+			TeamType sourceTeam, float x, float y, float radius, boolean byEdge, Boolf<Entity<?, ?>> filter) {
+		if (sourceTeam == null) return null;
+		ClosestSearch s = closestSearch.get();
+		s.begin(sourceTeam, x, y, radius, byEdge, filter);
+		EntityArs.Unit.intersect(x - radius, y - radius, radius * 2, radius * 2, s.unitQuery);
+		EntityArs.Building.intersect(x - radius, y - radius, radius * 2, radius * 2, s.buildingQuery);
+		return s.result;
+	}
+
 	/** 查找最近的敌人实体 */
 	public static Entity<?, ?> closestEnemy(TeamType sourceTeam, float x, float y, float radius) {
-		return closestEnemy(sourceTeam, x, y, radius, false);
+		return searchClosest(sourceTeam, x, y, radius, false, null);
 	}
 
 	/** 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
 	public static Entity<?, ?> closestEnemy(
 			TeamType sourceTeam, float x, float y, float radius, boolean byEdge) {
-		final Entity<?, ?>[] result = {null};
-		final float[] minDst2 = {radius * radius};
+		return searchClosest(sourceTeam, x, y, radius, byEdge, null);
+	}
 
-		nearbyEnemies(
-				sourceTeam,
-				x,
-				y,
-				radius,
-				byEdge,
-				enemy -> {
-					float dst2 = byEdge
-							? enemy.dst2Surface(x, y)
-							: Mathf.dst2(x, y, enemy.x, enemy.y);
-					if (dst2 < minDst2[0]) {
-						minDst2[0] = dst2;
-						result[0] = enemy;
-					}
-				});
-
-		return result[0];
+	/** 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
+	public static void closestEnemy(
+			TeamType sourceTeam, float x, float y, float radius, boolean byEdge, Cons<Entity<?, ?>> con) {
+		Entity<?, ?> result = searchClosest(sourceTeam, x, y, radius, byEdge, null);
+		if (result != null) {
+			con.get(result);
+		}
 	}
 
 	/** 查找最近的敌人实体 这个方法不会获得null值，如果没有敌人的话 就不会执行任何操作，所以不建议用这一个进行赋值 */
@@ -191,29 +194,18 @@ public class Entities {
 		closestEnemy(sourceTeam, x, y, radius, false, con);
 	}
 
-	/** 查找最近的敌人实体（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
+	/** 带过滤的最近敌人（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
 	public static void closestEnemy(
-			TeamType sourceTeam, float x, float y, float radius, boolean byEdge, Cons<Entity<?, ?>> con) {
-		final Entity<?, ?>[] result = {null};
-		final float[] minDst2 = {radius * radius};
-
-		nearbyEnemies(
-				sourceTeam,
-				x,
-				y,
-				radius,
-				byEdge,
-				enemy -> {
-					float dst2 = byEdge
-							? enemy.dst2Surface(x, y)
-							: Mathf.dst2(x, y, enemy.x, enemy.y);
-					if (dst2 < minDst2[0]) {
-						minDst2[0] = dst2;
-						result[0] = enemy;
-					}
-				});
-		if (result[0] != null) {
-			con.get(result[0]);
+			TeamType sourceTeam,
+			float x,
+			float y,
+			float radius,
+			Boolf<Entity<?, ?>> filter,
+			boolean byEdge,
+			Cons<Entity<?, ?>> consumer) {
+		Entity<?, ?> result = searchClosest(sourceTeam, x, y, radius, byEdge, filter);
+		if (result != null) {
+			consumer.get(result);
 		}
 	}
 
@@ -233,39 +225,43 @@ public class Entities {
 		closestEnemy(sourceTeam, x, y, radius, filter, false, consumer);
 	}
 
-	/** 带过滤的最近敌人（{@code byEdge} 见 {@link #nearbyEnemies}）。 */
-	public static void closestEnemy(
-			TeamType sourceTeam,
-			float x,
-			float y,
-			float radius,
-			Boolf<Entity<?, ?>> filter,
-			boolean byEdge,
-			Cons<Entity<?, ?>> consumer) {
-		final Object[] result = {null};
-		final float[] minDst2 = {radius * radius};
+	private static final class ClosestSearch {
+		TeamType team;
+		float x, y, r2;
+		boolean byEdge;
+		Boolf<Entity<?, ?>> filter;
+		Entity<?, ?> result;
+		float minDst2;
+		final Cons<Unit> unitQuery = this::acceptUnit;
+		final Cons<Building> buildingQuery = this::acceptBuilding;
 
-		nearbyEnemies(
-				sourceTeam,
-				x,
-				y,
-				radius,
-				byEdge,
-				enemy -> {
-					if (!filter.get(enemy)) {
-						return;
-					}
-					float dst2 = byEdge
-							? enemy.dst2Surface(x, y)
-							: Mathf.dst2(x, y, enemy.x, enemy.y);
-					if (dst2 < minDst2[0]) {
-						minDst2[0] = dst2;
-						result[0] = enemy;
-					}
-				});
+		void begin(TeamType team, float x, float y, float radius, boolean byEdge, Boolf<Entity<?, ?>> filter) {
+			this.team = team;
+			this.x = x;
+			this.y = y;
+			this.r2 = radius * radius;
+			this.minDst2 = r2;
+			this.byEdge = byEdge;
+			this.filter = filter;
+			this.result = null;
+		}
 
-		if (result[0] != null) {
-			consumer.get((Entity<?, ?>) result[0]);
+		private void acceptUnit(Unit u) {
+			accept(u);
+		}
+
+		private void acceptBuilding(Building b) {
+			accept(b);
+		}
+
+		private void accept(Entity<?, ?> e) {
+			if (e.team == team) return;
+			if (filter != null && !filter.get(e)) return;
+			float dst2 = byEdge ? e.dst2Surface(x, y) : Mathf.dst2(x, y, e.x, e.y);
+			if (dst2 < minDst2) {
+				minDst2 = dst2;
+				result = e;
+			}
 		}
 	}
 }

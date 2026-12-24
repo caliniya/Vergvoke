@@ -185,9 +185,7 @@ public class BuildingType extends ContentType
 		b.reload = 0f;
 		b.rotation = 0f;
 		b.target = null;
-		b.angleToTarget = 0f;
-		b.retargetTimer = 0f;
-		b.filter = null;
+		b.targetTimer = 0f;
 
 		// 容器注册 / 瓦片注册 / 导航更新由 WorldData 门面编排（placeBuilding）
 		return b;

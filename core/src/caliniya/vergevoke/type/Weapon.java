@@ -17,6 +17,13 @@ public class Weapon {
 	public float rotation;
 	public float reloadTimer = 0f;
 
+	/** 距离下次重索敌的秒数（到期就重搜，有目标时可能换更近的）。 */
+	public float retarget = 0f;
+	/** 无目标时的重搜间隔（秒）。 */
+	public float targetInterval = 0.5f;
+	/** 已有目标时的重搜间隔（秒）。 */
+	public float targetSwitchInterval = 1f;
+
 	public boolean rotate;
 
 	// 武器挂载点的世界坐标
@@ -38,6 +45,15 @@ public class Weapon {
 		if (type.isMirror && type.alternate) {
 			this.reloadTimer = type.reload / 2f;
 		}
+		// 错峰：避免全场武器在同一帧重搜
+		this.retarget = Mathf.random(0f, targetInterval);
+	}
+
+	/** 当前锁定目标是否仍有效（存活且在自身射程内，按目标边缘判定）。 */
+	public boolean targetValid() {
+		return target != null
+				&& target.health > 0f
+				&& target.dst2Surface(wx, wy) <= type.range * type.range;
 	}
 
 	// 如果第2个参数为假 说明单位武器被瘫痪 不能射击
@@ -55,6 +71,18 @@ public class Weapon {
 
 		if (!can)
 			return;
+
+		// 索敌（Mindustry 式：每帧廉价校验，按计时器重搜；旋转/固定武器一致）
+		if (!commandTarget) {
+			if (target != null && !targetValid()) {
+				target = null;
+			}
+			retarget -= dt;
+			if (retarget <= 0f) {
+				type.findTarget(this, wx, wy);
+				retarget = target == null ? targetInterval : targetSwitchInterval;
+			}
+		}
 
 		// 旋转逻辑
 		if (rotate) {
@@ -97,7 +125,9 @@ public class Weapon {
 			// 判定标准：单位的绝对朝向是否对准了目标的绝对角度
 			// owner.rotation + 90 代表单位正前方的绝对角度
 			float unitFacing = owner.rotation + 90;
-			float aimAngle = commandTarget ? Angles.angle(wx, wy, commandX, commandY) : owner.angleToTarget;
+			float aimAngle = commandTarget
+					? Angles.angle(wx, wy, commandX, commandY)
+					: Angles.angle(wx, wy, target.x, target.y);
 			canShoot = Angles.within(unitFacing, aimAngle, type.shootCone);
 			// 射击角度 = 单位正前方
 			shootAngle = unitFacing;

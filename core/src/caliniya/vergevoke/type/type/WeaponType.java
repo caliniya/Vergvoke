@@ -116,13 +116,9 @@ public class WeaponType implements Cloneable, DrawType<Weapon> {
 
 	// --- 目标查找 ---
 
-	/** 默认查找目标实现，使用武器射程进行索敌。 特殊武器（如导弹、激光）可覆写此方法实现自定义索敌逻辑。 */
+	/** 默认查找目标实现，使用武器射程进行索敌。 特殊武器（如导弹、激光）可覆写此方法实现自定义索敌逻辑。 射程按目标边缘判定（{@code byEdge}）：挂载点偏离单位中心时，只算中心会误判够不着。 */
 	public void findTarget(Weapon w, float wx, float wy) {
-		w.target = null;
-		// 因为lamba不可能会赋值出一个null，那么没有敌人的时候 下面这行代码实际上就会完全没有进行任何操作
-		// byEdge：武器挂载点偏离单位中心（type.x/y），射程再只算到目标中心的话，
-		// 单位明明站在射程内、武器却判定够不着，于是把目标丢掉——表现就是"有些敌人不打"。
-		Entities.closestEnemy(w.owner.team, wx, wy, range, true, e -> w.target = e);
+		w.target = Entities.closestEnemy(w.owner.team, wx, wy, range, true);
 	}
 
 	// --- 镜像 ---
