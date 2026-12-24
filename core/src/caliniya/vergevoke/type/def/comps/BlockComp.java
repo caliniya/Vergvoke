@@ -92,30 +92,33 @@ public class BlockComp {
 	/** 覆写基类的中心外接方形包围盒：建筑取所有占位瓦片的像素范围（四叉树插入与范围查询用）。 */
 	@OverrideEntity
 	public void hitbox(Rect out) {
+		// 热点：四叉树每次 intersect 都会对所有候选实体调 hitbox，
+		// 这里不能分配 int[] 或 lambda（曾占 >95% 的分配量）
 		float ts = WorldData.TILE_SIZE;
-		int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
-		getOccupiedCoords(
-				(cx, cy) -> {
-					if (cx < b[0]) {
-						b[0] = cx;
-					}
-					if (cy < b[1]) {
-						b[1] = cy;
-					}
-					if (cx > b[2]) {
-						b[2] = cx;
-					}
-					if (cy > b[3]) {
-						b[3] = cy;
-					}
-				});
-		if (b[0] > b[2]) {
+		int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
+		int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+		if (shapeOffsets != null) {
+			for (int i = 0; i < shapeOffsets.length; i += 2) {
+				int cx = tx + shapeOffsets[i], cy = ty + shapeOffsets[i + 1];
+				if (cx < minX) minX = cx;
+				if (cy < minY) minY = cy;
+				if (cx > maxX) maxX = cx;
+				if (cy > maxY) maxY = cy;
+			}
+		} else if (tileSize > 0) {
+			minX = tx;
+			minY = ty;
+			maxX = tx + tileSize - 1;
+			maxY = ty + tileSize - 1;
+		}
+		if (minX > maxX) {
 			// 没有任何占位瓦片（未初始化）：退回锚点处一个零尺寸盒，别用哨兵值污染四叉树
 			out.set(tx * ts, ty * ts, 0f, 0f);
 			return;
 		}
-		out.set(b[0] * ts, b[1] * ts, (b[2] - b[0] + 1) * ts, (b[3] - b[1] + 1) * ts);
+		out.set(minX * ts, minY * ts, (maxX - minX + 1) * ts, (maxY - minY + 1) * ts);
 	}
+
 
 	/** 存档写：瓦片身份 → 战斗/归属 → 容量模块占位。 */
 	@Write
